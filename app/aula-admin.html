@@ -20,6 +20,8 @@
     <div id="llista" class="llista-casos"></div>
     <button class="boto secundari interrogatori-boto" id="obre-interrogatori">⚙ Interrogatori base</button>
     <p class="suau">Les preguntes, signes i maniobres de partida de tots els casos: ordre, textos i blocs.</p>
+    <button class="boto secundari interrogatori-boto" id="obre-opcions-base">⚙ Opcions de recursos base</button>
+    <p class="suau">Les opcions de recursos (com «Activar USVB i USVA en 3.20 SEM») amb què parteixen els casos.</p>
   </aside>
 
   <section>
@@ -30,6 +32,16 @@
           <button class="boto secundari" type="button" id="tanca-interrogatori">Tancar</button></div></div>
       <p class="suau">És l'ordre i el contingut amb què surten les preguntes als alumnes. Els casos nous parteixen d'aquí; els que ja teniu el poden aplicar des del seu pas 3 («Aplicar l'interrogatori base»). Ordeneu amb ▲▼, canvieu els textos o afegiu-ne.</p>
       <div id="blocs-interrogatori"></div>
+    </div>
+
+    <div id="editor-opcions-base" class="panell" hidden>
+      <div class="barra-desar"><h2>⚙ Opcions de recursos base</h2>
+        <div class="accions"><button class="boto" type="button" id="desa-opcions-base">Desar</button>
+          <button class="boto secundari" type="button" id="restaura-opcions-base">Tornar a les de per defecte</button>
+          <button class="boto secundari" type="button" id="tanca-opcions-base">Tancar</button></div></div>
+      <p class="suau">Són les opcions que trien els alumnes quan un cas té «Opcions escrites, com el consultor de la guàrdia». Els casos nous parteixen d'aquí; els que ja teniu les poden aplicar des del seu pas 4 («Aplicar les opcions base»). La valoració i el feedback es posen a cada cas.</p>
+      <div id="llista-opcions-base"></div>
+      <button class="boto secundari" type="button" id="afegeix-opcio-base">+ Afegir opció</button>
     </div>
 
     <div id="benvinguda" class="panell"><h2>Trieu un cas de la llista o creeu-ne un de nou.</h2>
@@ -115,7 +127,7 @@
           <p class="suau">Els alumnes en trien una segons l'estat del pacient, sense veure unitats ni disponibilitat. Valoreu cada opció per a aquest cas i escriviu-ne el feedback (el veuen als resultats).</p>
           <div id="opcions-recurs"></div>
           <button class="boto secundari" type="button" id="afegeix-opcio">+ Afegir opció</button>
-          <button class="boto-petit" type="button" id="opcions-defecte">↺ Opcions per defecte</button>
+          <button class="boto-petit" type="button" id="opcions-defecte">↺ Aplicar les opcions base</button>
         </div>
         <div class="nomes-sol opcions-unitats">
           <label class="casella"><input type="radio" name="mode-unitats" value="auto"> Automàtiques: les més properes (algunes ocupades a l'atzar)</label>

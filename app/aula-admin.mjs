@@ -20,6 +20,7 @@ const PER_EXTENSIO = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', mp
 const tipusAudio = f => (f.type && f.type !== 'application/octet-stream' ? f.type : PER_EXTENSIO[f.name.split('.').pop().toLowerCase()] || 'audio/mpeg');
 
 let opcionsCas = [];   // written resource options of the case, each graded
+let opcionsBase = OPCIONS_RECURS;   // the tutor's base options (or the default ones)
 let casos = [], perfilsCas = new Set(), filtre = '', actual = null, canvis = false, fases = {}, nivells = new Set();
 let audioNou = null, urlAudioNou = null;   // recording chosen or dropped, uploaded when the case is saved
 // Units chosen by the tutor: candidates around the place and, per unit, whether it appears (and how) and if it is right
@@ -91,6 +92,7 @@ $('nou').onclick = () => {
   actual = null;
   canvis = false;
   $('editor-interrogatori').hidden = true;
+  $('editor-opcions-base').hidden = true;
   $('benvinguda').hidden = true;
   f.hidden = true;
   $('tria-tipus').hidden = false;
@@ -108,6 +110,7 @@ function obre(c) {
   actual = c;
   canvis = false;
   $('editor-interrogatori').hidden = true;
+  $('editor-opcions-base').hidden = true;
   $('benvinguda').hidden = true;
   $('tria-tipus').hidden = true;
   f.hidden = false;
@@ -122,7 +125,7 @@ function obre(c) {
   f.carta.value = c.carta || '';
   f.notes.value = c.notes || '';
   f.assignacio.value = ['opcions', 'tipus'].includes(c.assignacio) ? 'opcions' : 'unitat';
-  opcionsCas = (c.opcionsRecurs?.length ? c.opcionsRecurs : OPCIONS_RECURS).map(o => ({ valoracio: null, feedback: '', ...o }));
+  opcionsCas = (c.opcionsRecurs?.length ? c.opcionsRecurs : opcionsBase).map(o => ({ valoracio: null, feedback: '', ...o }));
   pintaOpcions();
   // A new case made while a profile is shown starts in that profile
   perfilsCas = new Set(c.perfils || (!c.id && filtre ? [filtre] : []));
@@ -383,12 +386,73 @@ function pintaOpcions() {
   $('opcions-recurs').querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { opcionsCas.splice(Number(b.dataset.treu), 1); modificat(); pintaOpcions(); });
 }
 $('afegeix-opcio').onclick = () => { if (opcionsCas.length < 8) { opcionsCas.push({ id: `o${Date.now().toString(36)}`, text: '', valoracio: null, feedback: '' }); modificat(); pintaOpcions(); } };
+// The base options replace the case's ones, keeping the grade and feedback of the options with the same text
 $('opcions-defecte').onclick = () => {
-  if (!confirm('Tornar a les opcions per defecte? Es perden les valoracions i el feedback d\'aquest cas.')) return;
-  opcionsCas = OPCIONS_RECURS.map(o => ({ ...o, valoracio: null, feedback: '' }));
+  if (!confirm('Substituir les opcions d\'aquest cas per les opcions base? Es mantenen la valoració i el feedback de les que tinguin el mateix text.')) return;
+  const abans = new Map(opcionsCas.map(o => [o.text.trim(), o]));
+  opcionsCas = opcionsBase.map(o => ({ ...o, valoracio: abans.get(o.text)?.valoracio || null, feedback: abans.get(o.text)?.feedback || '' }));
   modificat();
   pintaOpcions();
 };
+
+// ---------- base resource options, outside the cases ----------
+
+let editantBase = [];
+async function carregaOpcionsBase() {
+  const r = await fetch('/api/aula/opcions-recurs', { cache: 'no-store' }).then(x => x.json()).catch(() => ({}));
+  opcionsBase = r.opcions?.length ? r.opcions : OPCIONS_RECURS;
+}
+function pintaOpcionsBase() {
+  const n = editantBase.length;
+  $('llista-opcions-base').innerHTML = editantBase.map((o, i) => `<div class="opcio-base" data-i="${i}">
+    <span class="mou-item"><button type="button" data-mou="${i}.-1" ${i ? '' : 'disabled'}>▲</button><button type="button" data-mou="${i}.1" ${i < n - 1 ? '' : 'disabled'}>▼</button></span>
+    <input value="${esc(o.text)}" maxlength="160" placeholder="Ex.: Activar USVB i USVA en 3.20 SEM i passar a valorar">
+    <button type="button" class="boto-petit" data-treu="${i}">✕</button></div>`).join('');
+  const arrel = $('llista-opcions-base');
+  arrel.querySelectorAll('.opcio-base input').forEach(el => { el.oninput = () => { editantBase[Number(el.closest('[data-i]').dataset.i)].text = el.value; }; });
+  arrel.querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { editantBase.splice(Number(b.dataset.treu), 1); pintaOpcionsBase(); });
+  arrel.querySelectorAll('[data-mou]').forEach(b => b.onclick = () => {
+    const [i, pas] = b.dataset.mou.split('.').map(Number);
+    [editantBase[i], editantBase[i + pas]] = [editantBase[i + pas], editantBase[i]];
+    pintaOpcionsBase();
+  });
+}
+$('obre-opcions-base').onclick = async () => {
+  if (canvis && !confirm('Hi ha canvis sense desar al cas. Continuar?')) return;
+  canvis = false;
+  actual = null;
+  f.hidden = true;
+  $('tria-tipus').hidden = true;
+  $('benvinguda').hidden = true;
+  $('editor-interrogatori').hidden = true;
+  $('editor-opcions-base').hidden = false;
+  llista();
+  await carregaOpcionsBase();
+  editantBase = opcionsBase.map(o => ({ id: o.id, text: o.text }));
+  pintaOpcionsBase();
+};
+$('afegeix-opcio-base').onclick = () => {
+  if (editantBase.length >= 8) { avis('Com a màxim 8 opcions'); return; }
+  editantBase.push({ id: `o${Date.now().toString(36)}`, text: '' });
+  pintaOpcionsBase();
+  $('llista-opcions-base').querySelector('.opcio-base:last-child input').focus();
+};
+$('desa-opcions-base').onclick = async () => {
+  const r = await fetch('/api/aula/opcions-recurs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ opcions: editantBase }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { avis(d.error || 'No s\'ha pogut desar'); return; }
+  opcionsBase = d.opcions;
+  editantBase = opcionsBase.map(o => ({ ...o }));
+  pintaOpcionsBase();
+  avis('Opcions base desades: els casos nous les faran servir');
+};
+$('restaura-opcions-base').onclick = () => {
+  if (!confirm('Tornar a les opcions de per defecte? (No es desa fins que premeu «Desar».)')) return;
+  editantBase = OPCIONS_RECURS.map(o => ({ ...o }));
+  pintaOpcionsBase();
+};
+$('tanca-opcions-base').onclick = () => { $('editor-opcions-base').hidden = true; $('benvinguda').hidden = false; };
+carregaOpcionsBase();
 
 // ---------- save, duplicate, delete ----------
 
@@ -472,6 +536,7 @@ $('obre-interrogatori').onclick = async () => {
   $('tria-tipus').hidden = true;
   $('benvinguda').hidden = true;
   $('editor-interrogatori').hidden = false;
+  $('editor-opcions-base').hidden = true;
   llista();
   await obreInterrogatori('blocs-interrogatori');
 };

@@ -179,6 +179,7 @@ async function api(req, res, ruta, params) {
   }
   if (ruta.startsWith('/api/aula/casos')) return autoritzat ? casosAula(req, res, ruta, cos) : json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/aula/interrogatori') return autoritzat ? interrogatori(req, res, cos) : json(res, 401, { error: 'Cal contrasenya' });
+  if (ruta === '/api/aula/opcions-recurs') return autoritzat ? opcionsBase(req, res, cos) : json(res, 401, { error: 'Cal contrasenya' });
   // Units around the place of a case, for the tutor to choose which appear, which are busy and which are right
   if (ruta === '/api/aula/unitats' && req.method === 'POST') return autoritzat ? json(res, 200, { unitats: unitatsProperes(dades, cos.lloc) }) : json(res, 401, { error: 'Cal contrasenya' });
   if (ruta.startsWith('/api/aula/')) return apiAula(req, res, ruta, params, cos, autoritzat);
@@ -277,6 +278,22 @@ function interrogatori(req, res, cos) {
     fs.writeFileSync(fitxer, JSON.stringify({ blocs }, null, 1));
   } catch (e) { return errorDisc(res, e); }
   return json(res, 200, { blocs });
+}
+
+// The base resource options (as the consultor of the simulated shift) new cases start from; editable by the tutor
+function opcionsBase(req, res, cos) {
+  const fitxer = path.join(DIR_AULA, 'opcions-recurs.json');
+  if (req.method === 'GET') {
+    try { return json(res, 200, JSON.parse(fs.readFileSync(fitxer, 'utf8'))); } catch { return json(res, 200, { opcions: null }); }
+  }
+  const llista = Array.isArray(cos.opcions) ? cos.opcions.filter(o => String(o?.text || '').trim()) : [];
+  if (llista.length < 2) return json(res, 400, { error: 'Calen almenys 2 opcions' });
+  const opcions = opcionsRecurs(llista).map(({ id, text }) => ({ id, text }));
+  try {
+    fs.mkdirSync(DIR_AULA, { recursive: true });
+    fs.writeFileSync(fitxer, JSON.stringify({ opcions }, null, 1));
+  } catch (e) { return errorDisc(res, e); }
+  return json(res, 200, { opcions });
 }
 
 const idCasAula = id => (/^[a-z0-9-]{3,60}$/.test(String(id || '')) ? String(id) : null);

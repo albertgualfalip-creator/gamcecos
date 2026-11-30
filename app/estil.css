@@ -726,3 +726,6 @@ button.perfil-xip.triat { background: var(--accent, #2f55c9); border-color: var(
 .opcio-recurs-editor { display: grid; grid-template-columns: 1fr auto auto; gap: .35rem .5rem; background: var(--camp); border-radius: 8px; padding: .5rem; }
 .opcio-recurs-editor input, .opcio-recurs-editor select { font: inherit; padding: .4rem .5rem; border-radius: 6px; border: 1px solid var(--vora); background: var(--panell); color: var(--text); }
 .opcio-recurs-editor [data-camp=feedback] { grid-column: 1 / -1; font-size: .92rem; }
+#llista-opcions-base { display: grid; gap: .45rem; margin: .6rem 0; }
+.opcio-base { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: center; }
+.opcio-base input { font: inherit; padding: .5rem .6rem; border-radius: 6px; border: 1px solid var(--vora); background: var(--camp); color: var(--text); }
