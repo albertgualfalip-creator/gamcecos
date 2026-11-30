@@ -18,7 +18,7 @@ const EXPLICA = {
 const PER_EXTENSIO = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', mp4: 'audio/mp4', ogg: 'audio/ogg', oga: 'audio/ogg', webm: 'audio/webm', aac: 'audio/aac', flac: 'audio/flac' };
 const tipusAudio = f => (f.type && f.type !== 'application/octet-stream' ? f.type : PER_EXTENSIO[f.name.split('.').pop().toLowerCase()] || 'audio/mpeg');
 
-let casos = [], actual = null, canvis = false, fases = {}, nivells = new Set();
+let casos = [], perfilsCas = new Set(), filtre = '', actual = null, canvis = false, fases = {}, nivells = new Set();
 let audioNou = null, urlAudioNou = null;   // recording chosen or dropped, uploaded when the case is saved
 // Units chosen by the tutor: candidates around the place and, per unit, whether it appears (and how) and if it is right
 let candidates = [], estatUnitat = new Map(), correctes = new Set(), llocCandidates = '';
@@ -41,12 +41,27 @@ async function carrega(id) {
 
 const avisos = c => ((c.tipus || 'veu') === 'veu' && !c.audio ? '⚠ falta la gravació' : c.tipus === 'escenari' && (c.incidents?.length || 0) < 2 ? '⚠ calen incidents' : '');
 
+// Every profile used by some case, for the filter and the chips of the form
+export const totsPerfils = llista => [...new Set(llista.flatMap(c => c.perfils || []))].sort((a, b) => a.localeCompare(b, 'ca'));
+const visibles = () => casos.filter(c => !filtre || (c.perfils || []).includes(filtre));
+
+function filtrePerfils() {
+  const perfils = totsPerfils(casos);
+  if (filtre && !perfils.includes(filtre)) filtre = '';
+  $('filtre-perfil').innerHTML = `<option value="">Tots els casos (${casos.length})</option>${perfils.map(p =>
+    `<option value="${esc(p)}" ${p === filtre ? 'selected' : ''}>${esc(p)} (${casos.filter(c => c.perfils?.includes(p)).length})</option>`).join('')}`;
+}
+$('filtre-perfil').onchange = e => { filtre = e.target.value; llista(); };
+
 function llista() {
-  $('llista').innerHTML = casos.map((c, i) => `<div class="cas-fila ${c.id === actual?.id ? 'seleccionat' : ''}">
-    <div class="mou-cas"><button data-puja="${i}" ${i ? '' : 'disabled'} title="Abans">▲</button><button data-baixa="${i}" ${i < casos.length - 1 ? '' : 'disabled'} title="Després">▼</button></div>
+  filtrePerfils();
+  const vis = visibles();
+  $('llista').innerHTML = vis.map((c, i) => `<div class="cas-fila ${c.id === actual?.id ? 'seleccionat' : ''}">
+    <div class="mou-cas"><button data-puja="${i}" ${i ? '' : 'disabled'} title="Abans">▲</button><button data-baixa="${i}" ${i < vis.length - 1 ? '' : 'disabled'} title="Després">▼</button></div>
     <button class="cas-obre" data-id="${esc(c.id)}"><span class="num-cas">${i + 1}</span>
-      <span><b>${esc(c.titol)}</b><br><span class="suau">${TIPUS[c.tipus || 'veu']} · ${esc(c.lloc?.municipi || '')}${c.temps ? ` · ⏱ ${Math.floor(c.temps / 60)}:${String(c.temps % 60).padStart(2, '0')}` : ''}</span> <span class="avis-cas">${avisos(c)}</span></span></button></div>`).join('')
-    || '<p class="suau">Encara no hi ha cap cas.</p>';
+      <span><b>${esc(c.titol)}</b><br><span class="suau">${TIPUS[c.tipus || 'veu']} · ${esc(c.lloc?.municipi || '')}${c.temps ? ` · ⏱ ${Math.floor(c.temps / 60)}:${String(c.temps % 60).padStart(2, '0')}` : ''}</span> <span class="avis-cas">${avisos(c)}</span>
+      ${(c.perfils || []).map(x => `<span class="perfil-xip">${esc(x)}</span>`).join('')}</span></button></div>`).join('')
+    || `<p class="suau">${filtre ? 'Cap cas amb aquest perfil.' : 'Encara no hi ha cap cas.'}</p>`;
   $('llista').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
     if (canvis && !confirm('Hi ha canvis sense desar. Voleu canviar de cas igualment?')) return;
     obre(casos.find(c => c.id === b.dataset.id));
@@ -55,10 +70,11 @@ function llista() {
   $('llista').querySelectorAll('[data-baixa]').forEach(b => b.onclick = () => mou(Number(b.dataset.baixa), 1));
 }
 
-// Moves a case up or down and saves the new order of every case
+// Moves a case up or down (among the ones shown) and saves the new order of every case
 async function mou(i, pas) {
-  const ordre = [...casos];
-  [ordre[i], ordre[i + pas]] = [ordre[i + pas], ordre[i]];
+  const vis = visibles(), ordre = [...casos];
+  const a = ordre.indexOf(vis[i]), b = ordre.indexOf(vis[i + pas]);
+  [ordre[a], ordre[b]] = [ordre[b], ordre[a]];
   casos = ordre;
   llista();
   await Promise.all(ordre.map((c, k) => (c.ordre === k + 1 ? null
@@ -103,6 +119,9 @@ function obre(c) {
   f.instruccions.value = c.instruccions || 1;
   f.carta.value = c.carta || '';
   f.notes.value = c.notes || '';
+  // A new case made while a profile is shown starts in that profile
+  perfilsCas = new Set(c.perfils || (!c.id && filtre ? [filtre] : []));
+  pintaPerfils();
   f.temps.value = c.temps || '';
   f.preguntes.value = c.preguntes || 3;
   f.equips.value = c.equips || 4;
@@ -314,6 +333,28 @@ function pintaIncidents() {
   });
 }
 
+// Profiles of the case: chips of every known profile (tap to mark) and a field for a new one
+function pintaPerfils() {
+  const perfils = [...new Set([...totsPerfils(casos), ...perfilsCas])].sort((a, b) => a.localeCompare(b, 'ca'));
+  $('perfils-xips').innerHTML = perfils.map(x => `<button type="button" class="perfil-xip ${perfilsCas.has(x) ? 'triat' : ''}" data-perfil="${esc(x)}">${perfilsCas.has(x) ? '✓ ' : ''}${esc(x)}</button>`).join('');
+  $('perfils-xips').querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => {
+    const x = b.dataset.perfil;
+    if (perfilsCas.has(x)) perfilsCas.delete(x); else perfilsCas.add(x);
+    modificat();
+    pintaPerfils();
+  });
+}
+const afegeixPerfil = () => {
+  const x = $('perfil-nou').value.trim();
+  if (!x) return;
+  perfilsCas.add(x);
+  $('perfil-nou').value = '';
+  modificat();
+  pintaPerfils();
+};
+$('perfil-nou').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); afegeixPerfil(); } };
+$('perfil-nou').onchange = afegeixPerfil;
+
 // ---------- save, duplicate, delete ----------
 
 function cas() {
@@ -321,7 +362,7 @@ function cas() {
   const tria = escenari || f.querySelector('[name=mode-unitats]:checked').value === 'tria';
   const mode = f['mode-recursos'].value;
   return {
-    id: actual.id, tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
+    id: actual.id, perfils: [...perfilsCas], tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
     nivell: !escenari && nivells.size ? Math.min(...nivells) : null, nivells: escenari ? [] : [...nivells].sort(), preguntes: Number(f.preguntes.value) || 3, ordre: actual.ordre,
     instruccions: Number(f.instruccions.value) || 1, explicacio: escenari ? '' : f.explicacio.value,
     temps: Number(f.temps.value) || 0, fases: escenari ? {} : { ...fases }, equips: Number(f.equips.value) || 4, xabcde: escenari ? [] : llegeixXabcde(),

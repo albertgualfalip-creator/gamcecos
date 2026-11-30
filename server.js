@@ -317,7 +317,9 @@ function casosAula(req, res, ruta, cos) {
       nivell: Number(x?.nivell) || null, prioritat: Number(x?.prioritat) || null, duplicatDe: typeof x?.duplicatDe === 'string' ? x.duplicatDe : null,
       correctes: Array.isArray(x?.correctes) ? x.correctes.filter(id => typeof id === 'string').slice(0, 10) : [],
     })) : undefined;
-    const cas = { id, tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
+    // Profiles (e.g. Consultoria, UCT): groups of cases the tutor can play on their own
+    const perfils = Array.isArray(c.perfils) ? [...new Set(c.perfils.map(p => String(p || '').trim().slice(0, 30)).filter(Boolean))].slice(0, 8) : [];
+    const cas = { id, perfils, tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
       nivell: c.nivell ?? null, nivells, instruccions: Math.max(1, Math.min(3, Number(c.instruccions) || 1)), explicacio: String(c.explicacio || '').slice(0, 1000),
       preguntes: Number(c.preguntes) || 3, temps: Math.max(0, Math.min(1800, Number(c.temps) || 0)), recursos, fases, unitats, correctes, lloc: c.lloc || null, xabcde: c.xabcde || [],
       notes: String(c.notes || '').slice(0, 2000), ordre: Number.isFinite(c.ordre) ? c.ordre : anterior?.ordre ?? 999, audio: anterior?.audio || null };

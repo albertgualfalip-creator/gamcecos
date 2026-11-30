@@ -5,6 +5,9 @@ import { $, esc, avis } from './client.mjs';
 import { panellsResultats, classificacio, panellsEscenari, estatEquips, diapositives } from './aula-resultats.mjs';
 import { COLOR } from './territori.mjs';
 
+let perfil = (() => { try { return localStorage.getItem('gamcecos-perfil') || ''; } catch { return ''; } })();
+// The cases of the chosen profile (all of them without one), in class order
+const delPerfil = () => casos.filter(c => !perfil || (c.perfils || []).includes(perfil));
 let codi = null, clauControl = '', casos = [], actual = null, vista = null, clauUnitats = '', fets = new Set();
 const PANTALLES = [['escolta', '👂 Escolta', 'marquen què senten a cada lletra'], ['preguntes', '❓ Preguntes', 'trien les preguntes clau'],
   ['instruccio', '🖐 Instrucció', 'trien la primera instrucció'], ['nivell', 'Nivell', 'posen el nivell'], ['recursos', '🚑 Recursos', 'trien les unitats']];
@@ -19,8 +22,24 @@ async function carrega() {
   boto();
 }
 
+// Profile of the class: only its cases are listed and played one after the other
+function perfils() {
+  const tots = [...new Set(casos.flatMap(c => c.perfils || []))].sort((a, b) => a.localeCompare(b, 'ca'));
+  if (perfil && !tots.includes(perfil)) perfil = '';
+  $('caixa-perfil').hidden = !tots.length;
+  $('perfil-classe').innerHTML = `<option value="">Tots els casos (${casos.length})</option>${tots.map(p =>
+    `<option value="${esc(p)}" ${p === perfil ? 'selected' : ''}>${esc(p)} (${casos.filter(c => c.perfils?.includes(p)).length})</option>`).join('')}`;
+}
+$('perfil-classe').onchange = e => {
+  perfil = e.target.value;
+  try { localStorage.setItem('gamcecos-perfil', perfil); } catch { /* only a convenience */ }
+  llistaCasos();
+  boto();
+};
+
 function llistaCasos() {
-  $('casos').innerHTML = casos.map((c, i) => `<button class="cas-classe ${c.id === actual?.id ? 'seleccionat' : ''} ${fets.has(c.id) && c.id !== actual?.id ? 'fet' : ''}" data-id="${esc(c.id)}">
+  perfils();
+  $('casos').innerHTML = delPerfil().map((c, i) => `<button class="cas-classe ${c.id === actual?.id ? 'seleccionat' : ''} ${fets.has(c.id) && c.id !== actual?.id ? 'fet' : ''}" data-id="${esc(c.id)}">
     <span class="num-cas">${fets.has(c.id) && c.id !== actual?.id ? '✓' : i + 1}</span><span><b>${esc(c.titol)}</b><br><span class="suau">${TIPUS[c.tipus || 'veu']}${c.temps ? ` · ⏱ ${mmss(c.temps)}` : ''}</span></span></button>`).join('')
     || '<p>Encara no hi ha cap cas. <a href="/aula-admin">Prepareu-los aquí</a>.</p>';
   $('casos').querySelectorAll('[data-id]').forEach(b => b.onclick = () => {
@@ -29,14 +48,19 @@ function llistaCasos() {
   });
 }
 
-const seguent = () => casos[casos.findIndex(c => c.id === actual?.id) + 1];
+// Next case of the profile; if the current one is not in it, its first case not played yet
+const seguent = () => {
+  const llista = delPerfil(), i = llista.findIndex(c => c.id === actual?.id);
+  return i >= 0 ? llista[i + 1] : llista.find(c => !fets.has(c.id) && c.id !== actual?.id);
+};
 
 // The one button that leads the class, depending on where it is
 function boto() {
   const b = $('principal'), estat = vista?.estat, cas = actual;
   let text, explica = '', accio;
-  if (!casos.length) { text = 'No hi ha casos preparats'; }
-  else if (!cas) { text = '▶ Començar la classe'; explica = `Es posarà el cas 1: «${casos[0].titol}». Els alumnes ja podran entrar amb el QR.`; accio = () => posa(casos[0]); }
+  const llista = delPerfil();
+  if (!llista.length) { text = 'No hi ha casos preparats'; }
+  else if (!cas) { text = '▶ Començar la classe'; explica = `Es posarà el cas 1${perfil ? ` de ${perfil}` : ''}: «${llista[0].titol}». Els alumnes ja podran entrar amb el QR.`; accio = () => posa(llista[0]); }
   else if (estat === 'preparada') {
     const audio = cas.tipus === 'veu' && cas.audio;
     text = audio ? '▶ Reproduir la gravació i obrir respostes' : '▶ Obrir respostes';

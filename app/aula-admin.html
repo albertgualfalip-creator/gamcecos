@@ -16,6 +16,7 @@
   <aside class="panell">
     <button class="boto gran-boto" id="nou">+ Cas nou</button>
     <h3>Ordre de la classe</h3>
+    <label class="filtre-perfil">Perfil <select id="filtre-perfil"></select></label>
     <div id="llista" class="llista-casos"></div>
     <button class="boto secundari interrogatori-boto" id="obre-interrogatori">⚙ Interrogatori base</button>
     <p class="suau">Les preguntes, signes i maniobres de partida de tots els casos: ordre, textos i blocs.</p>
@@ -67,6 +68,8 @@
             <div class="nivells-xips"><button type="button" class="nivell n1" data-nivell="1">N1</button><button type="button" class="nivell n2" data-nivell="2">N2</button><button type="button" class="nivell n3" data-nivell="3">N3</button><button type="button" class="nivell n4" data-nivell="4">N4</button><button type="button" class="nivell n5" data-nivell="5">N5</button></div></div>
         </div>
         <datalist id="municipis"></datalist>
+        <div class="camp-perfils"><span class="etiqueta-camp">Perfils <span class="suau">(per fer classes només amb els casos d'un perfil; toqueu per marcar-los)</span></span>
+          <div class="perfils-xips"><span id="perfils-xips"></span><input id="perfil-nou" maxlength="30" placeholder="+ Perfil nou (p. ex. Consultoria)"></div></div>
         <label class="nomes-sol">Carta del 112 <span class="suau">(la veuen al projector i al mòbil)</span>
           <textarea name="carta" rows="2" placeholder="Ex.: ALERTANT, VEÍ AL LLOC, INDICA QUE LA SEVA VEÏNA S'HA DESMAIAT, ESTÀ INCONSCIENT."></textarea></label>
         <div class="nomes-veu gravacio">
