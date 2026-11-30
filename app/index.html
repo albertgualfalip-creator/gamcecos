@@ -11,13 +11,19 @@
   <h1>GamCECOS</h1>
   <p class="suau">Formació per a la sala de coordinació: classes amb casos i guàrdies simulades.</p>
 
+  <form class="entra-alumne" action="/app/aula.html" method="get">
+    <label for="codi-alumne"><b>Sóc alumne</b> <span class="suau">· escriu el codi que surt al projector</span></label>
+    <div><input id="codi-alumne" name="codi" maxlength="4" required autocomplete="off" autocapitalize="characters" placeholder="ABCD" pattern="[A-Za-z]{4}">
+    <button class="boto gran-boto">Entrar ▶</button></div>
+  </form>
+
   <h2>Classe</h2>
-  <p class="suau">Una pantalla per al tutor, una per al projector i els alumnes amb el mòbil.</p>
+  <p class="suau">Una pantalla per al tutor, una per al projector i els alumnes amb el mòbil o l'ordinador.</p>
   <div class="rols">
     <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Aneu posant els casos preparats; els alumnes entren amb el QR del projector.</span></a>
     <a class="rol-targeta" href="/aula-admin"><b>Preparar casos</b><span>Gravacions, cartes del 112 i escenaris en equip, amb les respostes correctes.</span></a>
     <a class="rol-targeta" href="/presentacio"><b>🎓 Explicar el joc</b><span>Presentació pas a pas per al projector, amb el mòbil de l'alumne d'exemple.</span></a>
-    <a class="rol-targeta" href="/aula"><b>📱 Alumnes</b><span>Entrar amb el codi de la classe (normalment, escanejant el QR).</span></a>
+    <a class="rol-targeta" href="/aula"><b>📱 Alumnes</b><span>Amb el QR des del mòbil, o amb el codi des de l'ordinador.</span></a>
   </div>
 
   <h2>Guàrdia simulada</h2>
@@ -31,5 +37,6 @@
     <a class="rol-targeta" href="/vota"><b>Públic</b><span>Votar des del mòbil durant la guàrdia.</span></a>
   </div>
 </main>
+<script>document.querySelector('.entra-alumne').onsubmit = e => { const i = e.target.codi; i.value = i.value.trim().toUpperCase(); };</script>
 </body>
 </html>

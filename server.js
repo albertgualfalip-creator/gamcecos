@@ -441,6 +441,9 @@ async function arrenca() {
     const ruta = url.pathname;
     if (ruta === '/favicon.ico') { res.writeHead(204); return res.end(); }   // no icon: avoids a 404 in the browser console
     if (DRECERES[ruta]) { res.writeHead(302, { Location: DRECERES[ruta] + url.search }); return res.end(); }
+    // Short link for computers: the address and the class code (e.g. /ABCD) open the student screen
+    const codiCurt = /^\/([a-z]{4})\/?$/i.exec(ruta)?.[1].toUpperCase();
+    if (codiCurt && aules.has(codiCurt)) { res.writeHead(302, { Location: `/app/aula.html?codi=${codiCurt}` }); return res.end(); }
     if (ruta === '/entra' && req.method === 'POST') {
       const clau = new URLSearchParams(await llegeixCos(req, 1e4)).get('clau') || '';
       if (clau !== CLAU) return paginaClau(res, true);

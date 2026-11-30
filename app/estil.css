@@ -677,3 +677,17 @@ body.cecos.amb-feedback > header, body.cecos.amb-feedback > main, body.cecos.amb
 .barra-classe .control-feedback { flex-basis: 100%; }
 .barra .barra-perillosa { background: var(--perillosa); } .barra .barra-acceptable { background: var(--acceptable); }
 .feedback .barra-fila .nivell { font-size: 1.4rem; padding: .05rem .6rem; }
+
+/* ---------- Students on a computer: the home page takes the code, and the screens use the width ---------- */
+.entra-alumne { background: var(--panell); border: 2px solid var(--accent, #2f55c9); border-radius: 12px; padding: 1rem 1.2rem; margin: 1rem 0 1.5rem; display: grid; gap: .6rem; }
+.entra-alumne div { display: flex; gap: .6rem; flex-wrap: wrap; }
+.entra-alumne input { font: 700 1.6rem ui-monospace, Consolas, monospace; letter-spacing: .3em; text-transform: uppercase; width: 8em; padding: .5rem .8rem; border-radius: 8px; border: 1px solid var(--vora); background: var(--camp, #fff); color: var(--text); }
+@media (min-width: 1000px) and (pointer: fine) {
+  .aula-mobil { max-width: 1100px; font-size: 1.08rem; }
+  .aula-mobil #entra { max-width: 520px; margin: 2rem auto 0; }
+  .aula-mobil .opcions:has(> .unitat-mobil), .aula-mobil .opcions:has(> .gran-opcio) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .barra-recurs > * { max-width: 1100px; margin-left: auto; margin-right: auto; }
+  body.aula { padding-bottom: 5rem; }
+}
+.entra-alumne .gran-boto { width: auto; flex: 1; margin: 0; }
+.cecos-entra { flex-wrap: wrap; } .entra-pc { flex-basis: 100%; font-size: 1.25rem; overflow-wrap: anywhere; } .entra-pc b { color: #fff; font-family: ui-monospace, Consolas, monospace; }

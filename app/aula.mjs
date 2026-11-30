@@ -379,7 +379,7 @@ function resultatsEscenari(v) {
 function entra() {
   contingut.innerHTML = `<form class="opcions" id="entra">
     <label>Codi de la sessió <input name="codi" maxlength="4" value="${esc(codi)}" autocapitalize="characters" required style="text-transform:uppercase"></label>
-    <label>El teu nom o àlies <input name="nom" maxlength="24" value="${esc(nom)}" required></label>
+    <label>El teu nom o àlies <input name="nom" maxlength="24" value="${esc(nom)}" required ${codi ? 'autofocus' : ''}></label>
     <button class="boto gran-boto">Entrar</button></form>`;
   $('entra').onsubmit = e => {
     e.preventDefault();
@@ -389,6 +389,8 @@ function entra() {
     history.replaceState(null, '', `?codi=${codi}`);
     pregunta();
   };
+  // On a computer the cursor is already where it has to type
+  $('entra').querySelector(codi ? '[name=nom]' : '[name=codi]').focus({ preventScroll: true });
 }
 
 if (demo) {

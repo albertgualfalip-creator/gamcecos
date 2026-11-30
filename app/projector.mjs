@@ -45,7 +45,7 @@ function render(v) {
   $('codi').textContent = codi;
   if (!qrFet) {
     qrFet = true;
-    $('url').textContent = `${location.host}/aula`;
+    $('url').textContent = `${location.host}/${codi}`;
     $('codi-gran').textContent = codi;
     if (window.QRCode) new QRCode($('qr'), { text: `${location.origin}/aula?codi=${codi}`, width: 160, height: 160 });
   }
