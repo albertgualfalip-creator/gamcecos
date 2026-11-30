@@ -57,7 +57,7 @@ export function llistaPanells(v, mostra) {
     mostra && v.config.explicacio && panell('💬 Per què', `<p>${esc(v.config.explicacio)}</p>`),
     f.recursos && v.config.tipus === 'carta' && panell('Hi envien recurs?', barres([{ text: 'Sí', n: d.envien.si, correcte: mostra && calRecurs }, { text: 'No', n: d.envien.no, correcte: mostra && !calRecurs }])),
     f.recursos && panell('🚑 Quants de cada tipus', Object.keys(d.composicio).length ? composicio + proposta : ''),
-    f.recursos && panell('Unitats més triades', Object.keys(d.unitats).length ? unitats : ''),
+    f.recursos && v.config.assignacio !== 'tipus' && panell('Unitats més triades', Object.keys(d.unitats).length ? unitats : ''),
     f.activacio && panell('🚑 Quan han activat el recurs', tempsActivacio(d)),
     !f.activacio && panell('⏱ Temps per respondre', d.temps.length ? trams(d.temps.map(x => x.t)) : ''),
   ].filter(Boolean);

@@ -23,6 +23,8 @@ const PER_DEFECTE = {
 };
 const OCUPACIO = 0.2;
 const MAX_UNITATS = 12;
+const MAX_PER_TIPUS = 6;
+const PER_TIPUS = /^(SVA|SVB|HEMS)\*\d{1,2}$/;   // a unit asked for by kind only
 export const CAP_MANIOBRA = 'cap';   // "no instruction needed: watch and wait" in the instruction step
 
 // How right an instruction is: indicated (2 points), acceptable (1), dangerous (-1); unmarked ones do not apply (0)
@@ -118,6 +120,8 @@ export class Aula {
       preguntes: Math.max(1, Math.min(6, Math.round(Number(c.preguntes) || 3))), lloc: { ...lloc, entorn },
       instruccions: Math.max(1, Math.min(3, Math.round(Number(c.instruccions) || 1))),   // how many instructions each student gives
       explicacio: String(c.explicacio || '').trim().slice(0, 1000),                        // shown with the results
+      // How the students assign: concrete units, or only how many of each kind (the nearest free ones are taken)
+      assignacio: c.assignacio === 'tipus' ? 'tipus' : 'unitat',
     };
     // Units: the ones the tutor chose (free or busy), or the nearest with some busy at random
     const triades = Array.isArray(c.unitats) ? c.unitats.filter(u => ['lliure', 'ocupada'].includes(u?.estat)) : [];
@@ -150,9 +154,15 @@ export class Aula {
     return CATS.flatMap(cat => this.unitats.filter(u => !u.ocupada && u.cat === cat).slice(0, nombre[cat] || 0).map(u => u.indicatiu));
   }
 
+  // Assignment by kind, as the consultor does ({SVA: 1, SVB: 2, HEMS: 0}): what the patient needs, whatever is free.
+  // Each one is kept as "SVA*1", "SVA*2"... (the concrete units are the UCT's job)
+  perTipus(n) {
+    return CATS.flatMap(cat => Array.from({ length: Math.max(0, Math.min(MAX_PER_TIPUS, Math.round(Number(n?.[cat]) || 0))) }, (_, i) => `${cat}*${i + 1}`));
+  }
+
   composicio(ids) {
     const n = { SVA: 0, SVB: 0, HEMS: 0 };
-    for (const id of ids || []) { const u = this.unitats.find(x => x.indicatiu === id); if (u) n[u.cat]++; }
+    for (const id of ids || []) { const cat = this.unitats.find(x => x.indicatiu === id)?.cat ?? (PER_TIPUS.test(id) ? id.split('*')[0] : null); if (cat) n[cat]++; }
     return n;
   }
 
@@ -177,7 +187,7 @@ export class Aula {
 
   lliures(ids) {
     const lliures = new Set(this.unitats.filter(u => !u.ocupada).map(u => u.indicatiu));
-    return [...new Set(ids)].filter(id => lliures.has(id)).slice(0, MAX_UNITATS);
+    return [...new Set(ids)].filter(id => lliures.has(id) || (this.config.assignacio === 'tipus' && PER_TIPUS.test(id))).slice(0, MAX_UNITATS * 2);
   }
 
   // The last screen of the case: the answer is complete when it arrives
@@ -205,6 +215,10 @@ export class Aula {
     const r = this.respostes.get(client) || { nom: 'Anònim', xabcde: null, nivell: null, recursos: null };
     if (r.fet) return 'Ja has enviat la resposta';
     if (nom) r.nom = String(nom).slice(0, 24);
+    // Units can come as identifiers or as how many of each kind
+    const aIds = x => (Array.isArray(x) ? x : x && typeof x === 'object' ? this.perTipus(x) : x);
+    activa = aIds(activa);
+    recursos = aIds(recursos);
     if (Array.isArray(activa) && fases.activacio) {
       const ids = this.lliures(activa);
       // The first activation is the one that counts; later ones only change the units
@@ -229,7 +243,7 @@ export class Aula {
     if (recursos && fases.recursos) {
       if (fases.nivell && !r.nivell) return 'Primer tria el nivell';
       if (!fases.nivell && ambXabcde && !r.xabcde) return 'Primer acaba la valoració';
-      r.recursos = this.lliures(recursos);
+      r.recursos = this.lliures(Array.isArray(recursos) ? recursos : []);
       r.fet = true;
     }
     if (r.fet) r.temps = this.segons();
@@ -353,9 +367,9 @@ export class Aula {
     }
     const r = this.respostes.get(client);
     const resultats = this.estat === 'resultats';
-    const { tipus, fases, titol, carta, preguntes, instruccions } = this.config;
+    const { tipus, fases, titol, carta, preguntes, instruccions, assignacio } = this.config;
     return {
-      estat: this.estat, ronda: this.ronda, tipus, fases, titol, carta, preguntes, instruccions, ...this.rellotge(),
+      estat: this.estat, ronda: this.ronda, tipus, fases, titol, carta, preguntes, instruccions, assignacio, ...this.rellotge(),
       xabcde: this.config.xabcde.map(l => ({ lletra: l.lletra, nom: l.nom,
         items: l.items.map(({ id, seccio, text, correcte, valor }) => ({ id, seccio, text, ...(resultats ? { correcte, valor } : {}) })) })),
       unitats: this.unitats.map(({ indicatiu, tipus: t, cat, base, km, eta, ocupada }) => ({ indicatiu, tipus: t, cat, base, km, eta, ocupada })),

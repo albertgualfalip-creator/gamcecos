@@ -254,3 +254,21 @@ test('aprenentatge: el tutor passa les diapositives dels resultats al projector'
   a.ordre({ tipus: 'nova', config: { titol: 'Altre', nivell: 2, lloc, xabcde, llavor: 2 } });
   assert.equal(a.vistaTutor().pagina, 0);
 });
+
+test('aprenentatge: assignació per tipus, com el consultor: segons el pacient, sense mirar la disponibilitat', () => {
+  const a = new Aula({ titol: 'Prova', tipus: 'carta', nivell: 1, lloc, llavor: 1, assignacio: 'tipus', fases: { recursos: true, activacio: false },
+    recursos: { mode: 'interval', SVA: [1, 1], SVB: [3, 3], HEMS: [0, 0] } }, dades);
+  assert.equal(a.vistaAlumne('c1').assignacio, 'tipus');
+  a.ordre({ tipus: 'obre' });
+  assert.equal(a.respon('c1', { nom: 'Anna', recursos: { SVA: 1, SVB: 3, HEMS: 0 } }), null);
+  assert.deepEqual(a.respostes.get('c1').recursos, ['SVA*1', 'SVB*1', 'SVB*2', 'SVB*3']);
+  assert.equal(a.respon('c2', { nom: 'Pau', recursos: { SVA: 0, SVB: 0 } }), null);
+  assert.deepEqual(a.respostes.get('c2').recursos, []);
+  assert.equal(a.respon('c3', { nom: 'Nil', recursos: { SVA: 99 } }), null);
+  assert.equal(a.respostes.get('c3').recursos.length, 6);
+  a.ordre({ tipus: 'resultats' });
+  const anna = a.vistaTutor().classificacio.find(c => c.nom === 'Anna');
+  assert.equal(anna.recursos, 3);
+  assert.deepEqual(anna.avisos, []);
+  assert.equal(a.vistaTutor().distribucio.composicio['1 SVA + 3 SVB'], 1);
+});

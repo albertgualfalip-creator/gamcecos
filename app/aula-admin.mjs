@@ -119,6 +119,7 @@ function obre(c) {
   f.instruccions.value = c.instruccions || 1;
   f.carta.value = c.carta || '';
   f.notes.value = c.notes || '';
+  f.assignacio.value = c.assignacio === 'tipus' ? 'tipus' : 'unitat';
   // A new case made while a profile is shown starts in that profile
   perfilsCas = new Set(c.perfils || (!c.id && filtre ? [filtre] : []));
   pintaPerfils();
@@ -362,7 +363,7 @@ function cas() {
   const tria = escenari || f.querySelector('[name=mode-unitats]:checked').value === 'tria';
   const mode = f['mode-recursos'].value;
   return {
-    id: actual.id, perfils: [...perfilsCas], tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
+    id: actual.id, perfils: [...perfilsCas], assignacio: f.assignacio.value, tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
     nivell: !escenari && nivells.size ? Math.min(...nivells) : null, nivells: escenari ? [] : [...nivells].sort(), preguntes: Number(f.preguntes.value) || 3, ordre: actual.ordre,
     instruccions: Number(f.instruccions.value) || 1, explicacio: escenari ? '' : f.explicacio.value,
     temps: Number(f.temps.value) || 0, fases: escenari ? {} : { ...fases }, equips: Number(f.equips.value) || 4, xabcde: escenari ? [] : llegeixXabcde(),

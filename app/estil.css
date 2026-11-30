@@ -703,3 +703,17 @@ body.cecos.amb-feedback > header, body.cecos.amb-feedback > main, body.cecos.amb
 button.perfil-xip { font-size: .95rem; padding: .3rem .8rem; cursor: pointer; }
 button.perfil-xip.triat { background: var(--accent, #2f55c9); border-color: var(--accent, #2f55c9); color: #fff; }
 .perfils-xips input { flex: 0 1 20em; }
+
+/* ---------- Assigning resources by kind: how many of each ---------- */
+.comptadors { display: grid; gap: .6rem; margin: .6rem 0; }
+.comptador { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .3rem .8rem; background: var(--panell); border: 1px solid var(--vora); border-radius: 10px; padding: .7rem .8rem; }
+.comptador.amb { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.comptador.buit { opacity: .55; }
+.comptador .cat-unitat { font-size: 1.05rem; padding: .2rem .6rem; }
+.botons-comptador { display: flex; align-items: center; gap: .6rem; }
+.botons-comptador b { font-size: 1.6rem; min-width: 1.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.botons-comptador button { width: 3rem; height: 3rem; border-radius: 50%; border: 1px solid var(--vora); background: var(--camp); color: var(--text); font-size: 1.6rem; font-weight: 700; cursor: pointer; }
+.botons-comptador button:not(:disabled):hover { border-color: var(--accent); }
+.botons-comptador button:disabled { opacity: .3; cursor: default; }
+@media (max-width: 420px) { .comptador { grid-template-columns: auto 1fr; } .botons-comptador { grid-column: 1 / -1; justify-content: flex-end; } }
+.sense-unitats { white-space: normal !important; font-size: 1.05rem; line-height: 1.5; padding: 1rem .5rem !important; color: var(--text); }

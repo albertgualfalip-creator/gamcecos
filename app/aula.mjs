@@ -185,12 +185,13 @@ function barraRecurs() {
   if (!visible) { $('capa-recurs').hidden = true; return; }
   const a = r?.activacio;
   $('barra-recurs').innerHTML = a
-    ? `<button class="activat">🚑 Recurs activat al segon ${a.t} · ${esc(a.recursos.join(', '))} <span>Modificar</span></button>`
+    ? `<button class="activat">🚑 Recurs activat al segon ${a.t} · ${esc(perTipus() ? resumN(comptesDe(a.recursos)) : a.recursos.join(', '))} <span>Modificar</span></button>`
     : '<button>🚑 Activar recurs ara</button>';
-  $('barra-recurs').querySelector('button').onclick = () => { esborrany.activa = new Set(a?.recursos || []); capaRecurs(); };
+  $('barra-recurs').querySelector('button').onclick = () => { esborrany.activa = new Set(a?.recursos || []); esborrany.activaN = comptesDe(a?.recursos); capaRecurs(); };
 }
 
 function capaRecurs() {
+  if (perTipus()) return capaTipus();
   const sel = esborrany.activa;
   $('capa-recurs').hidden = false;
   $('capa-recurs').innerHTML = `<div class="capa-contingut"><h2>Quines unitats actives ara?</h2>
@@ -208,11 +209,47 @@ function capaRecurs() {
   $('activa').onclick = async () => { $('capa-recurs').hidden = true; await envia({ activa: [...sel] }); };
 }
 
+function capaTipus() {
+  const n = esborrany.activaN;
+  $('capa-recurs').hidden = false;
+  $('capa-recurs').innerHTML = `<div class="capa-contingut"><h2>Quins recursos actives ara?</h2>
+    <p class="suau">Segons l'estat del pacient: quins recursos i quants de cada tipus. Prem «Activar» a baix: queda fet i es registra el moment.</p>
+    ${comptadors(n)}</div>
+    <div class="barra-accio"><button class="boto secundari" id="tanca-capa">Tancar</button>
+      <button class="boto gran-boto" id="activa" ${totalN(n) ? '' : 'disabled'}>${totalN(n) ? `🚑 Activar: ${resumN(n)}` : 'Posa quants en calen'}</button></div>`;
+  lligaComptadors($('capa-recurs'), n, capaTipus);
+  $('tanca-capa').onclick = () => { $('capa-recurs').hidden = true; };
+  $('activa').onclick = async () => { $('capa-recurs').hidden = true; await envia({ activa: { ...n } }); };
+}
+
 // "2 SVA · 3 SVB" for the units selected
 function resum(sel) {
   const n = {};
   for (const id of sel) { const u = vista.unitats.find(x => x.indicatiu === id); if (u) n[u.cat] = (n[u.cat] || 0) + 1; }
   return Object.keys(NOM_CAT).filter(c => n[c]).map(c => `${n[c]} ${NOM_CAT[c]}`).join(' · ');
+}
+
+// ---------- Assignment by kind: how many of each, the nearest free ones are taken ----------
+const perTipus = () => vista.assignacio === 'tipus';
+const zero = () => Object.fromEntries(Object.keys(NOM_CAT).map(k => [k, 0]));
+const totalN = n => Object.values(n).reduce((a, b) => a + b, 0);
+const resumN = n => Object.keys(NOM_CAT).filter(c => n[c]).map(c => `${n[c]} ${NOM_CAT[c]}`).join(' · ');
+// Kinds of units already chosen (e.g. activated before), as counts
+const catDe = id => vista.unitats.find(x => x.indicatiu === id)?.cat ?? (/^(SVA|SVB|HEMS)\*\d+$/.test(id) ? id.split('*')[0] : null);
+const comptesDe = ids => { const n = zero(); for (const id of ids || []) { const cat = catDe(id); if (cat) n[cat]++; } return n; };
+const MAX_PER_TIPUS = 6;   // as on the server
+const QUE_ES = { SVA: 'Suport vital avançat', SVB: 'Suport vital bàsic', HEMS: 'Suport vital avançat aeri' };
+
+// As the consultor: only the kind and how many, from the state of the patient (no units, no availability)
+function comptadors(n) {
+  return `<div class="comptadors">${Object.keys(NOM_CAT).map(cat => `<div class="comptador ${n[cat] ? 'amb' : ''}"><span class="cat-unitat cat-${cat}">${NOM_CAT[cat]}</span>
+      <span class="suau">${QUE_ES[cat]}</span>
+      <span class="botons-comptador"><button type="button" data-menys="${cat}" ${n[cat] ? '' : 'disabled'} aria-label="Una menys">−</button>
+      <b>${n[cat]}</b><button type="button" data-mes="${cat}" ${n[cat] < MAX_PER_TIPUS ? '' : 'disabled'} aria-label="Una més">+</button></span></div>`).join('')}</div>`;
+}
+function lligaComptadors(arrel, n, torna) {
+  arrel.querySelectorAll('[data-mes]').forEach(b => b.onclick = () => { n[b.dataset.mes]++; torna(); });
+  arrel.querySelectorAll('[data-menys]').forEach(b => b.onclick = () => { n[b.dataset.menys] = Math.max(0, n[b.dataset.menys] - 1); torna(); });
 }
 
 // Units with their kind well in sight: in an accident the point is how many of each kind
@@ -222,6 +259,7 @@ const llistaUnitats = sel => `<div class="opcions">${vista.unitats.map(u => `<bu
 
 // Unit list with the action always in sight: a fixed bar at the bottom; one tap and it is done
 function triaUnitats(capçal, titol, text, etiquetaBoto, senseRes) {
+  if (perTipus()) return triaTipus(capçal, titol, text, senseRes);
   const sel = esborrany.recursos;
   contingut.innerHTML = `${capçal}<h2>${titol}</h2><p class="suau">${text}</p>${llistaUnitats(sel)}`;
   contingut.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
@@ -233,6 +271,21 @@ function triaUnitats(capçal, titol, text, etiquetaBoto, senseRes) {
   $('barra-recurs').querySelector('button').onclick = () => {
     if (!sel.size && senseRes && !confirm(senseRes)) return;
     envia({ recursos: [...sel] });
+  };
+}
+
+// The same by kind: counters per kind and the fixed button
+function triaTipus(capçal, titol, text, senseRes) {
+  if (!esborrany.comptes) esborrany.comptes = zero();
+  const n = esborrany.comptes;
+  const nivell = vista.resposta?.nivell;
+  contingut.innerHTML = `${capçal}<h2>Quins recursos hi envies?</h2><p class="suau">Segons l'estat del pacient${nivell ? ` (nivell <span class="nivell n${nivell}">N${nivell}</span>)` : ''}: quin tipus de recurs i quants. Les unitats concretes les assigna la UCT.</p>${comptadors(n)}`;
+  lligaComptadors(contingut, n, () => redibuixa(() => triaTipus(capçal, titol, text, senseRes)));
+  $('barra-recurs').hidden = false;
+  $('barra-recurs').innerHTML = `<button class="${totalN(n) ? 'activa-unitats' : 'cap-recurs'}">${totalN(n) ? `🚑 Activar: ${resumN(n)}` : vista.tipus === 'carta' ? '📞 No hi envio cap recurs' : '📞 Cap recurs: consell telefònic'}</button>`;
+  $('barra-recurs').querySelector('button').onclick = () => {
+    if (!totalN(n) && senseRes && !confirm(senseRes)) return;
+    envia({ recursos: { ...n } });
   };
 }
 
@@ -265,8 +318,8 @@ function resultats(v) {
   const meves = (f.recursos ? r.recursos : r.activacio?.recursos) || [];
   const recursos = !f.recursos && !f.activacio ? '' : `<h3>Recursos</h3>
     ${f.activacio ? `<p>${r.activacio ? `🚑 Has activat al segon <b>${r.activacio.t}</b>, ${r.activacio.abansValoracio ? 'abans d\'acabar la valoració' : 'després de la valoració'}${p.deteccio ? ' <span class="encert">+1 detecció precoç</span>' : ''}` : 'No has activat cap recurs durant la valoració.'}</p>` : ''}
-    <p>Els teus: <b>${esc(meves.length ? resum(new Set(meves)) : 'cap recurs')}</b> <span class="suau">(${esc(unitats(meves))})</span><br>
-    Correcte: <b>${esc(v.correcte.text)}</b> ${ok(p.recursos >= 2)}<br><span class="suau">Les més properes: ${esc(unitats(v.correcte.recursos))}</span></p>
+    <p>Els teus: <b>${esc(meves.length ? resumN(comptesDe(meves)) : 'cap recurs')}</b> ${perTipus() ? '' : `<span class="suau">(${esc(unitats(meves))})</span>`}<br>
+    Correcte: <b>${esc(v.correcte.text)}</b> ${ok(p.recursos >= 2)}${perTipus() ? '' : `<br><span class="suau">Les més properes: ${esc(unitats(v.correcte.recursos))}</span>`}</p>
     ${p.avisos?.length ? `<ul class="resultat-llista avisos">${p.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     ${v.correcte.explicacio ? `<div class="explicacio"><b>Per què</b><p>${esc(v.correcte.explicacio)}</p></div>` : ''}`;
   if (!LOCALS.some(x => f[x]) && !f.nivell) return `<p class="xifra">${p.punts} / ${p.maxim} punts</p>${recursos}`;

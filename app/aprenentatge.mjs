@@ -108,8 +108,8 @@ function obre() {
 async function posa(cas) {
   if (!cas) return;
   if (vista?.estat === 'oberta' && !confirm('Les respostes del cas actual encara són obertes. Passar al següent igualment?')) return;
-  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps } = cas;
-  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps };
+  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio } = cas;
+  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio };
   try {
     if (!codi) {
       ({ codi } = await post('/api/aula/nova', { config }));
