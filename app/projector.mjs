@@ -73,11 +73,11 @@ function render(v) {
     ${resultats ? `<div class="cecos-linia proposta"><span class="suau">PROPOSTA</span><br>${c.nivell && c.fases.nivell ? `Nivell ${(c.nivells?.length ? c.nivells : [c.nivell]).map(n => `N${n}`).join(' o ')} · ` : ''}${esc(v.correcte.text)}</div>` : ''}`;
   // Resources table: kind, base, state and arrival time; the right ones stand out on the results.
   // Assigning by kind (as the consultor), the class decides from the patient: no units in sight until the results
-  const ambUnitats = c.assignacio !== 'tipus' || resultats;
-  if (!ambUnitats) $('recursos').innerHTML = `<tr><td class="sense-unitats">Assignació per tipus de recurs, com el consultor:<br>decidiu segons l'estat del pacient.<br><span class="suau">Les unitats les assigna la UCT.</span></td></tr>`;
+  const ambUnitats = c.assignacio !== 'opcions' || resultats;
+  if (!ambUnitats) $('recursos').innerHTML = `<tr><td class="sense-unitats">Decisió de recursos com el consultor:<br>segons l'estat del pacient.<br><span class="suau">Les unitats les assigna la UCT.</span></td></tr>`;
   else $('recursos').innerHTML = `<tr><th>Indicatiu</th><th>Tipus</th><th>Base</th><th>Estat</th><th>ETA</th></tr>
     ${v.unitats.map(u => {
-      const bona = resultats && v.correctes.includes(u.indicatiu);
+      const bona = resultats && c.assignacio !== 'opcions' && v.correctes.includes(u.indicatiu);
       return `<tr class="${u.ocupada ? 'ocupada' : ''} ${bona ? 'bona' : ''}"><td><span class="punt" style="background:${COLOR[u.tipus] || '#888'}"></span><b>${esc(u.indicatiu)}</b></td>
         <td><span class="cat-unitat cat-${u.cat}">${NOM_CAT[u.cat]}</span> ${esc(u.tipus)}</td><td>${esc(u.base)}</td>
         <td>${bona ? '<span class="cecos-estat-u proposta">PROPOSTA ✓</span>' : u.ocupada ? '<span class="cecos-estat-u ocupat">OCUPAT</span>' : '<span class="cecos-estat-u lliure">DISPONIBLE</span>'}</td>
@@ -155,7 +155,7 @@ function pintaMapaEscenari(v) {
 
 // Incident and the units the students can choose
 function pintaMapa(v) {
-  const clau = JSON.stringify([v.ronda, v.unitats.length, v.config.assignacio === 'tipus' && v.estat !== 'resultats']);
+  const clau = JSON.stringify([v.ronda, v.unitats.length, v.config.assignacio === 'opcions' && v.estat !== 'resultats']);
   if (clau === clauMapa) return;
   clauMapa = clau;
   if (!mapa) { mapa = nouMapa('mapa'); capa = L.layerGroup().addTo(mapa); }
@@ -166,7 +166,7 @@ function pintaMapa(v) {
     .bindTooltip(`${v.numero} · ${esc(lloc.municipi)}`, { permanent: true, direction: 'top' });
   // Units sharing a base are spread around it so that every one can be seen (none when assigning by kind)
   const perBase = {};
-  for (const u of v.config.assignacio === 'tipus' && v.estat !== 'resultats' ? [] : v.unitats) {
+  for (const u of v.config.assignacio === 'opcions' && v.estat !== 'resultats' ? [] : v.unitats) {
     const clauBase = `${u.lat},${u.lon}`, n = (perBase[clauBase] = (perBase[clauBase] ?? -1) + 1);
     const angle = n * 2.4, r = n ? 0.012 : 0;
     L.circleMarker([u.lat + r * Math.sin(angle), u.lon + r * 1.3 * Math.cos(angle)], { radius: 7, color: u.ocupada ? '#555' : '#fff', weight: 2,

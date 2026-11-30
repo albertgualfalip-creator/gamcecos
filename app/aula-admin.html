@@ -110,7 +110,13 @@
       <div class="panell pas-cas">
         <h3><span class="num-pas" id="num-unitats">4</span> Unitats</h3>
         <label class="nomes-sol assignacio">Com les assignen els alumnes
-          <select name="assignacio"><option value="unitat">Unitats concretes (trien C205, C450...)</option><option value="tipus">Només el tipus: quantes SVA, SVB i helicòpters (s'hi posen les més properes)</option></select></label>
+          <select name="assignacio"><option value="unitat">Unitats concretes (trien C205, C450...)</option><option value="opcions">Opcions escrites, com el consultor de la guàrdia (cada una valorada)</option></select></label>
+        <div id="editor-opcions" class="nomes-sol editor-opcions" hidden>
+          <p class="suau">Els alumnes en trien una segons l'estat del pacient, sense veure unitats ni disponibilitat. Valoreu cada opció per a aquest cas i escriviu-ne el feedback (el veuen als resultats).</p>
+          <div id="opcions-recurs"></div>
+          <button class="boto secundari" type="button" id="afegeix-opcio">+ Afegir opció</button>
+          <button class="boto-petit" type="button" id="opcions-defecte">↺ Opcions per defecte</button>
+        </div>
         <div class="nomes-sol opcions-unitats">
           <label class="casella"><input type="radio" name="mode-unitats" value="auto"> Automàtiques: les més properes (algunes ocupades a l'atzar)</label>
           <label class="casella"><input type="radio" name="mode-unitats" value="tria"> Les trio jo: quines surten, lliures o ocupades, i quines són correctes</label>

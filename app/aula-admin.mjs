@@ -3,6 +3,7 @@
 import { $, esc, avis } from './client.mjs';
 import { carregaMunicipis, lloc, pintaXabcde, llegeixXabcde, seccionsVisibles, carregaInterrogatori, aplicaInterrogatori } from './aula-editor.mjs';
 import { obreInterrogatori, desaInterrogatori, restauraInterrogatori } from './aula-interrogatori.mjs';
+import { OPCIONS_RECURS } from './motor.mjs';
 
 const FASES = ['escolta', 'preguntes', 'instruccio', 'nivell', 'recursos', 'activacio'];
 const PER_DEFECTE = { veu: FASES, carta: ['recursos'], escenari: [] };
@@ -18,6 +19,7 @@ const EXPLICA = {
 const PER_EXTENSIO = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', mp4: 'audio/mp4', ogg: 'audio/ogg', oga: 'audio/ogg', webm: 'audio/webm', aac: 'audio/aac', flac: 'audio/flac' };
 const tipusAudio = f => (f.type && f.type !== 'application/octet-stream' ? f.type : PER_EXTENSIO[f.name.split('.').pop().toLowerCase()] || 'audio/mpeg');
 
+let opcionsCas = [];   // written resource options of the case, each graded
 let casos = [], perfilsCas = new Set(), filtre = '', actual = null, canvis = false, fases = {}, nivells = new Set();
 let audioNou = null, urlAudioNou = null;   // recording chosen or dropped, uploaded when the case is saved
 // Units chosen by the tutor: candidates around the place and, per unit, whether it appears (and how) and if it is right
@@ -119,7 +121,9 @@ function obre(c) {
   f.instruccions.value = c.instruccions || 1;
   f.carta.value = c.carta || '';
   f.notes.value = c.notes || '';
-  f.assignacio.value = c.assignacio === 'tipus' ? 'tipus' : 'unitat';
+  f.assignacio.value = ['opcions', 'tipus'].includes(c.assignacio) ? 'opcions' : 'unitat';
+  opcionsCas = (c.opcionsRecurs?.length ? c.opcionsRecurs : OPCIONS_RECURS).map(o => ({ valoracio: null, feedback: '', ...o }));
+  pintaOpcions();
   // A new case made while a profile is shown starts in that profile
   perfilsCas = new Set(c.perfils || (!c.id && filtre ? [filtre] : []));
   pintaPerfils();
@@ -169,8 +173,12 @@ function mostraCamps() {
   seccionsVisibles(ambXabcde.flatMap(x => SECCIONS_FASE[x]));
   $('num-unitats').textContent = escenari ? '2' : ambXabcde.length ? '4' : '3';
   const tria = escenari || f.querySelector('[name=mode-unitats]:checked').value === 'tria';
-  $('editor-unitats').hidden = !tria;
-  $('resposta-auto').hidden = escenari || tria;
+  // With written options the units are not chosen by the class, so their right answer is not needed
+  const ambOpcions = !escenari && f.assignacio.value === 'opcions';
+  $('editor-opcions').hidden = !ambOpcions;
+  f.querySelector('.opcions-unitats').hidden = escenari || ambOpcions;
+  $('editor-unitats').hidden = !tria || ambOpcions;
+  $('resposta-auto').hidden = escenari || tria || ambOpcions;
   $('nombre-recursos').hidden = f['mode-recursos'].value !== 'interval';
   $('camp-instruccions').hidden = !fases.instruccio;
   f.querySelectorAll('[data-nivell]').forEach(b => b.classList.toggle('triat', nivells.has(Number(b.dataset.nivell))));
@@ -187,7 +195,7 @@ f.querySelectorAll('[data-nivell]').forEach(b => b.onclick = () => {
   mostraCamps();
 });
 f.querySelectorAll('[data-fase]').forEach(b => b.onclick = () => { fases[b.dataset.fase] = !fases[b.dataset.fase]; modificat(); mostraCamps(); });
-f.addEventListener('change', e => { if (['mode-unitats', 'mode-recursos'].includes(e.target.name)) mostraCamps(); });
+f.addEventListener('change', e => { if (['mode-unitats', 'mode-recursos', 'assignacio'].includes(e.target.name)) mostraCamps(); });
 f.addEventListener('input', modificat);
 f.municipi.addEventListener('change', () => { if (!$('editor-unitats').hidden) carregaCandidates(); });
 // ---------- recording: drop the file or choose it, and listen to it before and after saving ----------
@@ -356,6 +364,32 @@ const afegeixPerfil = () => {
 $('perfil-nou').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); afegeixPerfil(); } };
 $('perfil-nou').onchange = afegeixPerfil;
 
+// Written resource options: text, grade for this case and feedback
+const VALORS = [['', '— Sense valorar'], ['optima', '✓ Òptima'], ['acceptable', '≈ Acceptable'], ['suboptima', '↓ Subòptima'], ['perillosa', '⚠ Perillosa']];
+function pintaOpcions() {
+  $('opcions-recurs').innerHTML = opcionsCas.map((o, i) => `<div class="opcio-recurs-editor" data-i="${i}">
+    <input data-camp="text" value="${esc(o.text)}" maxlength="160" placeholder="Ex.: Activar USVB + USVA de forma immediata">
+    <select data-camp="valoracio" class="val-${o.valoracio || 'cap'}">${VALORS.map(([v, t]) => `<option value="${v}" ${v === (o.valoracio || '') ? 'selected' : ''}>${t}</option>`).join('')}</select>
+    <button type="button" class="boto-petit" data-treu="${i}" title="Treure l'opció">✕</button>
+    <input data-camp="feedback" value="${esc(o.feedback || '')}" maxlength="400" placeholder="Feedback: per què és òptima, subòptima o perillosa en aquest cas"></div>`).join('');
+  $('opcions-recurs').querySelectorAll('[data-camp]').forEach(el => {
+    el.oninput = el.onchange = () => {
+      const o = opcionsCas[Number(el.closest('[data-i]').dataset.i)];
+      o[el.dataset.camp] = el.value || (el.dataset.camp === 'valoracio' ? null : '');
+      if (el.tagName === 'SELECT') el.className = `val-${el.value || 'cap'}`;
+      modificat();
+    };
+  });
+  $('opcions-recurs').querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { opcionsCas.splice(Number(b.dataset.treu), 1); modificat(); pintaOpcions(); });
+}
+$('afegeix-opcio').onclick = () => { if (opcionsCas.length < 8) { opcionsCas.push({ id: `o${Date.now().toString(36)}`, text: '', valoracio: null, feedback: '' }); modificat(); pintaOpcions(); } };
+$('opcions-defecte').onclick = () => {
+  if (!confirm('Tornar a les opcions per defecte? Es perden les valoracions i el feedback d\'aquest cas.')) return;
+  opcionsCas = OPCIONS_RECURS.map(o => ({ ...o, valoracio: null, feedback: '' }));
+  modificat();
+  pintaOpcions();
+};
+
 // ---------- save, duplicate, delete ----------
 
 function cas() {
@@ -363,7 +397,7 @@ function cas() {
   const tria = escenari || f.querySelector('[name=mode-unitats]:checked').value === 'tria';
   const mode = f['mode-recursos'].value;
   return {
-    id: actual.id, perfils: [...perfilsCas], assignacio: f.assignacio.value, tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
+    id: actual.id, perfils: [...perfilsCas], assignacio: f.assignacio.value, opcionsRecurs: opcionsCas.filter(o => o.text.trim()), tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
     nivell: !escenari && nivells.size ? Math.min(...nivells) : null, nivells: escenari ? [] : [...nivells].sort(), preguntes: Number(f.preguntes.value) || 3, ordre: actual.ordre,
     instruccions: Number(f.instruccions.value) || 1, explicacio: escenari ? '' : f.explicacio.value,
     temps: Number(f.temps.value) || 0, fases: escenari ? {} : { ...fases }, equips: Number(f.equips.value) || 4, xabcde: escenari ? [] : llegeixXabcde(),
@@ -380,7 +414,10 @@ function valida(c) {
   if (!c.titol.trim()) return 'Poseu un títol';
   if (!c.lloc) return 'Trieu un municipi de la llista';
   if (c.tipus !== 'escenari' && !FASES.some(x => x !== 'activacio' && fases[x])) return 'Trieu almenys una pantalla per als alumnes (pas 2)';
-  if (c.unitats.length === 0 && (c.tipus === 'escenari' || c.recursos.mode === 'manual')) return 'Trieu almenys una unitat que surti a la llista';
+  const ambOpcions = c.tipus !== 'escenari' && c.assignacio === 'opcions' && (fases.recursos || fases.activacio);
+  if (ambOpcions && c.opcionsRecurs.length < 2) return 'Calen almenys 2 opcions de recursos';
+  if (ambOpcions && !c.opcionsRecurs.some(o => o.valoracio === 'optima')) return 'Marqueu almenys una opció de recursos com a òptima';
+  if (c.unitats.length === 0 && !ambOpcions && (c.tipus === 'escenari' || c.recursos.mode === 'manual')) return 'Trieu almenys una unitat que surti a la llista';
   if (c.tipus === 'escenari') {
     if (c.incidents.length < 2) return 'Un escenari necessita almenys 2 incidents';
     const i = c.incidents.findIndex(x => !x.lloc || !x.carta.trim());

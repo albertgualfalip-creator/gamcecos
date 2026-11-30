@@ -255,20 +255,28 @@ test('aprenentatge: el tutor passa les diapositives dels resultats al projector'
   assert.equal(a.vistaTutor().pagina, 0);
 });
 
-test('aprenentatge: assignació per tipus, com el consultor: segons el pacient, sense mirar la disponibilitat', () => {
-  const a = new Aula({ titol: 'Prova', tipus: 'carta', nivell: 1, lloc, llavor: 1, assignacio: 'tipus', fases: { recursos: true, activacio: false },
-    recursos: { mode: 'interval', SVA: [1, 1], SVB: [3, 3], HEMS: [0, 0] } }, dades);
-  assert.equal(a.vistaAlumne('c1').assignacio, 'tipus');
+test('aprenentatge: decisió de recursos amb opcions escrites i valorades, com el consultor de la guàrdia', () => {
+  const opcionsRecurs = [{ id: 'svb', text: 'Activar només USVB', valoracio: 'perillosa', feedback: 'Cal SVA' },
+    { id: 'sva_svb', text: 'Activar USVB + USVA de forma immediata', valoracio: 'optima', feedback: 'Activació immediata' },
+    { id: 'svb_320', text: 'USVB i USVA en 3.20', valoracio: 'suboptima' }];
+  const a = new Aula({ titol: 'Prova', tipus: 'carta', nivell: 1, lloc, llavor: 1, assignacio: 'opcions', opcionsRecurs, fases: { recursos: true } }, dades);
+  const vista = a.vistaAlumne('c1');
+  assert.equal(vista.assignacio, 'opcions');
+  assert.deepEqual(vista.opcionsRecurs.map(o => Object.keys(o)), [['id', 'text'], ['id', 'text'], ['id', 'text']]);
   a.ordre({ tipus: 'obre' });
-  assert.equal(a.respon('c1', { nom: 'Anna', recursos: { SVA: 1, SVB: 3, HEMS: 0 } }), null);
-  assert.deepEqual(a.respostes.get('c1').recursos, ['SVA*1', 'SVB*1', 'SVB*2', 'SVB*3']);
-  assert.equal(a.respon('c2', { nom: 'Pau', recursos: { SVA: 0, SVB: 0 } }), null);
-  assert.deepEqual(a.respostes.get('c2').recursos, []);
-  assert.equal(a.respon('c3', { nom: 'Nil', recursos: { SVA: 99 } }), null);
-  assert.equal(a.respostes.get('c3').recursos.length, 6);
+  assert.match(a.respon('c1', { nom: 'Anna', recursos: 'inventada' }), /Tria una/);
+  assert.equal(a.respon('c1', { nom: 'Anna', recursos: 'sva_svb' }), null);
+  assert.equal(a.respon('c2', { nom: 'Pau', recursos: 'svb' }), null);
   a.ordre({ tipus: 'resultats' });
-  const anna = a.vistaTutor().classificacio.find(c => c.nom === 'Anna');
+  const t = a.vistaTutor();
+  const anna = t.classificacio.find(c => c.nom === 'Anna'), pau = t.classificacio.find(c => c.nom === 'Pau');
   assert.equal(anna.recursos, 3);
-  assert.deepEqual(anna.avisos, []);
-  assert.equal(a.vistaTutor().distribucio.composicio['1 SVA + 3 SVB'], 1);
+  assert.equal(anna.recurs.feedback, 'Activació immediata');
+  assert.equal(pau.recursos, 0);
+  assert.match(pau.avisos[0], /perillós/);
+  assert.deepEqual(t.distribucio.opcions, { sva_svb: 1, svb: 1 });
+  assert.equal(t.correcte.text, 'Activar USVB + USVA de forma immediata');
+  assert.equal(a.vistaAlumne('c1').opcionsRecurs[0].valoracio, 'perillosa');
+  // Without options of its own a case starts from the default ones, ungraded
+  assert.equal(new Aula({ lloc, assignacio: 'opcions', llavor: 1 }, dades).config.opcionsRecurs.length, 5);
 });

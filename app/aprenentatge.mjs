@@ -108,8 +108,8 @@ function obre() {
 async function posa(cas) {
   if (!cas) return;
   if (vista?.estat === 'oberta' && !confirm('Les respostes del cas actual encara són obertes. Passar al següent igualment?')) return;
-  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio } = cas;
-  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio };
+  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs } = cas;
+  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs };
   try {
     if (!codi) {
       ({ codi } = await post('/api/aula/nova', { config }));
@@ -180,7 +180,7 @@ function render() {
   $('que-fan').hidden = false;
   $('que-fan').innerHTML = queFan(v);
   const escenari = v.config.tipus === 'escenari';
-  $('panell-unitats').hidden = escenari || v.estat === 'resultats';
+  $('panell-unitats').hidden = escenari || v.estat === 'resultats' || v.config.assignacio === 'opcions';
   $('caixa-directe').hidden = escenari || v.estat !== 'oberta';
   if (escenari) {
     $('resultats').innerHTML = v.estat === 'resultats' ? `<div class="graella-xabcde">${panellsEscenari(v)}</div>` : '';

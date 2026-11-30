@@ -97,6 +97,15 @@ export function avaluaNivell(pas, nivell, variant) {
 
 // What the team can do instead of answering a question. A case option describes the actions it stands for
 // ("accio"), and the team's real actions are matched against those descriptions.
+// Resource decisions of the class, written as the consultor of the simulated shift sees them; the tutor grades each
+// one per case (optima, acceptable, suboptima, perillosa) and adds its feedback
+export const OPCIONS_RECURS = [
+  { id: 'cap', text: 'No activar cap recurs: consell telefònic' },
+  { id: 'svb', text: 'Activar només USVB' },
+  { id: 'svb_320', text: 'Activar USVB i USVA en 3.20 SEM i passar a valorar' },
+  { id: 'sva_svb', text: 'Activar USVB + USVA de forma immediata' },
+  { id: 'sva_svb_hems', text: 'Activar USVB + USVA + helicòpter' },
+];
 export const RECURSOS = { cap: 'Sense recurs', svb: 'Només SVB', svb_320: 'SVB + SVA en 3.20 SEM', sva_svb: 'SVA + SVB', sva_svb_hems: 'SVA + SVB + helicòpter' };
 export const SERVEIS = { mossos: 'Mossos', bombers: 'Bombers', claus: 'Contacte de claus', pades: 'PADES' };
 export const RESOLUCIONS = { trasllat: 'Trasllat', alta: 'Sense trasllat (alta in situ, queda al domicili o al centre)', rebuig: 'Rebuig del trasllat (alta voluntària)' };

@@ -30,7 +30,7 @@ const SEGONS_RESULTAT_VOT = 6;
 const PUNTS = { optima: 3, acceptable: 2, suboptima: 1, perillosa: 0 };
 const ROLS = ['public', 'uct', 'consultor', 'cap', 'tutor'];
 
-let Guardia, Aula, unitatsProperes, dades;
+let Guardia, Aula, unitatsProperes, opcionsRecurs, dades;
 const llegeix = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
 function carregaCasos() {
@@ -319,7 +319,8 @@ function casosAula(req, res, ruta, cos) {
     })) : undefined;
     // Profiles (e.g. Consultoria, UCT): groups of cases the tutor can play on their own
     const perfils = Array.isArray(c.perfils) ? [...new Set(c.perfils.map(p => String(p || '').trim().slice(0, 30)).filter(Boolean))].slice(0, 8) : [];
-    const cas = { id, perfils, assignacio: c.assignacio === 'tipus' ? 'tipus' : 'unitat', tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
+    const ambOpcions = ['opcions', 'tipus'].includes(c.assignacio);
+    const cas = { id, perfils, assignacio: ambOpcions ? 'opcions' : 'unitat', opcionsRecurs: ambOpcions ? opcionsRecurs(c.opcionsRecurs) : undefined, tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
       nivell: c.nivell ?? null, nivells, instruccions: Math.max(1, Math.min(3, Number(c.instruccions) || 1)), explicacio: String(c.explicacio || '').slice(0, 1000),
       preguntes: Number(c.preguntes) || 3, temps: Math.max(0, Math.min(1800, Number(c.temps) || 0)), recursos, fases, unitats, correctes, lloc: c.lloc || null, xabcde: c.xabcde || [],
       notes: String(c.notes || '').slice(0, 2000), ordre: Number.isFinite(c.ordre) ? c.ordre : anterior?.ordre ?? 999, audio: anterior?.audio || null };
@@ -435,7 +436,7 @@ const DRECERES = { '/': '/app/index.html', '/vota': '/app/vota.html', '/tutor': 
 
 async function arrenca() {
   ({ Guardia } = await import('./joc.mjs'));
-  ({ Aula, unitatsProperes } = await import('./aula.mjs'));
+  ({ Aula, unitatsProperes, opcionsRecurs } = await import('./aula.mjs'));
   dades = { unitats: llegeix('data/unitats.json'), centres: llegeix('data/centres.json'), dea: llegeix('data/dea.json'),
     aure: llegeix('data/resposta_aure.json'), capacitats: llegeix('data/capacitats_hospitals.json'), casos: carregaCasos() };
   http.createServer(async (req, res) => {

@@ -48,6 +48,13 @@ export function llistaPanells(v, mostra) {
   const capCorrecte = !v.config.xabcde.some(l => l.items.some(it => it.seccio === 'maniobres' && it.correcte));
   const instruccions = itemsTriats(v, ['maniobres'], mostra);
   if (d.xabcde[CAP_MANIOBRA] || (mostra && capCorrecte)) instruccions.unshift({ text: 'Cap: només vigilar', n: d.xabcde[CAP_MANIOBRA] || 0, correcte: mostra && capCorrecte });
+  // Written options (as the consultor): how many chose each, with the grade the tutor gave it
+  const opcions = v.config.assignacio === 'opcions';
+  const MARCA = { optima: '✓ òptima', acceptable: '≈ acceptable', suboptima: '↓ subòptima', perillosa: '⚠ perillosa' };
+  const CLASSE = { acceptable: 'acceptable-resp', suboptima: 'suboptima-resp', perillosa: 'error-resp' };
+  const barresOpcions = () => barres(v.config.opcionsRecurs.map(o => ({ n: d.opcions?.[o.id] || 0, correcte: mostra && o.valoracio === 'optima',
+    classe: mostra && o.valoracio && o.valoracio !== 'optima' ? `barra-${o.valoracio}` : '',
+    html: `${esc(o.text)}${mostra && o.valoracio && o.valoracio !== 'optima' ? ` <span class="${CLASSE[o.valoracio]}">${MARCA[o.valoracio]}</span>` : ''}` })));
   return [
     f.escolta && panell('👂 Què han escoltat', barres(itemsTriats(v, ['signes', 'noavaluable'], mostra))),
     f.preguntes && panell(`❓ Preguntes (${v.config.preguntes} per alumne)`, barres(itemsTriats(v, ['anamnesi'], mostra))),
@@ -55,9 +62,10 @@ export function llistaPanells(v, mostra) {
     f.nivell && panell('Nivell de triatge', barres([1, 2, 3, 4, 5].map(n => ({ html: `<span class="nivell n${n}">N${n}</span>`, n: d.nivell[n] || 0,
       correcte: mostra && (v.config.nivells?.length ? v.config.nivells.includes(n) : v.config.nivell === n), classe: `n${n}` })))),
     mostra && v.config.explicacio && panell('💬 Per què', `<p>${esc(v.config.explicacio)}</p>`),
-    f.recursos && v.config.tipus === 'carta' && panell('Hi envien recurs?', barres([{ text: 'Sí', n: d.envien.si, correcte: mostra && calRecurs }, { text: 'No', n: d.envien.no, correcte: mostra && !calRecurs }])),
-    f.recursos && panell('🚑 Quants de cada tipus', Object.keys(d.composicio).length ? composicio + proposta : ''),
-    f.recursos && v.config.assignacio !== 'tipus' && panell('Unitats més triades', Object.keys(d.unitats).length ? unitats : ''),
+    opcions && (f.recursos || f.activacio) && panell('🚑 Decisió de recursos', Object.keys(d.opcions || {}).length ? barresOpcions() : ''),
+    !opcions && f.recursos && v.config.tipus === 'carta' && panell('Hi envien recurs?', barres([{ text: 'Sí', n: d.envien.si, correcte: mostra && calRecurs }, { text: 'No', n: d.envien.no, correcte: mostra && !calRecurs }])),
+    !opcions && f.recursos && panell('🚑 Quants de cada tipus', Object.keys(d.composicio).length ? composicio + proposta : ''),
+    !opcions && f.recursos && panell('Unitats més triades', Object.keys(d.unitats).length ? unitats : ''),
     f.activacio && panell('🚑 Quan han activat el recurs', tempsActivacio(d)),
     !f.activacio && panell('⏱ Temps per respondre', d.temps.length ? trams(d.temps.map(x => x.t)) : ''),
   ].filter(Boolean);
@@ -110,13 +118,17 @@ function resum(v) {
   const nivells = c.nivells?.length ? c.nivells : c.nivell ? [c.nivell] : [];
   const encerts = [];
   if (f.nivell && nivells.length) encerts.push(['Nivell', nivells.reduce((n, x) => n + (d.nivell[x] || 0), 0)]);
-  if (f.recursos) encerts.push(['Recursos adequats', Object.entries(d.composicio).reduce((n, [text, k]) => n + (d.composicioDins?.[text] ? k : 0), 0)]);
+  const opcions = c.assignacio === 'opcions';
+  if (opcions && (f.recursos || f.activacio)) encerts.push(['Decisió de recursos òptima', c.opcionsRecurs.filter(o => o.valoracio === 'optima').reduce((n, o) => n + (d.opcions?.[o.id] || 0), 0)]);
+  else if (f.recursos) encerts.push(['Recursos adequats', Object.entries(d.composicio).reduce((n, [text, k]) => n + (d.composicioDins?.[text] ? k : 0), 0)]);
   if (f.activacio) encerts.push(['Han activat abans d\'acabar', d.activacio.filter(a => a.abansValoracio).length]);
   const mitjana = v.classificacio.length ? Math.round((100 * v.classificacio.reduce((n, x) => n + x.punts / Math.max(1, x.maxim), 0)) / v.classificacio.length) : null;
   const maniobres = c.xabcde.flatMap(l => l.items.filter(it => it.seccio === 'maniobres' && (it.correcte || it.valor)).map(it => ({ ...it, lletra: l.lletra })));
   const resposta = [
     f.nivell && nivells.length && ['Nivell', nivells.map(n => `<span class="nivell n${n}">N${n}</span>`).join(' o ')],
-    (f.recursos || f.activacio) && ['Recursos', `${esc(v.correcte.text)}${v.correctes.length ? `<br><span class="suau">Les més properes: ${esc(v.correctes.join(', '))}</span>` : ''}`],
+    (f.recursos || f.activacio) && ['Recursos', opcions
+      ? c.opcionsRecurs.filter(o => ['optima', 'acceptable'].includes(o.valoracio)).map(o => `<div>${o.valoracio === 'optima' ? '✓' : '<span class="acceptable-resp">≈</span>'} ${esc(o.text)}${o.valoracio === 'acceptable' ? ' <span class="acceptable-resp">acceptable</span>' : ''}</div>`).join('') || esc(v.correcte.text)
+      : `${esc(v.correcte.text)}${v.correctes.length ? `<br><span class="suau">Les més properes: ${esc(v.correctes.join(', '))}</span>` : ''}`],
     f.instruccio && ['Instrucció', maniobres.length ? maniobres.sort((a, b) => b.correcte - a.correcte).map(it => `<div>${it.correcte ? '✓' : it.valor === 'acceptable' ? '<span class="acceptable-resp">≈</span>' : '<span class="error-resp">⚠</span>'} <b>${esc(it.lletra)}</b> ${esc(it.text)}${it.valor === 'acceptable' ? ' <span class="acceptable-resp">acceptable</span>' : it.valor === 'perillosa' ? ' <span class="error-resp">perillosa</span>' : ''}</div>`).join('') : 'Cap: només vigilar'],
   ].filter(Boolean);
   return `<div class="feedback-resum">
