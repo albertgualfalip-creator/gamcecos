@@ -60,18 +60,16 @@ function render(v) {
   const camp = (etiqueta, valor, ample = '') => `<div class="cecos-camp ${ample}"><label>${etiqueta}</label><div>${valor}</div></div>`;
   $('fitxa').innerHTML = [
     camp('Núm. incident', `<b class="cecos-num">${v.numero}</b>`), camp('Hora alerta', horaAlerta),
-    camp('Entrada', c.tipus === 'uct' ? 'Alerta UCT · activació' : c.tipus === 'carta' ? 'Dades 112 (sense veu)' : 'Trucada sanitària (VPS)'),
+    camp('Entrada', c.tipus === 'carta' ? 'Dades 112 (sense veu)' : 'Trucada sanitària (VPS)'),
     camp(v.queden != null ? 'Queden' : 'Temps', temps(v)),
     camp('Municipi', esc(c.lloc.municipi)), camp('Zona', esc(c.lloc.zona || '')), camp('Entorn', esc({ urba: 'Urbà', suburba: 'Suburbà', rural: 'Rural' }[c.lloc.entorn] || '')),
     camp('Prioritat', resultats && c.nivell && c.fases.nivell ? (c.nivells?.length ? c.nivells : [c.nivell]).map(n => `<span class="nivell n${n}">N${n}</span>`).join(' ') : '—'),
     camp('Tipus', esc(c.titol), 'ample'),
   ].join('');
   // 112 information as the card arrives, and the call while it is on
-  // UCT activation: the card appears only when the decision opens, as on the phones
-  const ocultaCarta = c.tipus === 'uct' && v.estat === 'preparada';
-  $('titol-112').innerHTML = ['carta', 'uct'].includes(c.tipus) ? 'Informació 112 · SITREM' : `Informació 112 · <span class="en-linia">${resultats ? 'FINALITZADA' : 'TRUCADA EN CURS'}</span>`;
-  $('info112').innerHTML = `${ocultaCarta ? '<p class="suau">🚑 L\'alerta entrarà quan el tutor obri la decisió.</p>' : c.carta ? `<div class="cecos-linia"><span class="suau">${horaAlerta} · T · SITREM</span><br>${esc(c.carta)}</div>` : '<p class="suau">Sense carta.</p>'}
-    ${!['carta', 'uct'].includes(c.tipus) && !resultats ? '<div class="ona">' + Array.from({ length: 32 }, (_, i) => `<span style="animation-delay:${(i % 8) * 0.1}s"></span>`).join('') + '</div>' : ''}
+  $('titol-112').innerHTML = c.tipus === 'carta' ? 'Informació 112 · SITREM' : `Informació 112 · <span class="en-linia">${resultats ? 'FINALITZADA' : 'TRUCADA EN CURS'}</span>`;
+  $('info112').innerHTML = `${c.carta ? `<div class="cecos-linia"><span class="suau">${horaAlerta} · T · SITREM</span><br>${esc(c.carta)}</div>` : '<p class="suau">Sense carta.</p>'}
+    ${c.tipus !== 'carta' && !resultats ? '<div class="ona">' + Array.from({ length: 32 }, (_, i) => `<span style="animation-delay:${(i % 8) * 0.1}s"></span>`).join('') + '</div>' : ''}
     ${resultats ? `<div class="cecos-linia proposta"><span class="suau">PROPOSTA</span><br>${c.nivell && c.fases.nivell ? `Nivell ${(c.nivells?.length ? c.nivells : [c.nivell]).map(n => `N${n}`).join(' o ')} · ` : ''}${esc(v.correcte.text)}</div>` : ''}`;
   // Resources table: kind, base, state and arrival time; the right ones stand out on the results.
   // Assigning by kind (as the consultor), the class decides from the patient: no units in sight until the results

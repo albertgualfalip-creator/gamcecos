@@ -2,7 +2,6 @@
 // heard, a few key questions, the first instruction, the triage level and the units (which can be activated at any
 // moment). Card-only cases: send units or not, and which and how many of each kind.
 import { vistaDemo, respostaDemo } from './aula-demo.mjs';
-import { consolaUct, surtUct } from './aula-uct.mjs';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const contingut = $('contingut');
@@ -79,17 +78,9 @@ function render() {
   barraRecurs();
   if (vista.tipus === 'escenari') return renderEscenari();
   const v = vista, r = v.resposta;
-  // UCT activation: a computer console (card, map and units) while the decision is open
-  const consola = v.tipus === 'uct' && v.estat === 'oberta' && !r?.fet;
-  document.body.classList.toggle('mode-uct', consola);
-  document.querySelector('.aula-mobil h1').firstChild.textContent = v.tipus === 'uct' ? 'GamCECOS · Activació UCT ' : 'GamCECOS · Aprenentatge consultors ';
-  if (consola) { informaPas('recursos'); return consolaUct(contingut, v, envia); }
-  surtUct();
   const capçal = `<p class="marcador">${esc(nom)} · <b>${esc(v.titol)}</b></p>${v.carta ? `<p class="carta-text carta-mobil">${esc(v.carta)}</p>` : ''}`;
   if (v.estat === 'preparada') {
-    contingut.innerHTML = v.tipus === 'uct'
-      ? `<p class="marcador">${esc(nom)} · <b>${esc(v.titol)}</b></p><p class="xifra">🚑 Prepara't: l'alerta entrarà d'aquí a un moment.</p><p class="suau">Sortirà la carta del 112 i el mapa amb les unitats. Decideix tan ràpid com puguis si actives unitats, quines, i si demanes el HEMS.</p>`
-      : `${capçal}<p class="xifra">${v.tipus === 'carta' ? 'Llegeix la carta del 112.' : 'Escolta la gravació.'}</p><p class="suau">Les respostes s'obriran d'aquí a un moment.</p>`;
+    contingut.innerHTML = `${capçal}<p class="xifra">${v.tipus === 'carta' ? 'Llegeix la carta del 112.' : 'Escolta la gravació.'}</p><p class="suau">Les respostes s'obriran d'aquí a un moment.</p>`;
     return;
   }
   if (v.estat === 'resultats') { contingut.innerHTML = capçal + resultats(v); return; }
@@ -307,15 +298,6 @@ function decisioOpcions(v, p) {
       ${o.feedback && o.id !== meva?.id ? `<br><span class="suau">${esc(o.feedback)}</span>` : ''}</li>`).join('')}</ul>`;
 }
 
-// UCT activation: how long the decision took and whether the HEMS request was right
-function uctResultat(v, r) {
-  const [min, max] = v.correcte.hems || [0, 0], calia = min > 0, valia = max > 0;
-  const be = r.hems ? valia : !calia;
-  return `<p>⏱ Has decidit en <b>${r.temps ?? '—'} s</b> <span class="suau">(objectiu ${v.objectiu} s)</span> ${r.temps != null && r.temps <= v.objectiu ? '<span class="encert">✓</span>' : '<span class="error-resp">lent</span>'}<br>
-    🚁 HEMS: <b>${r.hems ? 'sol·licitat' : 'no sol·licitat'}</b> ${be ? '<span class="encert">✓</span>' : '<span class="error-resp">✗</span>'}
-    <span class="suau">(${calia ? 'calia demanar-lo' : valia ? 'era acceptable demanar-lo' : 'no calia'})</span></p>`;
-}
-
 function resultats(v) {
   const r = v.resposta, p = v.puntuacio;
   if (!r) return '<p>No has respost aquest cas.</p><p class="suau">Espera el següent.</p>';
@@ -328,7 +310,6 @@ function resultats(v) {
     ${f.activacio ? `<p>${r.activacio ? `🚑 Has activat al segon <b>${r.activacio.t}</b>, ${r.activacio.abansValoracio ? 'abans d\'acabar la valoració' : 'després de la valoració'}${p.deteccio ? ' <span class="encert">+1 detecció precoç</span>' : ''}` : 'No has activat cap recurs durant la valoració.'}</p>` : ''}
     ${ambOpcions() ? decisioOpcions(v, p) : `<p>Els teus: <b>${esc(meves.length ? resum(new Set(meves)) : 'cap recurs')}</b> <span class="suau">(${esc(unitats(meves))})</span><br>
     Correcte: <b>${esc(v.correcte.text)}</b> ${ok(p.recursos >= 2)}<br><span class="suau">Les més properes: ${esc(unitats(v.correcte.recursos))}</span></p>`}
-    ${v.tipus === 'uct' ? uctResultat(v, r) : ''}
     ${avisosRecurs(p).length ? `<ul class="resultat-llista avisos">${avisosRecurs(p).map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     ${v.correcte.explicacio ? `<div class="explicacio"><b>Per què</b><p>${esc(v.correcte.explicacio)}</p></div>` : ''}`;
   if (!LOCALS.some(x => f[x]) && !f.nivell) return `<p class="xifra">${p.punts} / ${p.maxim} punts</p>${recursos}`;

@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { PartidaUct, netejaIncident } from '../uct-joc.mjs';
+
+const d = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
+const dades = { unitats: d('data/unitats.json'), aure: d('data/resposta_aure.json'), centres: d('data/centres.json') };
+const lloc = { municipi: 'Manresa', zona: 'Catalunya Central', lat: 41.7251, lon: 1.8266 };
+const aturada = { titol: 'Aturada al carrer', lloc, carta: 'HOME INCONSCIENT AL CARRER, NO RESPIRA', objectiu: 20, nombre: { SVA: 1, SVB: 1 }, hems: 'no' };
+const caiguda = { titol: 'Caiguda sense ferides', lloc, carta: 'DONA DE 80 ANYS, CAIGUDA A CASA, ES VA AIXECAR SOLA, NO TÉ DOLOR', objectiu: 15, hems: 'no' };
+
+function partida(incidents) {
+  let t = 0;
+  const p = new PartidaUct(incidents, dades, { llavor: 4, ara: () => t });
+  return { p, passa: s => { t += s * 1000; } };
+}
+
+test('joc UCT: el tutor llança l\'incident, els jugadors trien unitats i es puntua unitats, HEMS i rapidesa', () => {
+  const { p, passa } = partida([aturada, caiguda]);
+  assert.equal(p.entra('a', 'Anna'), null);
+  assert.equal(p.entra('b', 'Biel'), null);
+  assert.equal(p.entra('c', 'Carla'), null);
+  assert.match(p.respon('a', { recursos: [] }), /no hi ha cap incident/);
+  assert.equal(p.ordre({ tipus: 'seguent' }), null);
+  // The players never see the right answer while deciding
+  const v = p.vistaAlumne('a');
+  assert.equal(v.incident.carta, aturada.carta);
+  assert.ok(!('solucio' in v.incident));
+  assert.ok(v.incident.unitats.every(u => Number.isFinite(u.lat) && Number.isFinite(u.eta)));
+  assert.ok(v.incident.hospitals.length > 0);
+  const inc = p.actual;
+  assert.equal(inc.correctes.length, 2);
+  const lluny = inc.unitats.filter(u => u.cat === 'SVB' && !u.ocupada && !inc.correctes.includes(u.indicatiu) && !inc.acceptables.includes(u.indicatiu)).pop();
+  passa(8);
+  assert.equal(p.respon('a', { recursos: inc.correctes, hems: false }), null);
+  assert.match(p.respon('a', { recursos: [] }), /Ja has decidit/);
+  passa(20);
+  // Biel: the SVA right but a far SVB, and the HEMS when it was not needed; slow (28 s, objective 20)
+  p.respon('b', { recursos: [inc.correctes.find(id => inc.unitats.find(u => u.indicatiu === id).cat === 'SVA'), lluny.indicatiu], hems: true });
+  assert.equal(p.estat, 'oberta');
+  // Carla does not decide; the tutor closes
+  assert.equal(p.ordre({ tipus: 'tanca' }), null);
+  const pa = p.puntuacions.get('a'), pb = p.puntuacions.get('b'), pc = p.puntuacions.get('c');
+  assert.deepEqual([pa.punts, pa.unitats, pa.hems, pa.rapidesa], [10, 6, 2, 2]);
+  assert.deepEqual([pb.unitats, pb.hems, pb.rapidesa], [3, 0, 1]);
+  assert.ok(pb.avisos.some(x => x.includes(lluny.indicatiu) && /més a prop/.test(x)));
+  assert.equal(pc.punts, 0);
+  const t = p.vistaTutor();
+  assert.deepEqual(t.classificacio.map(x => x.nom), ['Anna', 'Biel', 'Carla']);
+  assert.deepEqual(t.distribucio.hems, { si: 1, no: 1 });
+  assert.equal(t.distribucio.encerts, 1);
+  assert.equal(p.vistaAlumne('a').incident.solucio.text, '1 SVA + 1 SVB');
+  // Second incident: no unit needed. Everybody decides, so it closes by itself
+  p.ordre({ tipus: 'seguent' });
+  passa(5);
+  for (const c of ['a', 'b']) p.respon(c, { recursos: [] });
+  p.respon('c', { recursos: [p.actual.unitats.find(u => !u.ocupada).indicatiu] });
+  assert.equal(p.estat, 'resultats');
+  assert.equal(p.puntuacions.get('a').punts, 10);
+  assert.ok(p.puntuacions.get('c').avisos.includes('No calia activar cap unitat'));
+  assert.match(p.ordre({ tipus: 'seguent' }), /No queden/);
+  p.ordre({ tipus: 'final' });
+  assert.deepEqual(p.vistaAlumne('b').podi.map(x => x.nom), ['Anna', 'Biel', 'Carla']);
+});
+
+test('joc UCT: el tutor pot triar les unitats, les ocupades, les correctes i les acceptables', () => {
+  const cas = netejaIncident({ ...aturada, mode: 'manual', hems: 'si', unitats: [
+    { indicatiu: 'C205', estat: 'ocupada' }, { indicatiu: 'C215', estat: 'correcta' }, { indicatiu: 'C300', estat: 'acceptable' },
+    { indicatiu: 'C451', estat: 'correcta' }, { indicatiu: 'C453', estat: 'lliure' }, { indicatiu: 'X', estat: 'rar' }] });
+  assert.equal(cas.unitats.length, 5);
+  const { p } = partida([cas]);
+  p.entra('a', 'Anna'); p.entra('b', 'Biel');
+  p.ordre({ tipus: 'seguent' });
+  assert.deepEqual(p.actual.unitats.filter(u => u.ocupada).map(u => u.indicatiu), ['C205']);
+  // A busy unit cannot be activated
+  p.respon('a', { recursos: ['C205', 'C300', 'C451'], hems: true });
+  assert.deepEqual(p.respostes.get('a').recursos, ['C300', 'C451']);
+  p.respon('b', { recursos: ['C215', 'C451'], hems: false });
+  assert.equal(p.puntuacions.get('a').unitats, 6, 'una acceptable val com la correcta');
+  assert.equal(p.puntuacions.get('b').hems, 0);
+});

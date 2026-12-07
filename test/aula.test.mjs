@@ -280,33 +280,3 @@ test('aprenentatge: decisió de recursos amb opcions escrites i valorades, com e
   // Without options of its own a case starts from the default ones, ungraded
   assert.equal(new Aula({ lloc, assignacio: 'opcions', llavor: 1 }, dades).config.opcionsRecurs.length, 5);
 });
-
-test('activació UCT: carta i municipi, unitats al mapa, petició de HEMS i rapidesa', () => {
-  const cas = { tipus: 'uct', carta: 'HOME DE 60 ANYS INCONSCIENT AL CARRER, NO RESPIRA', lloc, objectiu: 20,
-    fases: { escolta: true, nivell: true }, assignacio: 'opcions', recursos: { mode: 'interval', SVA: [1, 1], SVB: [1, 1], HEMS: [1, 1] }, llavor: 2 };
-  const a = new Aula(cas, dades);
-  // Only the resources screen, with concrete units, and the card hidden until the decision opens
-  assert.deepEqual(Object.keys(a.config.fases).filter(f => a.config.fases[f]), ['recursos']);
-  assert.equal(a.config.assignacio, 'unitat');
-  assert.equal(a.vistaAlumne('c1').carta, '');
-  a.ordre({ tipus: 'obre' });
-  const v = a.vistaAlumne('c1');
-  assert.equal(v.carta, cas.carta);
-  assert.equal(v.objectiu, 20);
-  assert.ok(v.lloc.lat && v.unitats.every(u => typeof u.lat === 'number'), 'unitats amb coordenades per al mapa');
-  const sva = a.unitats.find(u => u.cat === 'SVA' && !u.ocupada).indicatiu, svb = a.unitats.find(u => u.cat === 'SVB' && !u.ocupada).indicatiu;
-  assert.equal(a.respon('bo', { nom: 'Bo', recursos: [sva, svb], hems: true }), null);
-  a.respon('sense', { nom: 'Sense', recursos: [sva, svb], hems: false });
-  const r = [...a.respostes.values()];
-  const p = nom => a.puntua(r.find(x => x.nom === nom));
-  assert.equal(p('Bo').recursos, 3);
-  assert.equal(p('Bo').rapidesa, 2);
-  assert.equal(p('Sense').recursos, 0);
-  assert.ok(p('Sense').avisos.some(x => /HEMS/.test(x)));
-  // Slow decision: no speed points
-  r[0].temps = 50;
-  assert.equal(a.puntua(r[0]).rapidesa, 0);
-  const t = a.vistaTutor();
-  assert.deepEqual(t.distribucio.hems, { si: 1, no: 1 });
-  assert.deepEqual(t.correcte.hems, [1, 1]);
-});

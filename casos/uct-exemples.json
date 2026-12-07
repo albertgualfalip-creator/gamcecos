@@ -1,0 +1,116 @@
+[
+ {
+  "id": "exemple-aturada-lleida",
+  "titol": "Home inconscient al carrer",
+  "lloc": {
+   "municipi": "Lleida",
+   "zona": "Lleida",
+   "lat": 41.617107,
+   "lon": 0.620445
+  },
+  "carta": "HOME D'UNS 60 ANYS CAIGUT A TERRA A LA VIA PÚBLICA. NO RESPON I NO RESPIRA. UN TESTIMONI LI FA MASSATGE CARDÍAC.",
+  "objectiu": 15,
+  "hems": "no",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 1,
+   "SVB": 1
+  },
+  "explicacio": "Aturada cardiorespiratòria: activació immediata de la SVA i la SVB més properes. No cal esperar res més."
+ },
+ {
+  "id": "exemple-caiguda-manresa",
+  "titol": "Caiguda sense lesions",
+  "lloc": {
+   "municipi": "Manresa",
+   "zona": "Catalunya Central",
+   "lat": 41.72864,
+   "lon": 1.836905
+  },
+  "carta": "DONA DE 82 ANYS QUE HA CAIGUT A CASA. S'HA AIXECAT SOLA, NO TÉ DOLOR NI FERIDES. LA FILLA DEMANA CONSELL.",
+  "objectiu": 20,
+  "hems": "no",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 0,
+   "SVB": 0
+  },
+  "explicacio": "Sense signes de gravetat ni lesions: no cal activar cap unitat d'entrada; consell sanitari."
+ },
+ {
+  "id": "exemple-dolor-toracic-girona",
+  "titol": "Dolor toràcic",
+  "lloc": {
+   "municipi": "Girona",
+   "zona": "Girona",
+   "lat": 41.983089,
+   "lon": 2.811616
+  },
+  "carta": "HOME DE 58 ANYS AMB DOLOR OPRESSIU AL PIT DES DE FA 30 MINUTS, SUAT I PÀL·LID.",
+  "objectiu": 20,
+  "hems": "no",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 1,
+   "SVB": 1
+  },
+  "explicacio": "Possible codi IAM: SVA i SVB més properes."
+ },
+ {
+  "id": "exemple-transit-tremp",
+  "titol": "Accident de trànsit a la carretera",
+  "lloc": {
+   "municipi": "Tremp",
+   "zona": "Alt Pirineu i Aran",
+   "lat": 42.165173,
+   "lon": 0.896558
+  },
+  "carta": "SORTIDA DE VIA D'UN TURISME A LA C-13. DOS OCUPANTS, UN ATRAPAT I INCONSCIENT.",
+  "objectiu": 25,
+  "hems": "si",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 1,
+   "SVB": 2
+  },
+  "explicacio": "Dos ferits, un atrapat i inconscient en zona rural allunyada: SVA, dues SVB i petició de HEMS."
+ },
+ {
+  "id": "exemple-febre-tarragona",
+  "titol": "Febre en un nen",
+  "lloc": {
+   "municipi": "Tarragona",
+   "zona": "Camp de Tarragona",
+   "lat": 41.118992,
+   "lon": 1.191522
+  },
+  "carta": "NEN DE 4 ANYS AMB FEBRE DE 38,5 DES D'AHIR. JUGA I MENJA BÉ. LA MARE VOL SABER SI L'HA DE PORTAR A URGÈNCIES.",
+  "objectiu": 15,
+  "hems": "no",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 0,
+   "SVB": 0
+  },
+  "explicacio": "Bon estat general: consell sanitari, sense recurs."
+ },
+ {
+  "id": "exemple-ictus-vic",
+  "titol": "Pèrdua de força",
+  "lloc": {
+   "municipi": "Vic",
+   "zona": "Catalunya Central",
+   "lat": 41.931055,
+   "lon": 2.260897
+  },
+  "carta": "DONA DE 70 ANYS QUE DE COP NO POT MOURE EL BRAÇ DRET I PARLA ESTRANY DES DE FA 20 MINUTS.",
+  "objectiu": 20,
+  "hems": "opcional",
+  "mode": "auto",
+  "nombre": {
+   "SVA": 1,
+   "SVB": 1
+  },
+  "explicacio": "Possible codi ictus: SVA i SVB. El HEMS és opcional segons la distància al centre d'ictus."
+ }
+]

@@ -11,28 +11,37 @@
   <h1>GamCECOS</h1>
   <p class="suau">Formació per a la sala de coordinació.</p>
 
-  <form class="entra-alumne" action="/app/aula.html" method="get">
+  <form class="entra-alumne" action="/codi" method="get">
     <label for="codi-alumne"><b>Sóc alumne</b> <span class="suau">· escriu el codi que surt al projector</span></label>
     <div><input id="codi-alumne" name="codi" maxlength="4" required autocomplete="off" autocapitalize="characters" placeholder="ABCD" pattern="[A-Za-z]{4}">
     <button class="boto gran-boto">Entrar ▶</button></div>
+    <p class="error" id="error-codi" hidden>No hi ha cap classe ni partida amb aquest codi. Revisa'l al projector.</p>
   </form>
 
   <div class="blocs-inici">
     <section class="bloc-inici">
-      <h2>🎓 Classe amb casos</h2>
-      <p class="suau">El tutor posa els casos i els alumnes responen amb el mòbil o l'ordinador. Tipus de cas: gravació, carta del 112, escenari en equip i <b>🚑 activació UCT</b>.</p>
+      <h2>📞 Consultoria</h2>
+      <p class="suau">Classe amb casos: escolten la trucada o llegeixen la carta i valoren, posen el nivell i decideixen el recurs.</p>
       <div class="rols">
-        <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Tria el perfil i posa els casos; el projector mostra el QR i els resultats.</span></a>
-        <a class="rol-targeta" href="/aula-admin"><b>✎ Preparar casos</b><span>Crear i editar casos, perfils i respostes correctes.</span></a>
-        <a class="rol-targeta" href="/presentacio"><b>Explicar el joc</b><span>Presentació pas a pas per començar la sessió.</span></a>
+        <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Posa els casos un a un; el projector mostra el QR i els resultats.</span></a>
+        <a class="rol-targeta" href="/aula-admin"><b>✎ Preparar casos</b><span>Gravacions, cartes, escenaris, perfils i respostes.</span></a>
+        <a class="rol-targeta" href="/presentacio"><b>Explicar el joc</b><span>Presentació pas a pas per començar.</span></a>
+      </div>
+    </section>
+    <section class="bloc-inici">
+      <h2>🚑 UCT</h2>
+      <p class="suau">Entra un incident amb la carta i el municipi: en pocs segons decideixen quines unitats activen al mapa i si demanen el HEMS.</p>
+      <div class="rols">
+        <a class="rol-targeta destacada" href="/joc-uct"><b>▶ Fer una partida</b><span>Tria els incidents i llança'ls; puntuen l'encert i la rapidesa.</span></a>
+        <a class="rol-targeta" href="/incidents-uct"><b>✎ Preparar incidents</b><span>Carta, municipi i unitats correctes.</span></a>
       </div>
     </section>
     <section class="bloc-inici">
       <h2>🏥 Guàrdia simulada</h2>
       <p class="suau">Una guàrdia en temps real: el tutor la dirigeix i cada alumne fa un rol.</p>
       <div class="rols">
-        <a class="rol-targeta destacada" href="/tutor"><b>▶ Dirigir la guàrdia</b><span>Preparar-la, posar incidents i seguir-la.</span></a>
-        <a class="rol-targeta" href="/editor"><b>✎ Casos de la guàrdia</b><span>Editar els incidents de la guàrdia.</span></a>
+        <a class="rol-targeta destacada" href="/tutor"><b>▶ Dirigir la guàrdia</b><span>Preparar-la i posar incidents.</span></a>
+        <a class="rol-targeta" href="/editor"><b>✎ Casos de la guàrdia</b><span>Editar els incidents.</span></a>
       </div>
       <p class="suau rols-titol">Rols durant la guàrdia</p>
       <div class="rols rols-petits">
@@ -44,6 +53,9 @@
     </section>
   </div>
 </main>
-<script>document.querySelector('.entra-alumne').onsubmit = e => { const i = e.target.codi; i.value = i.value.trim().toUpperCase(); };</script>
+<script>
+document.querySelector('.entra-alumne').onsubmit = e => { const i = e.target.codi; i.value = i.value.trim().toUpperCase(); };
+if (new URLSearchParams(location.search).has('error')) document.getElementById('error-codi').hidden = false;
+</script>
 </body>
 </html>

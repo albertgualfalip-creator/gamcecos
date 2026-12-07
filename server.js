@@ -22,8 +22,11 @@ const TIPUS_AUDIO = { 'audio/mpeg': '.mp3', 'audio/mp3': '.mp3', 'audio/wav': '.
   'audio/webm': '.webm', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/aac': '.aac', 'audio/flac': '.flac' };
 const PUBLIC_DIRS = ['app', 'data'];
 const OBERT_SENSE_CLAU = new Set(['/app/index.html', '/app/vota.html', '/app/vota.mjs', '/app/client.mjs', '/app/estil.css', '/api/events', '/api/estat', '/api/vot', '/api/punts',
-  '/app/aula.html', '/app/aula.mjs', '/app/aula-demo.mjs', '/app/aula-uct.mjs', '/app/vendor/leaflet/leaflet.js', '/app/vendor/leaflet/leaflet.css',
-  '/api/aula/estat', '/api/aula/resposta']);
+  '/app/aula.html', '/app/aula.mjs', '/app/aula-demo.mjs',
+  '/api/aula/estat', '/api/aula/resposta',
+  // UCT game: the players' screen and the shared map, without password
+  '/app/uct-alumne.html', '/app/uct-alumne.mjs', '/app/mapa-chronos.mjs', '/app/vendor/leaflet/leaflet.js', '/app/vendor/leaflet/leaflet.css',
+  '/api/uct/estat', '/api/uct/entra', '/api/uct/resposta']);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const CADUCITAT_SALA_MS = 12 * 3600 * 1000;
@@ -31,7 +34,7 @@ const SEGONS_RESULTAT_VOT = 6;
 const PUNTS = { optima: 3, acceptable: 2, suboptima: 1, perillosa: 0 };
 const ROLS = ['public', 'uct', 'consultor', 'cap', 'tutor'];
 
-let Guardia, Aula, unitatsProperes, opcionsRecurs, dades;
+let Guardia, Aula, unitatsProperes, opcionsRecurs, PartidaUct, netejaIncident, dades;
 const llegeix = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
 function carregaCasos() {
@@ -49,6 +52,10 @@ function carregaCasos() {
 const sales = new Map();
 // Consultor training sessions (aula.mjs): code -> {aula, activa}
 const aules = new Map();
+// UCT games (uct-joc.mjs): code -> {partida, activa}
+const partidesUct = new Map();
+// Codes are unique across class sessions and UCT games, so the same entry box works for both
+const codisOcupats = { has: c => aules.has(c) || partidesUct.has(c) || sales.has(c) };
 
 function nouCodi(ocupats) {
   let codi;
@@ -110,6 +117,7 @@ function actualitzaVot(sala) {
 
 setInterval(() => {
   for (const [codi, a] of aules) if (Date.now() - a.activa > CADUCITAT_SALA_MS) aules.delete(codi);
+  for (const [codi, a] of partidesUct) if (Date.now() - a.activa > CADUCITAT_SALA_MS) partidesUct.delete(codi);
   for (const [codi, sala] of sales) {
     if (Date.now() - sala.activa > CADUCITAT_SALA_MS && !sala.clients.size) { sales.delete(codi); continue; }
     sala.joc.tic(1);
@@ -183,6 +191,7 @@ async function api(req, res, ruta, params) {
   if (ruta === '/api/aula/opcions-recurs') return autoritzat ? opcionsBase(req, res, cos) : json(res, 401, { error: 'Cal contrasenya' });
   // Units around the place of a case, for the tutor to choose which appear, which are busy and which are right
   if (ruta === '/api/aula/unitats' && req.method === 'POST') return autoritzat ? json(res, 200, { unitats: unitatsProperes(dades, cos.lloc) }) : json(res, 401, { error: 'Cal contrasenya' });
+  if (ruta.startsWith('/api/uct/')) return apiUct(req, res, ruta, params, cos, autoritzat);
   if (ruta.startsWith('/api/aula/')) return apiAula(req, res, ruta, params, cos, autoritzat);
   if (['/api/sala', '/api/casos', '/api/casos/esborra'].includes(ruta) && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/sala' && req.method === 'POST') return json(res, 200, { sala: novaSala(cos.config || {}) });
@@ -338,7 +347,7 @@ function casosAula(req, res, ruta, cos) {
     // Profiles (e.g. Consultoria, UCT): groups of cases the tutor can play on their own
     const perfils = Array.isArray(c.perfils) ? [...new Set(c.perfils.map(p => String(p || '').trim().slice(0, 30)).filter(Boolean))].slice(0, 8) : [];
     const ambOpcions = ['opcions', 'tipus'].includes(c.assignacio);
-    const cas = { id, perfils, assignacio: ambOpcions ? 'opcions' : 'unitat', opcionsRecurs: ambOpcions ? opcionsRecurs(c.opcionsRecurs) : undefined, tipus: ['carta', 'escenari', 'uct'].includes(c.tipus) ? c.tipus : 'veu', objectiu: Math.max(5, Math.min(600, Number(c.objectiu) || 30)), incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
+    const cas = { id, perfils, assignacio: ambOpcions ? 'opcions' : 'unitat', opcionsRecurs: ambOpcions ? opcionsRecurs(c.opcionsRecurs) : undefined, tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
       nivell: c.nivell ?? null, nivells, instruccions: Math.max(1, Math.min(3, Number(c.instruccions) || 1)), explicacio: String(c.explicacio || '').slice(0, 1000),
       preguntes: Number(c.preguntes) || 3, temps: Math.max(0, Math.min(1800, Number(c.temps) || 0)), recursos, fases, unitats, correctes, lloc: c.lloc || null, xabcde: c.xabcde || [],
       notes: String(c.notes || '').slice(0, 2000), ordre: Number.isFinite(c.ordre) ? c.ordre : anterior?.ordre ?? 999, audio: anterior?.audio || null };
@@ -408,7 +417,7 @@ function apiAula(req, res, ruta, params, cos, autoritzat) {
   const delTutor = ['/api/aula/nova', '/api/aula/ordre', '/api/aula/tutor'].includes(ruta);
   if (delTutor && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/aula/nova' && req.method === 'POST') {
-    const codi = nouCodi(aules);
+    const codi = nouCodi(codisOcupats);
     aules.set(codi, { aula: new Aula(cos.config || {}, dades), activa: Date.now() });
     return json(res, 200, { codi });
   }
@@ -425,6 +434,69 @@ function apiAula(req, res, ruta, params, cos, autoritzat) {
   if (ruta === '/api/aula/resposta' && req.method === 'POST') {
     const error = aula.respon(String(cos.client || '').slice(0, 64), cos);
     return json(res, error ? 409 : 200, error ? { error } : aula.vistaAlumne(String(cos.client || '').slice(0, 64)));
+  }
+  json(res, 404, { error: 'No trobat' });
+}
+
+// ---------- UCT game: the incident library and the games ----------
+
+const FITXER_UCT = path.join(DIR_AULA, 'uct-incidents.json');
+// The library starts with a few example incidents; once the tutor saves, it lives on the server only
+function incidentsUct() {
+  try { return JSON.parse(fs.readFileSync(FITXER_UCT, 'utf8')); } catch { return llegeix('casos/uct-exemples.json'); }
+}
+function desaIncidentsUct(llista) {
+  fs.mkdirSync(DIR_AULA, { recursive: true });
+  fs.writeFileSync(FITXER_UCT, JSON.stringify(llista, null, 1));
+}
+
+function apiUct(req, res, ruta, params, cos, autoritzat) {
+  const obert = ['/api/uct/estat', '/api/uct/entra', '/api/uct/resposta'].includes(ruta);
+  if (!obert && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
+  if (ruta === '/api/uct/incidents' && req.method === 'GET') return json(res, 200, { incidents: incidentsUct() });
+  if (ruta === '/api/uct/incidents' && req.method === 'POST') {
+    const inc = netejaIncident(cos.incident);
+    if (!inc.titol) return json(res, 400, { error: 'Falta el títol' });
+    if (!inc.lloc) return json(res, 400, { error: 'Trieu un municipi de la llista' });
+    if (!inc.carta) return json(res, 400, { error: 'Falta la carta del 112' });
+    const llista = incidentsUct();
+    if (!inc.id) {
+      const base = inc.titol.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'incident';
+      inc.id = `${base}-${crypto.randomBytes(2).toString('hex')}`;
+    }
+    const i = llista.findIndex(x => x.id === inc.id);
+    if (i >= 0) llista[i] = inc; else llista.push(inc);
+    desaIncidentsUct(llista);
+    return json(res, 200, { ok: true, incident: inc });
+  }
+  if (ruta === '/api/uct/incidents/esborra' && req.method === 'POST') {
+    desaIncidentsUct(incidentsUct().filter(x => x.id !== cos.id));
+    return json(res, 200, { ok: true });
+  }
+  // Units around a place, for the tutor to choose them on the map
+  if (ruta === '/api/uct/unitats' && req.method === 'POST') return json(res, 200, { unitats: unitatsProperes(dades, cos.lloc, { SVB: 14, SVA: 8, HEMS: 0 }) });
+  if (ruta === '/api/uct/nova' && req.method === 'POST') {
+    const llista = incidentsUct(), ids = Array.isArray(cos.ids) ? cos.ids : [];
+    const triats = ids.map(id => llista.find(x => x.id === id)).filter(Boolean);
+    if (!triats.length) return json(res, 400, { error: 'Trieu almenys un incident' });
+    const codi = nouCodi(codisOcupats);
+    partidesUct.set(codi, { partida: new PartidaUct(triats, dades), activa: Date.now() });
+    return json(res, 200, { codi });
+  }
+  const entrada = partidesUct.get(String(params.get('codi') || '').toUpperCase());
+  if (!entrada) return json(res, 404, { error: 'No existeix cap partida amb aquest codi' });
+  entrada.activa = Date.now();
+  const { partida } = entrada;
+  const client = String(cos.client || params.get('client') || '').slice(0, 64);
+  if (ruta === '/api/uct/tutor') return json(res, 200, partida.vistaTutor());
+  if (ruta === '/api/uct/estat') return json(res, 200, partida.vistaAlumne(client));
+  if (ruta === '/api/uct/ordre' && req.method === 'POST') {
+    const error = partida.ordre(cos);
+    return json(res, error ? 409 : 200, error ? { error } : { ok: true });
+  }
+  if (req.method === 'POST' && ['/api/uct/entra', '/api/uct/resposta'].includes(ruta)) {
+    const error = ruta === '/api/uct/entra' ? partida.entra(client, cos.nom) : partida.respon(client, cos);
+    return json(res, error ? 409 : 200, error ? { error } : partida.vistaAlumne(client));
   }
   json(res, 404, { error: 'No trobat' });
 }
@@ -450,11 +522,12 @@ function estatic(res, ruta) {
 const DRECERES = { '/': '/app/index.html', '/vota': '/app/vota.html', '/tutor': '/app/tutor.html', '/uct': '/app/uct.html',
   '/sala': '/app/uct.html', '/consultor': '/app/consultor.html', '/cap': '/app/cap.html', '/editor': '/app/editor.html',
   '/aprenentatge': '/app/aprenentatge.html', '/aula': '/app/aula.html', '/projector': '/app/projector.html', '/aula-admin': '/app/aula-admin.html',
-  '/presentacio': '/app/presentacio.html' };
+  '/presentacio': '/app/presentacio.html', '/joc-uct': '/app/uct-joc.html', '/incidents-uct': '/app/uct-incidents.html' };
 
 async function arrenca() {
   ({ Guardia } = await import('./joc.mjs'));
   ({ Aula, unitatsProperes, opcionsRecurs } = await import('./aula.mjs'));
+  ({ PartidaUct, netejaIncident } = await import('./uct-joc.mjs'));
   dades = { unitats: llegeix('data/unitats.json'), centres: llegeix('data/centres.json'), dea: llegeix('data/dea.json'),
     aure: llegeix('data/resposta_aure.json'), capacitats: llegeix('data/capacitats_hospitals.json'), casos: carregaCasos() };
   http.createServer(async (req, res) => {
@@ -465,6 +538,14 @@ async function arrenca() {
     // Short link for computers: the address and the class code (e.g. /ABCD) open the student screen
     const codiCurt = /^\/([a-z]{4})\/?$/i.exec(ruta)?.[1].toUpperCase();
     if (codiCurt && aules.has(codiCurt)) { res.writeHead(302, { Location: `/app/aula.html?codi=${codiCurt}` }); return res.end(); }
+    if (codiCurt && partidesUct.has(codiCurt)) { res.writeHead(302, { Location: `/app/uct-alumne.html?codi=${codiCurt}` }); return res.end(); }
+    // The entry box of the home page: whichever game has the code
+    if (ruta === '/codi') {
+      const c = String(url.searchParams.get('codi') || '').trim().toUpperCase();
+      const desti = aules.has(c) ? `/app/aula.html?codi=${c}` : partidesUct.has(c) ? `/app/uct-alumne.html?codi=${c}` : `/app/index.html?error=1`;
+      res.writeHead(302, { Location: desti });
+      return res.end();
+    }
     if (ruta === '/entra' && req.method === 'POST') {
       const clau = new URLSearchParams(await llegeixCos(req, 1e4)).get('clau') || '';
       if (clau !== CLAU) return paginaClau(res, true);
