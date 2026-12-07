@@ -41,14 +41,14 @@ test('joc UCT: el tutor llança l\'incident, els jugadors trien unitats i es pun
   // Carla does not decide; the tutor closes
   assert.equal(p.ordre({ tipus: 'tanca' }), null);
   const pa = p.puntuacions.get('a'), pb = p.puntuacions.get('b'), pc = p.puntuacions.get('c');
-  assert.deepEqual([pa.punts, pa.unitats, pa.peticions, pa.rapidesa, pa.maxim], [11, 6, 3, 2, 11]);
-  assert.deepEqual([pb.unitats, pb.peticions, pb.rapidesa], [3, 2, 1]);
+  assert.deepEqual([pa.punts, pa.unitats, pa.peticions, pa.rapidesa, pa.maxim], [12, 6, 4, 2, 12]);
+  assert.deepEqual([pb.unitats, pb.peticions, pb.rapidesa], [3, 3, 1]);
   assert.ok(pb.avisos.includes('No calia: HEMS'));
   assert.ok(pb.avisos.some(x => x.includes(lluny.indicatiu) && /més a prop/.test(x)));
   assert.equal(pc.punts, 0);
   const t = p.vistaTutor();
   assert.deepEqual(t.classificacio.map(x => x.nom), ['Anna', 'Biel', 'Carla']);
-  assert.deepEqual(t.distribucio.peticions, { hems: 1, risc: 0, uis: 0 });
+  assert.deepEqual(t.distribucio.peticions, { hems: 1, risc: 0, uis: 0, ap: 0 });
   assert.equal(t.distribucio.encerts, 1);
   assert.equal(p.vistaAlumne('a').incident.solucio.text, '1 SVA + 1 SVB');
   // Second incident: no unit needed. Everybody decides, so it closes by itself
@@ -57,7 +57,7 @@ test('joc UCT: el tutor llança l\'incident, els jugadors trien unitats i es pun
   for (const c of ['a', 'b']) p.respon(c, { recursos: [] });
   p.respon('c', { recursos: [p.actual.unitats.find(u => !u.ocupada).indicatiu] });
   assert.equal(p.estat, 'resultats');
-  assert.equal(p.puntuacions.get('a').punts, 11);
+  assert.equal(p.puntuacions.get('a').punts, 12);
   assert.ok(p.puntuacions.get('c').avisos.includes('No calia activar cap unitat'));
   assert.match(p.ordre({ tipus: 'seguent' }), /No queden/);
   p.ordre({ tipus: 'final' });
@@ -78,7 +78,7 @@ test('joc UCT: el tutor pot triar les unitats, les ocupades, les correctes i les
   assert.deepEqual(p.respostes.get('a').recursos, ['C300', 'C451']);
   p.respon('b', { recursos: ['C215', 'C451'], hems: false });
   assert.equal(p.puntuacions.get('a').unitats, 6, 'una acceptable val com la correcta');
-  assert.equal(p.puntuacions.get('b').peticions, 2);
+  assert.equal(p.puntuacions.get('b').peticions, 3);
   assert.ok(p.puntuacions.get('b').avisos.includes('Calia: HEMS'));
 });
 
@@ -139,12 +139,12 @@ test('joc UCT: peticions com el HEMS (risc afegit, activació UIS) configurables
   const p = new PartidaUct([cas], dades, { llavor: 4, ara: () => t });
   p.entra('a', 'Anna'); p.entra('b', 'Biel');
   p.ordre({ tipus: 'seguent' });
-  assert.deepEqual(p.vistaAlumne('a').incident.peticions.map(x => x.id), ['hems', 'risc', 'uis']);
+  assert.deepEqual(p.vistaAlumne('a').incident.peticions.map(x => x.id), ['hems', 'risc', 'uis', 'ap']);
   p.respon('a', { recursos: p.actual.correctes, peticions: ['risc', 'inventada'] });
   p.respon('b', { recursos: p.actual.correctes, peticions: ['uis', 'hems'] });
   assert.deepEqual(p.respostes.get('a').peticions, ['risc']);
-  assert.equal(p.puntuacions.get('a').peticions, 3);
-  assert.equal(p.puntuacions.get('b').peticions, 1);
+  assert.equal(p.puntuacions.get('a').peticions, 4);
+  assert.equal(p.puntuacions.get('b').peticions, 2);
   assert.deepEqual(p.puntuacions.get('b').avisos.filter(x => /calia/i.test(x)), ['Calia: Risc afegit', 'No calia: Activació UIS']);
-  assert.deepEqual(p.vistaAlumne('a').incident.solucio.peticions, [{ id: 'hems', estat: 'opcional' }, { id: 'risc', estat: 'si' }, { id: 'uis', estat: 'no' }]);
+  assert.deepEqual(p.vistaAlumne('a').incident.solucio.peticions, [{ id: 'hems', estat: 'opcional' }, { id: 'risc', estat: 'si' }, { id: 'uis', estat: 'no' }, { id: 'ap', estat: 'no' }]);
 });

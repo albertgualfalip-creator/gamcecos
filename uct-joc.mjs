@@ -52,6 +52,7 @@ export const PETICIONS_PER_DEFECTE = [
   { id: 'hems', nom: 'HEMS', icona: '🚁', tecla: 'h' },
   { id: 'risc', nom: 'Risc afegit', icona: '⚠️', tecla: 'r' },
   { id: 'uis', nom: 'Activació UIS', icona: '🚒', tecla: 'u' },
+  { id: 'ap', nom: 'Activació AP', icona: '🩺', tecla: 'a' },
 ];
 export function netejaPeticions(llista) {
   const vistos = new Set(), tecles = new Set();
