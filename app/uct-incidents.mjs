@@ -178,7 +178,9 @@ async function carregaUnitats() {
   const l = llocActual();
   if (!l) { candidates = []; pintaMapa(null); return; }
   const r = await fetch('/api/uct/unitats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lloc: l, hora: f.hora.value }) });
-  candidates = (await r.json()).unitats;
+  const d = await r.json();
+  candidates = d.unitats;
+  $('origen-temps').textContent = d.perCarretera ? '🛣 Temps per carretera (OSRM).' : 'Temps estimats en línia recta (el servidor no té el motor de rutes).';
   pintaMapa(l);
 }
 

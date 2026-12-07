@@ -37,7 +37,7 @@ const SEGONS_RESULTAT_VOT = 6;
 const PUNTS = { optima: 3, acceptable: 2, suboptima: 1, perillosa: 0 };
 const ROLS = ['public', 'uct', 'consultor', 'cap', 'tutor'];
 
-let Guardia, Aula, unitatsProperes, opcionsRecurs, PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct, dades;
+let Guardia, Aula, unitatsProperes, opcionsRecurs, PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct, basesUct, tempsPerCarretera, clauPunt, dades;
 const llegeix = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
 function carregaCasos() {
@@ -466,7 +466,10 @@ function peticionsUct() {
   try { return netejaPeticions(JSON.parse(fs.readFileSync(FITXER_PETICIONS_UCT, 'utf8'))); } catch { return PETICIONS_PER_DEFECTE; }
 }
 
-function apiUct(req, res, ruta, params, cos, autoritzat) {
+// Minutes by road from the bases around a place (OSRM on the server); null if it is not installed
+const rutesDe = lloc => tempsPerCarretera(basesUct(dades, lloc), lloc);
+
+async function apiUct(req, res, ruta, params, cos, autoritzat) {
   const obert = ['/api/uct/estat', '/api/uct/entra', '/api/uct/resposta'].includes(ruta);
   if (!obert && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/uct/incidents' && req.method === 'GET') return json(res, 200, { incidents: incidentsUct() });
@@ -505,14 +508,18 @@ function apiUct(req, res, ruta, params, cos, autoritzat) {
   // Units around a place, for the tutor to choose them on the map
   if (ruta === '/api/uct/unitats' && req.method === 'POST') {
     if (!Number.isFinite(cos.lloc?.lat) || !Number.isFinite(cos.lloc?.lon)) return json(res, 400, { error: 'Falta el municipi' });
-    return json(res, 200, { unitats: unitatsUct(dades, cos.lloc, { SVB: 14, SVA: 8, SL: 3 }, /^\d{2}:\d{2}$/.test(cos.hora || '') ? cos.hora : '') });
+    const rutes = await rutesDe(cos.lloc);
+    return json(res, 200, { unitats: unitatsUct(dades, cos.lloc, { SVB: 14, SVA: 8, SL: 3 }, /^\d{2}:\d{2}$/.test(cos.hora || '') ? cos.hora : '', rutes), perCarretera: !!rutes });
   }
   if (ruta === '/api/uct/nova' && req.method === 'POST') {
     const llista = incidentsUct(), ids = Array.isArray(cos.ids) ? cos.ids : [];
     const triats = ids.map(id => llista.find(x => x.id === id)).filter(Boolean);
     if (!triats.length) return json(res, 400, { error: 'Trieu almenys un incident' });
+    // Times by road of every incident, computed now so that launching each one is instant
+    const rutes = new Map();
+    for (const c of triats) if (c.lloc && !rutes.has(clauPunt(c.lloc))) rutes.set(clauPunt(c.lloc), await rutesDe(c.lloc));
     const codi = nouCodi(codisOcupats);
-    partidesUct.set(codi, { partida: new PartidaUct(triats, dades, { camps: campsUct(), peticions: peticionsUct() }), activa: Date.now() });
+    partidesUct.set(codi, { partida: new PartidaUct(triats, dades, { camps: campsUct(), peticions: peticionsUct(), rutes }), activa: Date.now() });
     return json(res, 200, { codi });
   }
   const entrada = partidesUct.get(String(params.get('codi') || '').toUpperCase());
@@ -559,7 +566,8 @@ const DRECERES = { '/': '/app/index.html', '/vota': '/app/vota.html', '/tutor': 
 async function arrenca() {
   ({ Guardia } = await import('./joc.mjs'));
   ({ Aula, unitatsProperes, opcionsRecurs } = await import('./aula.mjs'));
-  ({ PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct } = await import('./uct-joc.mjs'));
+  ({ PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct, basesUct } = await import('./uct-joc.mjs'));
+  ({ tempsPerCarretera, clauPunt } = await import('./rutes.mjs'));
   dades = { unitats: llegeix('data/unitats.json'), centres: llegeix('data/centres.json'), dea: llegeix('data/dea.json'),
     aure: llegeix('data/resposta_aure.json'), capacitats: llegeix('data/capacitats_hospitals.json'), casos: carregaCasos() };
   http.createServer(async (req, res) => {

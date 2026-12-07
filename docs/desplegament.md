@@ -58,6 +58,18 @@ Es pot llançar a mà des de la pestanya *Actions → Desplega al VPS → Run wo
 |---|---|---|
 | `PORT` | Port on escolta | `8080` |
 | `GAMCECOS_CLAU` | Contrasenya de la zona del formador (preparar i dirigir els jocs). Els candidats no la necessiten: entren a la pàgina d'inici amb el codi de 4 lletres (classe de consultoria, joc UCT o guàrdia simulada, on trien el rol) | sense contrasenya |
+| `OSRM_URL` | On escolta el motor de rutes (temps d'arribada per carretera al joc UCT) | `http://127.0.0.1:5000` |
+| `OSRM_FACTOR` | Factor sobre el temps d'un cotxe normal (una ambulància en urgència va més ràpid): més baix = arriben abans | `0.8` |
+
+## Temps d'arribada per carretera (OSRM)
+
+Al joc UCT, els temps d'arribada de les unitats es calculen per carretera (autopistes, accessos, rotondes, límits de velocitat d'OpenStreetMap) si el servidor té el motor de rutes OSRM. S'instal·la una vegada amb:
+
+```bash
+cd /srv/gamcecos && sudo bash scripts/osrm.sh
+```
+
+Descarrega el mapa de Catalunya, el prepara (uns minuts, cal ~2 GB de RAM) i deixa OSRM escoltant només a la mateixa màquina, i s'engega sol amb el servidor. No cal reiniciar GamCECOS. Per actualitzar el mapa, torneu a executar el mateix script. Al temps de ruta s'hi sumen 3 minuts d'activació i es multiplica per `OSRM_FACTOR`. Sense OSRM, o si no respon, el joc fa servir l'estimació en línia recta i continua funcionant; a l'editor d'incidents es veu quin dels dos s'està fent servir.
 
 ## Opció 1: Node.js directament
 

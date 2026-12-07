@@ -8,19 +8,27 @@
 //    minutes further are acceptable. Some units are busy at random, so each game is a bit different.
 //  - manual: the tutor chooses which units appear and marks each one free, busy, right or acceptable.
 import { aleatori, distanciaKm, enServei, tempsArribada, entornDe } from './app/motor.mjs';
+import { clauPunt } from './rutes.mjs';
 import { GRUPS, netejaRespostes, maximPerCategoria, resol, textRespostes } from './app/respostes-uct.mjs';
 export { netejaRespostes, textRespostes };
 
 // Kinds of unit in the UCT game: as in the rest of the game, plus the logistic support units (SL)
 export const CATEGORIA_UCT = { SVAm: 'SVA', SVAi: 'SVA', VIR: 'SVA', SVB: 'SVB', 'SVB-P': 'SVB', SLS: 'SL' };
 
-// Real units around a place, nearest first, a few of each kind; without those off duty at the incident's hour
-export function unitatsUct(dades, lloc, quantes, hora = '') {
+// Bases of the units within reach of a place (to ask the routing engine for their times by road)
+export function basesUct(dades, lloc) {
+  return [...new Map(dades.unitats.filter(u => CATEGORIA_UCT[u.tipus] && distanciaKm(u.base, lloc) <= 60)
+    .map(u => [clauPunt(u.base), { lat: u.base.lat, lon: u.base.lon }])).values()];
+}
+
+// Real units around a place, nearest first, a few of each kind; without those off duty at the incident's hour.
+// "rutes": minutes by road from each base (Map clauPunt -> minutes, see rutes.mjs); without it, the estimate
+export function unitatsUct(dades, lloc, quantes, hora = '', rutes = null) {
   const entorn = lloc.entorn || entornDe(lloc.zona, lloc.municipi, dades.aure.entorn_per_zona).entorn;
   const fora = foraDeServei(dades, hora);
   const totes = dades.unitats.filter(u => CATEGORIA_UCT[u.tipus] && !fora.has(u.indicatiu))
     .map(u => ({ indicatiu: u.indicatiu, tipus: u.tipus, cat: CATEGORIA_UCT[u.tipus], base: u.base.nom, lat: u.base.lat, lon: u.base.lon,
-      km: Math.round(distanciaKm(u.base, lloc)), eta: tempsArribada(u.tipus, u.base, lloc, entorn) }))
+      km: Math.round(distanciaKm(u.base, lloc)), eta: rutes?.get(clauPunt(u.base)) ?? tempsArribada(u.tipus, u.base, lloc, entorn) }))
     .filter(u => u.km <= 60)
     .sort((a, b) => a.eta - b.eta);
   return KINDS.flatMap(k => totes.filter(u => u.cat === k).slice(0, quantes[k] || 0)).sort((a, b) => a.eta - b.eta);
@@ -132,7 +140,8 @@ export function foraDeServei(dades, hora) {
 }
 
 export class PartidaUct {
-  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now(), camps = CAMPS_PER_DEFECTE, peticions = PETICIONS_PER_DEFECTE } = {}) {
+  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now(), camps = CAMPS_PER_DEFECTE, peticions = PETICIONS_PER_DEFECTE, rutes = new Map() } = {}) {
+    this.rutes = rutes;             // incident point (clauPunt) -> minutes by road from each base, computed beforehand
     this.camps = netejaCamps(camps);
     this.peticions = netejaPeticions(peticions);
     this.incidents = (incidents || []).map(netejaIncident).filter(c => c.lloc && c.carta).slice(0, 40);
@@ -161,7 +170,7 @@ export class PartidaUct {
     let unitats, solucions;
     if (cas.mode === 'manual') {
       const estat = new Map(cas.unitats.map(u => [u.indicatiu, u.estat]));
-      unitats = unitatsUct(this.dades, cas.lloc, { SVB: 99, SVA: 99, SL: 99 }).filter(u => estat.has(u.indicatiu))
+      unitats = unitatsUct(this.dades, cas.lloc, { SVB: 99, SVA: 99, SL: 99 }, '', this.rutes.get(clauPunt(cas.lloc))).filter(u => estat.has(u.indicatiu))
         .map(u => ({ ...u, ocupada: estat.get(u.indicatiu) === 'ocupada' }));
       const de = e => unitats.filter(u => estat.get(u.indicatiu) === e).map(u => u.indicatiu);
       const correctes = de('correcta'), acceptables = de('acceptable');
@@ -172,7 +181,7 @@ export class PartidaUct {
     } else {
       const m = maximPerCategoria(cas.respostes);
       // At the incident's hour, units off duty are not on the map
-      unitats = unitatsUct(this.dades, cas.lloc, { SVB: Math.max(8, m.SVB + 5), SVA: Math.max(10, m.SVA + 6), SL: Math.max(2, m.SL + 1) }, cas.hora)
+      unitats = unitatsUct(this.dades, cas.lloc, { SVB: Math.max(8, m.SVB + 5), SVA: Math.max(10, m.SVA + 6), SL: Math.max(2, m.SL + 1) }, cas.hora, this.rutes.get(clauPunt(cas.lloc)))
         .map(u => {
           const fixat = cas.estats[u.indicatiu], atzar = this.rnd() < OCUPACIO;
           return { ...u, ocupada: fixat ? fixat === 'ocupada' : cas.atzar && atzar, fixada: !!fixat };
