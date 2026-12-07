@@ -2,12 +2,14 @@
 // units of each kind (automatic) or the units the tutor marks on the map.
 import { carregaMunicipis, lloc } from './aula-editor.mjs';
 import { LLETRA, nouMapa, pintaIncident, pintaUnitats, enquadra } from './mapa-chronos.mjs';
+import { GRUPS, MAX_ALTERNATIVES, netejaRespostes, textRespostes, resol } from './respostes-uct.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const f = $('form');
 const CICLE = ['fora', 'lliure', 'correcta', 'acceptable', 'ocupada'];
 const NOM_ESTAT = { fora: 'No surt', lliure: 'Lliure', correcta: '✓ Correcta', acceptable: '≈ Acceptable', ocupada: 'Ocupada' };
+let respostes = [{ SVA: 1, SVB: 1 }], solucions = [];
 let camps = [], peticions = [], incidents = [], actual = null, candidates = [], estat = new Map(), estatsAuto = new Map(), mapa = null, canvis = false;
 
 // ---------- dropdown fields of the card ----------
@@ -84,7 +86,7 @@ async function carrega() {
 
 function llista() {
   $('llista').innerHTML = incidents.map(i => `<li class="${i.id === actual?.id ? 'actiu' : ''}" data-id="${esc(i.id)}"><b>${esc(i.titol)}</b>
-    <span class="suau">${i.hora ? `${esc(i.hora)} · ` : ''}${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB${i.nombre.SL ? ` + ${i.nombre.SL} SL` : ''}`}${peticions.filter(p => (i.peticions?.[p.id] || (p.id === 'hems' && i.hems)) === 'si').map(p => ` + ${esc(p.nom)}`).join('')}</span></li>`).join('')
+    <span class="suau">${i.hora ? `${esc(i.hora)} · ` : ''}${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : esc(textRespostes(netejaRespostes(i.respostes, i.nombre)))}${peticions.filter(p => (i.peticions?.[p.id] || (p.id === 'hems' && i.hems)) === 'si').map(p => ` + ${esc(p.nom)}`).join('')}</span></li>`).join('')
     || '<li class="suau">Encara no n\'hi ha cap.</li>';
   $('llista').querySelectorAll('[data-id]').forEach(li => li.onclick = () => {
     if (canvis && !confirm('Hi ha canvis sense desar. Voleu sortir igualment?')) return;
@@ -108,10 +110,10 @@ function obre(i) {
   f.hora.value = i.hora || '';
   f.adreca.value = i.adreca || '';
   pintaCampsIncident(i.camps || {});
-  f.SL.value = i.nombre?.SL ?? 0;
   f.querySelector(`[name=mode][value=${i.mode === 'manual' ? 'manual' : 'auto'}]`).checked = true;
-  f.SVA.value = i.nombre?.SVA ?? 1;
-  f.SVB.value = i.nombre?.SVB ?? 1;
+  respostes = netejaRespostes(i.respostes, i.nombre).map(r => ({ ...r }));
+  if (!respostes.length) respostes = [{}];
+  pintaRespostes();
   f.explicacio.value = i.explicacio || '';
   f.perfils.value = (i.perfils || []).join(', ');
   estat = new Map((i.unitats || []).map(u => [u.indicatiu, u.estat]));
@@ -125,6 +127,31 @@ function obre(i) {
 }
 
 const mode = () => f.querySelector('[name=mode]:checked').value;
+
+// ---------- right answers (automatic): one or more alternatives ----------
+function pintaRespostes() {
+  $('respostes').innerHTML = respostes.map((r, i) => `<div class="ju-resposta-alt" data-r="${i}">
+    <b>${i ? 'o bé' : 'Resposta'}</b>
+    ${Object.entries(GRUPS).map(([g, d]) => `<label title="${esc(d.nom)}">${esc(g)} <input type="number" min="0" max="${d.max}" value="${r[g] || 0}" data-g="${g}" class="petit"></label>`).join('')}
+    ${respostes.length > 1 ? '<button type="button" class="boto-petit perill" data-treu-r title="Treure aquesta alternativa">✕</button>' : ''}</div>`).join('');
+  $('respostes').querySelectorAll('[data-treu-r]').forEach(b => b.onclick = () => {
+    respostes.splice(Number(b.closest('[data-r]').dataset.r), 1); modificat(); pintaRespostes(); pintaMapa(lloc(f.municipi.value));
+  });
+  $('afegeix-resposta').hidden = respostes.length >= MAX_ALTERNATIVES;
+}
+$('respostes').addEventListener('input', e => {
+  const g = e.target.dataset.g;
+  if (!g) return;
+  respostes[Number(e.target.closest('[data-r]').dataset.r)][g] = Number(e.target.value) || 0;
+  pintaMapa(lloc(f.municipi.value));
+});
+$('afegeix-resposta').onclick = () => { respostes.push({ SVB: 1 }); modificat(); pintaRespostes(); pintaMapa(lloc(f.municipi.value)); };
+// Preview: the right units of each alternative, with the units the tutor set busy
+const calculaSolucions = () => {
+  const lliures = candidates.map(u => ({ ...u, ocupada: estatsAuto.get(u.indicatiu) === 'ocupada' }));
+  solucions = respostes.map(r => resol(r, lliures));
+};
+const alternativesDe = id => solucions.map((s, i) => (s.correctes.includes(id) ? i + 1 : 0)).filter(Boolean);
 
 // Nearby units of the municipality, then the map and the list
 async function carregaUnitats() {
@@ -140,8 +167,7 @@ function estatDe(u) {
   if (mode() === 'manual') return estat.get(u.indicatiu) || 'fora';
   // Automatic: those the tutor set busy, then the nearest free ones of each kind are right
   if (estatsAuto.get(u.indicatiu) === 'ocupada') return 'ocupada';
-  const n = Number(f[u.cat]?.value) || 0;
-  return candidates.filter(x => x.cat === u.cat && estatsAuto.get(x.indicatiu) !== 'ocupada').indexOf(u) < n ? 'correcta' : 'lliure';
+  return alternativesDe(u.indicatiu).length ? 'correcta' : 'lliure';
 }
 // In automatic mode: random (not set), free or busy; a tap on the map switches busy / not set
 const AUTO = { '': 'Atzar', lliure: 'Sempre lliure', ocupada: 'Ocupada' };
@@ -154,6 +180,7 @@ function canviaAuto(id, e) {
 function pintaMapa(l) {
   document.querySelectorAll('.nomes-auto').forEach(el => { el.hidden = mode() !== 'auto'; });
   document.querySelectorAll('.nomes-manual').forEach(el => { el.hidden = mode() !== 'manual'; });
+  calculaSolucions();
   if (mapa) { mapa.remove(); mapa = null; }
   if (!l) { $('mapa').innerHTML = '<p class="suau">Trieu el municipi per veure les unitats.</p>'; $('taula').innerHTML = ''; return; }
   $('mapa').innerHTML = '';
@@ -172,7 +199,7 @@ function pintaMapa(l) {
   $('taula').innerHTML = `<table class="mini"><tr><th>Unitat</th><th>Tipus</th><th>Base</th><th>ETA</th><th>Estat</th></tr>
     ${candidates.map(u => { const e = estatDe(u); return `<tr class="ju-fila-${e}"><td><span class="chr-unitat petita">${LLETRA[u.tipus] || '?'}</span> <b>${esc(u.indicatiu)}</b></td><td>${esc(u.tipus)}</td><td>${esc(u.base)}</td><td>${u.eta}'</td>
       <td>${manual ? `<select data-u="${esc(u.indicatiu)}">${CICLE.map(x => `<option value="${x}" ${x === e ? 'selected' : ''}>${NOM_ESTAT[x]}</option>`).join('')}</select>`
-        : `<select data-auto="${esc(u.indicatiu)}">${Object.entries(AUTO).filter(([k]) => k || f.atzar.checked).map(([k, t]) => `<option value="${k}" ${k === (estatsAuto.get(u.indicatiu) || '') ? 'selected' : ''}>${t}</option>`).join('')}</select>${e === 'correcta' ? ' ✓' : ''}`}</td></tr>`; }).join('')}</table>`;
+        : `<select data-auto="${esc(u.indicatiu)}">${Object.entries(AUTO).filter(([k]) => k || f.atzar.checked).map(([k, t]) => `<option value="${k}" ${k === (estatsAuto.get(u.indicatiu) || '') ? 'selected' : ''}>${t}</option>`).join('')}</select>${e === 'correcta' ? ` ✓${solucions.length > 1 ? ` <span class="suau">resp. ${alternativesDe(u.indicatiu).join(', ')}</span>` : ''}` : ''}`}</td></tr>`; }).join('')}</table>`;
   $('taula').querySelectorAll('select[data-u]').forEach(s => s.onchange = () => canvia(s.dataset.u, s.value));
   $('taula').querySelectorAll('select[data-auto]').forEach(s => s.onchange = () => canviaAuto(s.dataset.auto, s.value));
 }
@@ -188,20 +215,20 @@ function modificat() { canvis = true; $('estat-desat').textContent = 'Canvis sen
 function incident() {
   return {
     id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), peticions: valorsPeticions(),
-    mode: mode(), nombre: { SVA: Number(f.SVA.value) || 0, SVB: Number(f.SVB.value) || 0, SL: Number(f.SL.value) || 0 },
+    mode: mode(), respostes: respostes.map(r => ({ ...r })),
     unitats: mode() === 'manual' ? [...estat].map(([indicatiu, e]) => ({ indicatiu, estat: e })) : [],
     estats: mode() === 'auto' ? Object.fromEntries(estatsAuto) : {}, atzar: f.atzar.checked,
     explicacio: f.explicacio.value, perfils: f.perfils.value.split(',').map(x => x.trim()).filter(Boolean),
   };
 }
 
-f.addEventListener('input', e => { modificat(); if (['SVA', 'SVB', 'SL'].includes(e.target.name)) pintaMapa(lloc(f.municipi.value)); });
+f.addEventListener('input', () => modificat());
 f.addEventListener('change', e => {
   if (['municipi', 'hora'].includes(e.target.name)) carregaUnitats();
   if (e.target.name === 'atzar') pintaMapa(lloc(f.municipi.value));
   if (e.target.name === 'mode') {
     // Going to manual starts from the automatic answer, so there is little to mark
-    if (mode() === 'manual' && !estat.size) for (const u of candidates.slice(0, 12)) estat.set(u.indicatiu, candidates.filter(x => x.cat === u.cat).indexOf(u) < (Number(f[u.cat]?.value) || 0) ? 'correcta' : 'lliure');
+    if (mode() === 'manual' && !estat.size) for (const u of candidates.slice(0, 12)) estat.set(u.indicatiu, solucions[0]?.correctes.includes(u.indicatiu) ? 'correcta' : 'lliure');
     pintaMapa(lloc(f.municipi.value));
   }
 });
@@ -218,7 +245,7 @@ f.onsubmit = async e => {
   obre(incidents.find(i => i.id === d.incident.id));
   $('estat-desat').textContent = 'Desat ✓';
 };
-$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, mode: 'auto', nombre: { SVA: 1, SVB: 1, SL: 0 } }); };
+$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, mode: 'auto', respostes: [{ SVA: 1, SVB: 1 }] }); };
 $('duplica').onclick = () => { obre({ ...incident(), id: null, titol: `${f.titol.value} (còpia)` }); modificat(); };
 $('esborra').onclick = async () => {
   if (!confirm(`Esborrar «${actual.titol}»?`)) return;

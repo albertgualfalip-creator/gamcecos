@@ -148,3 +148,37 @@ test('joc UCT: peticions com el HEMS (risc afegit, activació UIS) configurables
   assert.deepEqual(p.puntuacions.get('b').avisos.filter(x => /calia/i.test(x)), ['Calia: Risc afegit', 'No calia: Activació UIS']);
   assert.deepEqual(p.vistaAlumne('a').incident.solucio.peticions, [{ id: 'hems', estat: 'opcional' }, { id: 'risc', estat: 'si' }, { id: 'uis', estat: 'no' }, { id: 'ap', estat: 'no' }]);
 });
+
+test('joc UCT: més d\'una resposta correcta (1 SVAm + 1 SVB, o bé 1 VIR + 1 SVAi + 1 SVB)', () => {
+  const lleida = { municipi: 'Lleida', zona: 'Lleida', lat: 41.6176, lon: 0.62 };
+  const n1 = { titol: 'Aturada', lloc: lleida, carta: 'NO RESPIRA', objectiu: 20, atzar: false,
+    respostes: [{ SVAm: 1, SVB: 1 }, { VIR: 1, SVAi: 1, SVB: 1 }, { SVAm: 1, SVB: 1 }] };
+  assert.deepEqual(netejaIncident(n1).respostes, [{ SVAm: 1, SVB: 1 }, { SVAi: 1, VIR: 1, SVB: 1 }]);
+  assert.deepEqual(netejaIncident({ ...n1, respostes: undefined, nombre: { SVA: 2 } }).respostes, [{ SVA: 2 }]);
+  let t = 0;
+  const p = new PartidaUct([n1], dades, { llavor: 1, ara: () => t });
+  for (const c of 'abcd') p.entra(c, c);
+  p.ordre({ tipus: 'seguent' });
+  const inc = p.actual, tipus = id => inc.unitats.find(u => u.indicatiu === id).tipus;
+  assert.equal(inc.solucions.length, 2);
+  const [s1, s2] = inc.solucions;
+  assert.deepEqual(s1.correctes.map(tipus).sort(), ['SVAm', 'SVB']);
+  assert.deepEqual(s2.correctes.map(tipus).sort(), ['SVAi', 'SVB', 'VIR']);
+  const svb = s1.correctes.find(id => tipus(id) === 'SVB');
+  const vir = s2.correctes.find(id => tipus(id) === 'VIR');
+  p.respon('a', { recursos: s1.correctes });
+  p.respon('b', { recursos: s2.correctes });
+  p.respon('c', { recursos: [vir, svb] });                       // a VIR alone is not an SVAm
+  p.respon('d', { recursos: [...s1.correctes, ...s2.correctes] }); // both answers: units in excess
+  const pu = c => p.puntuacions.get(c);
+  assert.equal(pu('a').unitats, 6);
+  assert.equal(pu('b').unitats, 6);
+  assert.equal(pu('b').alternativa, 1);
+  assert.deepEqual(pu('b').avisos, []);
+  assert.equal(pu('c').unitats, 4);
+  assert.ok(pu('c').avisos.includes('Falta 1 SVAi'));
+  assert.ok(pu('d').unitats < 6);
+  const sol = p.vistaAlumne('a').incident.solucio;
+  assert.equal(sol.text, '1 SVAm + 1 SVB o bé 1 VIR + 1 SVAi + 1 SVB');
+  assert.equal(sol.alternatives.length, 2);
+});

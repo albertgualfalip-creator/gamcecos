@@ -134,7 +134,7 @@ function surtConsola() {
 }
 
 const llegenda = () => `<div class="chr-llegenda">${Object.entries(LLETRA).map(([t, l]) => `<span><span class="chr-unitat petita">${l}</span>${t}</span>`).join('')}
-  <span><span class="chr-unitat petita ocupada">B</span>ocupada</span><span><span class="chr-hospital">H</span>hospital</span></div>`;
+  <span><span class="chr-unitat petita ocupada">B</span>ocupada</span><span><span class="chr-unitat petita error">B</span>triada de més</span><span><span class="chr-hospital">H</span>hospital</span></div>`;
 
 // ---------- results ----------
 
@@ -143,6 +143,9 @@ function resultats(v) {
   pantalla = `resultats-${inc.numero}`;
   const meves = r?.recursos || [];
   const bona = id => s.correctes.includes(id) || s.acceptables.includes(id);
+  // Several right answers: the map shows the one closest to what the player chose
+  const alts = s.alternatives || [{ text: s.text, correctes: s.correctes }];
+  const mostrades = alts[p?.alternativa ?? 0]?.correctes || s.correctes;
   $('ju-contingut').innerHTML = `<div class="ju-resultat">
     <section class="ju-fitxa">
       <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · RESULTAT</span></div>
@@ -150,11 +153,12 @@ function resultats(v) {
       ${p ? `<div class="ju-desglos"><span>🚑 Unitats <b>${p.unitats}</b>/6</span><span>📋 Peticions <b>${p.peticions}</b>/${p.maximPeticions}</span><span>⏱ Rapidesa <b>${p.rapidesa}</b>/2</span></div>` : ''}
       ${fitxaIncident(inc)}
       <div class="ju-carta"><label>Informació 112</label>${esc(inc.carta)}</div>
-      <p><span class="suau">Correcte:</span> <b>${esc(s.text)}</b>${s.correctes.length ? ` <span class="suau">(${esc(s.correctes.join(', '))})</span>` : ''}<br>
+      <p>${alts.map((a, i) => `<span class="suau">${i ? 'o bé:' : 'Correcte:'}</span> <b>${esc(a.text)}</b>${a.correctes.length ? ` <span class="suau">(${esc(a.correctes.join(', '))})</span>` : ''}`).join('<br>')}<br>
         ${s.peticions.map(x => { const p = inc.peticions.find(y => y.id === x.id); const meva = r?.peticions.includes(x.id);
           const be = x.estat === 'opcional' || meva === (x.estat === 'si');
           return `<span class="suau">${esc(nomPeticio(p))}:</span> <b>${ESTAT_PETICIO[x.estat]}</b> ${r ? (be ? '<span class="encert">✓</span>' : '<span class="error-resp">✗</span>') : ''}`; }).join('<br>')}</p>
       <p><span class="suau">La teva decisió:</span> <b>${r ? `${esc(meves.join(', ') || 'cap unitat')}${r.peticions.length ? ` + ${esc(nomsPeticions(inc, r.peticions))}` : ''}` : 'no has decidit'}</b>${r ? ` <span class="suau">en ${r.temps} s</span>` : ''}</p>
+      ${p && alts.length > 1 && p.unitats === 6 ? `<p class="encert">✓ Unitats correctes: ${esc(alts[p.alternativa].text)}</p>` : ''}
       ${p?.avisos.length ? `<ul class="ju-avisos">${p.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : p ? '<p class="encert">✓ Decisió perfecta</p>' : ''}
       ${s.explicacio ? `<div class="explicacio"><b>Per què</b><p>${esc(s.explicacio)}</p></div>` : ''}
       <p class="suau">Vas ${v.jo.posicio}è de ${v.jugadors} amb ${v.jo.punts} punts. Espera el següent incident.</p>
@@ -165,9 +169,9 @@ function resultats(v) {
   pintaHospitals(mapa, inc.hospitals);
   pintaIncident(mapa, inc.lloc);
   const marques = pintaUnitats(mapa, inc.unitats);
-  for (const id of s.correctes) marques.get(id)?.posa(meves.includes(id) ? 'correcta triada' : 'correcta', true);
-  for (const id of meves) if (!s.correctes.includes(id)) marques.get(id)?.posa(bona(id) ? 'acceptable triada' : 'error triada', true);
-  enquadra(mapa, inc.lloc, inc.unitats.filter(u => s.correctes.includes(u.indicatiu) || meves.includes(u.indicatiu)), 12);
+  for (const id of mostrades) marques.get(id)?.posa(meves.includes(id) ? 'correcta triada' : 'correcta', true);
+  for (const id of meves) if (!mostrades.includes(id)) marques.get(id)?.posa(bona(id) ? 'acceptable triada' : 'error triada', true);
+  enquadra(mapa, inc.lloc, inc.unitats.filter(u => mostrades.includes(u.indicatiu) || meves.includes(u.indicatiu)), 12);
 }
 
 // ---------- screens ----------

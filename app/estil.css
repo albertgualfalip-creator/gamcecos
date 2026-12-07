@@ -788,17 +788,17 @@ body.ju-ample .ju-contingut { max-width: none; }
 .ju-unitat .ju-base { grid-area: b; color: var(--suau); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ju-unitat .ju-eta { grid-area: e; font-weight: 800; }
 .ju-unitat.triada { border-color: var(--chr-blau); background: var(--tria); }
-.ju-unitat.ocupada { opacity: .5; cursor: not-allowed; }
+.ju-unitat.ocupada { opacity: .75; cursor: not-allowed; color: #b3261e; }
 
 /* Map marks, as on the room's map */
 .chr-unitat { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--chr-verd, #2a9d4b); color: #fff; font: 800 12px/1 Arial, sans-serif;
   border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .25); cursor: pointer; }
 .chr-unitat.petita { width: 16px; height: 16px; font-size: 9px; border-width: 1px; box-shadow: none; flex: none; }
-.chr-unitat.ocupada { background: #8d939c; }
+.chr-unitat.ocupada { background: #d0201a; }
 .chr-unitat.triada { outline: 3px solid #ffd23f; }
 .chr-unitat.correcta { background: var(--chr-blau, #1b2f5a); }
 .chr-unitat.acceptable { background: #c98a00; }
-.chr-unitat.error { background: #e3261b; }
+.chr-unitat.error { background: #8e24aa; }
 .chr-unitat.fora { opacity: .35; }
 .chr-hospital { display: inline-grid; place-items: center; width: 14px; height: 14px; background: #3cb44b; color: #fff; font: 800 9px/1 Arial, sans-serif; border: 1px solid #1d6b2c; }
 .chr-incident svg { display: block; animation: ju-batec 1.2s ease-in-out infinite; }
@@ -806,7 +806,7 @@ body.ju-ample .ju-contingut { max-width: none; }
 .leaflet-tooltip.chr-etiqueta { background: #1b2f5a; color: #fff; border: 0; border-radius: 4px; font: 700 13px ui-monospace, Consolas, monospace; padding: 2px 10px; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
 .leaflet-tooltip.chr-etiqueta::before { border-top-color: #1b2f5a; }
 .leaflet-tooltip.chr-etiqueta.acceptable { background: #c98a00; } .leaflet-tooltip.chr-etiqueta.acceptable::before { border-top-color: #c98a00; }
-.leaflet-tooltip.chr-etiqueta.error { background: #e3261b; } .leaflet-tooltip.chr-etiqueta.error::before { border-top-color: #e3261b; }
+.leaflet-tooltip.chr-etiqueta.error { background: #8e24aa; } .leaflet-tooltip.chr-etiqueta.error::before { border-top-color: #8e24aa; }
 .chr-llegenda { position: absolute; left: .5rem; bottom: .5rem; z-index: 500; background: rgba(255, 255, 255, .93); color: #1f2633; border-radius: 6px; padding: .3rem .5rem; display: flex; flex-wrap: wrap; gap: .5rem; font-size: .75rem; }
 .chr-llegenda > span { display: inline-flex; align-items: center; gap: .2rem; }
 
@@ -877,7 +877,7 @@ body.ju-ample .ju-contingut { max-width: none; }
 .ju-admin-taula { max-height: 420px; overflow: auto; }
 .ju-admin-taula table { width: 100%; }
 .ju-admin-taula select { padding: .15rem !important; margin: 0 !important; }
-.ju-fila-fora { opacity: .55; } .ju-fila-correcta { background: var(--tria); } .ju-fila-ocupada td { color: var(--suau); }
+.ju-fila-fora { opacity: .55; } .ju-fila-correcta { background: var(--tria); } .ju-fila-ocupada td { color: #b3261e; }
 .ju-admin-buit { max-width: 640px; }
 @media (max-width: 900px) {
   .ju-consola, .ju-sala-incident, .ju-resultat, .ju-espera-sala, .ju-admin-cos, .ju-admin-mapa { grid-template-columns: 1fr; height: auto; }
@@ -887,7 +887,7 @@ body.ju-ample .ju-contingut { max-width: none; }
   .ju-xifres { grid-template-columns: repeat(2, 1fr); }
 }
 .leaflet-tooltip-bottom.chr-etiqueta::before { border-top-color: transparent; border-bottom-color: #1b2f5a; }
-.leaflet-tooltip-bottom.chr-etiqueta.acceptable::before { border-bottom-color: #c98a00; } .leaflet-tooltip-bottom.chr-etiqueta.error::before { border-bottom-color: #e3261b; }
+.leaflet-tooltip-bottom.chr-etiqueta.acceptable::before { border-bottom-color: #c98a00; } .leaflet-tooltip-bottom.chr-etiqueta.error::before { border-bottom-color: #8e24aa; }
 .entra-gran { padding: 1.4rem 1.6rem; }
 .entra-gran input { font-size: 2rem; }
 .entra-nota { margin: 0; font-size: .9rem; }
@@ -914,3 +914,8 @@ body.ju-ample .ju-contingut { max-width: none; }
 .llista-peticions { display: grid; gap: .4rem; max-width: 640px; }
 .peticio-editor { display: grid; grid-template-columns: 5rem 1fr 5rem auto; gap: .6rem; align-items: end; background: var(--camp); border-radius: 8px; padding: .5rem .7rem; }
 .peticio-editor input.petit { width: 100% !important; margin: .2rem 0 0 !important; }
+.ju-respostes { display: grid; gap: .4rem; margin: .3rem 0 .2rem 1.6rem; }
+.ju-resposta-alt { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; background: var(--camp); border-radius: 8px; padding: .45rem .7rem; }
+.ju-resposta-alt > b { min-width: 5rem; }
+.ju-resposta-alt label { display: inline-flex; align-items: center; gap: .3rem; text-transform: none; letter-spacing: 0; font-size: .95rem; margin: 0; }
+.ju-resposta-alt input.petit { width: 3.6rem !important; margin: 0 !important; }

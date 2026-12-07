@@ -2,6 +2,7 @@
 // show the right answer on the map and the class decisions, and finish with the ranking.
 // Keyboard: space or → does the next step.
 import { nouMapa, pintaIncident, pintaHospitals, pintaUnitats, enquadra, fitxaIncident, alarma } from './mapa-chronos.mjs';
+import { netejaRespostes, textRespostes } from './respostes-uct.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,7 +27,7 @@ async function triaIncidents() {
     <div class="ju-tria-accions"><button type="button" class="boto-petit" id="ju-tots">Marcar tots</button><button type="button" class="boto-petit" id="ju-cap">Desmarcar</button>
       <a class="boto-petit" href="/app/uct-incidents.html">✎ Preparar incidents</a></div>
     <ol id="ju-llista" class="ju-llista-incidents">${incidents.map(i => `<li data-perfils="${esc((i.perfils || []).join('|'))}"><label class="casella"><input type="checkbox" value="${esc(i.id)}" checked>
-      <b>${esc(i.titol)}</b> <span class="suau">· ${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB`}${Object.entries(i.peticions || {}).filter(([, e]) => e === 'si').map(([id]) => ` + ${esc(nomPeticio(id))}`).join('')} · ${i.objectiu} s</span></label></li>`).join('')}</ol>
+      <b>${esc(i.titol)}</b> <span class="suau">· ${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : esc(textRespostes(netejaRespostes(i.respostes, i.nombre)))}${Object.entries(i.peticions || {}).filter(([, e]) => e === 'si').map(([id]) => ` + ${esc(nomPeticio(id))}`).join('')} · ${i.objectiu} s</span></label></li>`).join('')}</ol>
     ${incidents.length ? '' : '<p>Encara no hi ha cap incident. <a href="/app/uct-incidents.html">Creeu-ne</a>.</p>'}
     <button class="boto gran-boto" id="ju-crea">▶ Crear la partida</button><p class="error" id="ju-error"></p></div>`;
   const caselles = () => [...document.querySelectorAll('#ju-llista input')].filter(c => !c.closest('li').hidden);
@@ -139,7 +140,7 @@ function resultats(v) {
   $('ju-contingut').innerHTML = `<div class="ju-sala-incident">
     <section class="ju-fitxa">
       <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · ${esc(inc.lloc.municipi.toUpperCase())}${inc.hora ? ` · ${esc(inc.hora)}` : ''}</span></div>
-      <div class="ju-solucio"><label>Correcte</label><b>${esc(s.text)}</b>${s.correctes.length ? `<span>${esc(s.correctes.join(' · '))}</span>` : ''}
+      <div class="ju-solucio"><label>Correcte</label>${(s.alternatives || [{ text: s.text, correctes: s.correctes }]).map((a, i) => `${i ? '<label>o bé</label>' : ''}<b>${esc(a.text)}</b>${a.correctes.length ? `<span>${esc(a.correctes.join(' · '))}</span>` : ''}`).join('')}
         ${s.peticions.map(x => { const p = inc.peticions.find(y => y.id === x.id); return `<span>${esc(p.icona || '')} ${esc(p.nom)}: ${ESTAT_PETICIO[x.estat]}</span>`; }).join('')}</div>
       ${s.explicacio ? `<p class="ju-explicacio">${esc(s.explicacio)}</p>` : ''}
       <div class="ju-xifres"><div><b>${d.encerts}</b><span>unitats perfectes</span></div><div><b>${mitjana ?? '—'}${mitjana != null ? ' s' : ''}</b><span>temps mitjà</span></div>

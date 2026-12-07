@@ -12,11 +12,18 @@
   "objectiu": 15,
   "hems": "no",
   "mode": "auto",
-  "nombre": {
-   "SVA": 1,
-   "SVB": 1
-  },
-  "explicacio": "Aturada cardiorespiratòria: activació immediata de la SVA i la SVB més properes. No cal esperar res més."
+  "respostes": [
+   {
+    "SVAm": 1,
+    "SVB": 1
+   },
+   {
+    "VIR": 1,
+    "SVAi": 1,
+    "SVB": 1
+   }
+  ],
+  "explicacio": "Aturada cardiorespiratòria: activació immediata de la SVA i la SVB més properes. No cal esperar res més. És equivalent una SVAm o bé una VIR amb una SVAi."
  },
  {
   "id": "exemple-caiguda-manresa",

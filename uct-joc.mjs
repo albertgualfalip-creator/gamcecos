@@ -8,6 +8,8 @@
 //    minutes further are acceptable. Some units are busy at random, so each game is a bit different.
 //  - manual: the tutor chooses which units appear and marks each one free, busy, right or acceptable.
 import { aleatori, distanciaKm, enServei, tempsArribada, entornDe } from './app/motor.mjs';
+import { GRUPS, netejaRespostes, maximPerCategoria, resol, textRespostes } from './app/respostes-uct.mjs';
+export { netejaRespostes, textRespostes };
 
 // Kinds of unit in the UCT game: as in the rest of the game, plus the logistic support units (SL)
 export const CATEGORIA_UCT = { SVAm: 'SVA', SVAi: 'SVA', VIR: 'SVA', SVB: 'SVB', 'SVB-P': 'SVB', SLS: 'SL' };
@@ -69,7 +71,6 @@ export const ESTATS = ['lliure', 'ocupada', 'correcta', 'acceptable'];
 export const PUNTS = { unitats: 6, peticio: 1, rapidesa: 2 };
 const KINDS = ['SVA', 'SVB', 'SL'];
 const OCUPACIO = 0.2;
-const MARGE_ACCEPTABLE = 3;   // minutes: a free unit of the same kind this close to a right one is acceptable (auto)
 const MAX_JUGADORS = 200;
 
 const text = (s, n) => String(s ?? '').trim().slice(0, n);
@@ -92,7 +93,8 @@ export function netejaIncident(c = {}) {
     peticions: Object.fromEntries(Object.entries({ ...(Object.hasOwn(PETICIO, c.hems) ? { hems: c.hems } : {}), ...(c.peticions && typeof c.peticions === 'object' ? c.peticions : {}) })
       .filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && Object.hasOwn(PETICIO, v) && v !== 'no').slice(0, 6)),
     mode: manual ? 'manual' : 'auto',
-    nombre: { SVA: limita(c.nombre?.SVA, 0, 6, 0), SVB: limita(c.nombre?.SVB, 0, 6, 0), SL: limita(c.nombre?.SL, 0, 3, 0) },
+    // Automatic: one or more equivalent answers (e.g. 1 SVAm + 1 SVB, or 1 VIR + 1 SVAi + 1 SVB)
+    respostes: netejaRespostes(c.respostes, c.nombre),
     unitats: manual && Array.isArray(c.unitats)
       ? c.unitats.filter(u => u && /^[\w-]{1,30}$/.test(u.indicatiu) && ESTATS.includes(u.estat)).slice(0, 40).map(u => ({ indicatiu: u.indicatiu, estat: u.estat })) : [],
     // Automatic answer: units the tutor sets busy or free (the rest busy at random, unless "atzar" is off)
@@ -145,37 +147,36 @@ export class PartidaUct {
 
   // The units of an incident, busy or free, with the right and acceptable ones
   prepara(cas) {
-    let unitats, correctes, acceptables;
+    let unitats, solucions;
     if (cas.mode === 'manual') {
       const estat = new Map(cas.unitats.map(u => [u.indicatiu, u.estat]));
       unitats = unitatsUct(this.dades, cas.lloc, { SVB: 99, SVA: 99, SL: 99 }).filter(u => estat.has(u.indicatiu))
         .map(u => ({ ...u, ocupada: estat.get(u.indicatiu) === 'ocupada' }));
-      correctes = unitats.filter(u => estat.get(u.indicatiu) === 'correcta').map(u => u.indicatiu);
-      acceptables = unitats.filter(u => estat.get(u.indicatiu) === 'acceptable').map(u => u.indicatiu);
+      const de = e => unitats.filter(u => estat.get(u.indicatiu) === e).map(u => u.indicatiu);
+      const correctes = de('correcta'), acceptables = de('acceptable');
+      const cat = id => unitats.find(u => u.indicatiu === id).cat;
+      // One answer, by kind: as many of each kind as the tutor marked right
+      solucions = [{ text: textUnitats(unitats, correctes), correctes, acceptables, possible: true,
+        grups: KINDS.map(k => ({ grup: k, n: correctes.filter(id => cat(id) === k).length, correctes: correctes.filter(id => cat(id) === k), acceptables: acceptables.filter(id => cat(id) === k) })).filter(g => g.n) }];
     } else {
-      const n = cas.nombre;
+      const m = maximPerCategoria(cas.respostes);
       // At the incident's hour, units off duty are not on the map
-      unitats = unitatsUct(this.dades, cas.lloc, { SVB: Math.max(8, n.SVB + 5), SVA: Math.max(5, n.SVA + 3), SL: Math.max(2, n.SL + 1) }, cas.hora)
+      unitats = unitatsUct(this.dades, cas.lloc, { SVB: Math.max(8, m.SVB + 5), SVA: Math.max(10, m.SVA + 6), SL: Math.max(2, m.SL + 1) }, cas.hora)
         .map(u => {
           const fixat = cas.estats[u.indicatiu], atzar = this.rnd() < OCUPACIO;
           return { ...u, ocupada: fixat ? fixat === 'ocupada' : cas.atzar && atzar, fixada: !!fixat };
         });
-      correctes = []; acceptables = [];
-      for (const k of KINDS) {
-        const del = unitats.filter(u => u.cat === k);
-        // Never so many busy that the right answer is impossible
-        // (only those busy at random: what the tutor set stays)
-        for (const u of del) if (!u.fixada && del.filter(x => !x.ocupada).length < n[k]) u.ocupada = false;
-        const lliures = del.filter(u => !u.ocupada);
-        const bones = lliures.slice(0, n[k]);
-        correctes.push(...bones.map(u => u.indicatiu));
-        const limit = bones.length ? bones[bones.length - 1].eta + MARGE_ACCEPTABLE : -1;
-        acceptables.push(...lliures.slice(n[k]).filter(u => u.eta <= limit).map(u => u.indicatiu));
-      }
+      // Never so many busy that an answer is impossible (only those busy at random: what the tutor set stays)
+      for (const r of cas.respostes) resol(r, unitats, { allibera: true });
+      solucions = cas.respostes.map(r => resol(r, unitats));
+      // An alternative impossible here (e.g. no SVAi near, or the tutor set it busy) does not count, unless none is possible
+      if (solucions.some(s => s.possible)) solucions = solucions.filter(s => s.possible);
     }
+    const correctes = [...new Set(solucions.flatMap(s => s.correctes))];
+    const acceptables = [...new Set(solucions.flatMap(s => s.acceptables))].filter(id => !correctes.includes(id));
     const hospitals = (this.dades.centres || []).filter(h => h.tipus === 'HOSPITAL' && distanciaKm(h, cas.lloc) <= 40)
       .sort((a, b) => distanciaKm(a, cas.lloc) - distanciaKm(b, cas.lloc)).slice(0, 8).map(h => ({ nom: h.nom, lat: h.lat, lon: h.lon }));
-    return { ...cas, unitats, correctes, acceptables, hospitals };
+    return { ...cas, unitats, solucions, correctes, acceptables, hospitals };
   }
 
   segons() {
@@ -237,37 +238,49 @@ export class PartidaUct {
     return null;
   }
 
+  // Units chosen against one right answer: each group takes the chosen units of its types (right or acceptable
+  // ones first, then any other, which is too far); what is left over is extra
+  puntuaUnitats(sol, recursos, unitat) {
+    const avisos = [], usades = new Set();
+    let calen = 0, bones = 0;
+    for (const g of sol.grups) {
+      calen += g.n;
+      const valides = new Set([...g.correctes, ...g.acceptables]);
+      const del = recursos.filter(id => !usades.has(id) && (GRUPS[g.grup]?.tipus.includes(unitat(id)?.tipus) || unitat(id)?.cat === g.grup));
+      const encert = del.filter(id => valides.has(id)).slice(0, g.n);
+      const lluny = del.filter(id => !valides.has(id)).slice(0, g.n - encert.length);
+      [...encert, ...lluny].forEach(id => usades.add(id));
+      bones += encert.length;
+      const falten = g.n - encert.length - lluny.length;
+      if (falten > 0) avisos.push(`Falta ${falten} ${g.grup}`);
+      // Chose a unit further away while a nearer right one was free
+      const oblidades = g.correctes.filter(id => !recursos.includes(id));
+      lluny.forEach((id, i) => {
+        const a = unitat(id), b = unitat(oblidades[i]);
+        if (b) avisos.push(`${a.indicatiu} (${a.eta}') en lloc de ${b.indicatiu} (${b.eta}'), que era més a prop`);
+      });
+    }
+    const sobren = recursos.filter(id => !usades.has(id));
+    if (!calen) {
+      if (recursos.length) avisos.push('No calia activar cap unitat');
+      return { unitats: Math.max(0, PUNTS.unitats - 2 * recursos.length), avisos };
+    }
+    for (const k of KINDS) {
+      const n = sobren.filter(id => unitat(id)?.cat === k).length;
+      if (n) avisos.push(`${n} ${k} de més`);
+    }
+    return { unitats: Math.max(0, Math.round((PUNTS.unitats * bones) / calen) - 2 * sobren.length), avisos };
+  }
+
   // Points of a decision: units 6, each request 1 (HEMS, added risk...), speed 2; with what to review
   puntua(r, inc = this.actual) {
     const maxim = PUNTS.unitats + PUNTS.peticio * this.peticions.length + PUNTS.rapidesa;
     if (!r) return { punts: 0, unitats: 0, peticions: 0, rapidesa: 0, maxim, avisos: ['No has decidit a temps'] };
-    const avisos = [];
+    // Units: scored against each right answer; the best one counts
     const unitat = id => inc.unitats.find(u => u.indicatiu === id);
-    const valides = new Set([...inc.correctes, ...inc.acceptables]);
-    let calen = 0, bones = 0, sobren = 0;
-    for (const k of KINDS) {
-      const correctes = inc.correctes.filter(id => unitat(id)?.cat === k);
-      const triades = r.recursos.filter(id => unitat(id)?.cat === k);
-      calen += correctes.length;
-      bones += Math.min(correctes.length, triades.filter(id => valides.has(id)).length);
-      const sobra = Math.max(0, triades.length - correctes.length);
-      sobren += sobra;
-      if (triades.length < correctes.length) avisos.push(`Falta ${correctes.length - triades.length} ${k}`);
-      if (sobra && correctes.length) avisos.push(`${sobra} ${k} de més`);
-      // Chose a unit further away while a nearer right one was free
-      const lluny = triades.filter(id => !valides.has(id));
-      const oblidades = correctes.filter(id => !r.recursos.includes(id));
-      lluny.slice(0, oblidades.length).forEach((id, i) => {
-        const a = unitat(id), b = unitat(oblidades[i]);
-        avisos.push(`${a.indicatiu} (${a.eta}') en lloc de ${b.indicatiu} (${b.eta}'), que era més a prop`);
-      });
-    }
-    let unitats;
-    if (calen) unitats = Math.max(0, Math.round((PUNTS.unitats * bones) / calen) - 2 * sobren);
-    else {
-      unitats = Math.max(0, PUNTS.unitats - 2 * r.recursos.length);
-      if (r.recursos.length) avisos.push('No calia activar cap unitat');
-    }
+    const millor = inc.solucions.map((sol, i) => ({ i, ...this.puntuaUnitats(sol, r.recursos, unitat) }))
+      .sort((a, b) => b.unitats - a.unitats || a.avisos.length - b.avisos.length)[0];
+    const avisos = [...millor.avisos], unitats = millor.unitats;
     let peticions = 0;
     for (const p of this.peticions) {
       const estat = inc.peticions[p.id] || 'no', demanada = r.peticions.includes(p.id);
@@ -276,7 +289,7 @@ export class PartidaUct {
     }
     const rapidesa = r.temps <= inc.objectiu ? PUNTS.rapidesa : r.temps <= 2 * inc.objectiu ? 1 : 0;
     if (rapidesa < PUNTS.rapidesa) avisos.push(`Decisió en ${r.temps} s (objectiu ${inc.objectiu} s)`);
-    return { punts: unitats + peticions + rapidesa, unitats, peticions, maximPeticions: PUNTS.peticio * this.peticions.length, rapidesa, maxim, avisos };
+    return { punts: unitats + peticions + rapidesa, unitats, alternativa: millor.i, peticions, maximPeticions: PUNTS.peticio * this.peticions.length, rapidesa, maxim, avisos };
   }
 
   classificacio() {
@@ -294,7 +307,8 @@ export class PartidaUct {
       camps: this.camps.filter(k => c.camps[k.id]).map(k => ({ nom: k.nom, valor: c.camps[k.id] })),
       peticions: this.peticions,
       unitats: c.unitats.map(({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada }) => ({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada })),
-      ...(ambSolucio ? { solucio: { correctes: c.correctes, acceptables: c.acceptables, text: textUnitats(c.unitats, c.correctes), explicacio: c.explicacio,
+      ...(ambSolucio ? { solucio: { correctes: c.correctes, acceptables: c.acceptables, text: c.solucions.map(x => x.text).join(' o bé '), explicacio: c.explicacio,
+        alternatives: c.solucions.map(x => ({ text: x.text, correctes: x.correctes })),
         peticions: this.peticions.map(p => ({ id: p.id, estat: c.peticions[p.id] || 'no' })) } } : {}),
     };
   }
