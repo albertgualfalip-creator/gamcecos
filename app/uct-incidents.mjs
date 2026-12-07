@@ -8,12 +8,12 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const f = $('form');
 const CICLE = ['fora', 'lliure', 'correcta', 'acceptable', 'ocupada'];
 const NOM_ESTAT = { fora: 'No surt', lliure: 'Lliure', correcta: '✓ Correcta', acceptable: '≈ Acceptable', ocupada: 'Ocupada' };
-let camps = [], incidents = [], actual = null, candidates = [], estat = new Map(), estatsAuto = new Map(), mapa = null, canvis = false;
+let camps = [], peticions = [], incidents = [], actual = null, candidates = [], estat = new Map(), estatsAuto = new Map(), mapa = null, canvis = false;
 
 // ---------- dropdown fields of the card ----------
 
 async function carregaCamps() {
-  camps = (await fetch('/api/uct/camps', { cache: 'no-store' }).then(r => r.json())).camps;
+  ({ camps, peticions } = await fetch('/api/uct/camps', { cache: 'no-store' }).then(r => r.json()));
 }
 
 // One select per field in the incident form; a value no longer in the list is kept as an extra option
@@ -23,6 +23,13 @@ function pintaCampsIncident(valors = {}) {
     return `<label>${esc(c.nom)} <select data-camp="${esc(c.id)}"><option value="">—</option>${opcions.map(o => `<option ${o === valors[c.id] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
   }).join('');
 }
+// One select per request button: not needed, needed or optional
+const ESTAT_PETICIO = { no: 'No cal', si: 'Cal', opcional: 'Opcional (no puntua)' };
+function pintaPeticionsIncident(valors = {}) {
+  $('peticions-incident').innerHTML = peticions.map(p => `<label>${esc(p.icona || '')} ${esc(p.nom)} <select data-peticio="${esc(p.id)}">${Object.entries(ESTAT_PETICIO)
+    .map(([k, t]) => `<option value="${k}" ${k === (valors[p.id] || 'no') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('');
+}
+const valorsPeticions = () => Object.fromEntries([...document.querySelectorAll('#peticions-incident [data-peticio]')].map(s => [s.dataset.peticio, s.value]));
 const valorsCamps = () => Object.fromEntries([...document.querySelectorAll('#camps-incident [data-camp]')].filter(s => s.value).map(s => [s.dataset.camp, s.value]));
 
 const editor = $('editor-camps');
@@ -38,11 +45,22 @@ function pintaEditorCamps() {
     div.querySelectorAll('[data-mou]').forEach(b => b.onclick = () => { llegeixEditor(); const j = i + Number(b.dataset.mou); [camps[i], camps[j]] = [camps[j], camps[i]]; pintaEditorCamps(); });
   });
 }
+function pintaEditorPeticions() {
+  $('llista-peticions').innerHTML = peticions.map((p, i) => `<div class="peticio-editor" data-i="${i}">
+    <label>Icona <input data-icona value="${esc(p.icona)}" maxlength="4" class="petit"></label>
+    <label>Nom del botó <input data-nom value="${esc(p.nom)}" maxlength="30"></label>
+    <label>Tecla <input data-tecla value="${esc(p.tecla)}" maxlength="1" class="petit"></label>
+    <button type="button" class="boto-petit perill" data-treu>✕</button></div>`).join('') || '<p class="suau">Cap botó.</p>';
+  $('llista-peticions').querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { llegeixEditor(); peticions.splice(Number(b.closest('[data-i]').dataset.i), 1); pintaEditorPeticions(); });
+}
 function llegeixEditor() {
+  peticions = [...$('llista-peticions').querySelectorAll('.peticio-editor')].map((div, i) => ({ id: peticions[i].id, icona: div.querySelector('[data-icona]').value,
+    nom: div.querySelector('[data-nom]').value, tecla: div.querySelector('[data-tecla]').value }));
   camps = [...$('llista-camps').querySelectorAll('.camp-editor')].map((div, i) => ({ id: camps[i].id, nom: div.querySelector('[data-nom]').value,
     opcions: div.querySelector('[data-opcions]').value.split('\n').map(x => x.trim()).filter(Boolean) }));
 }
-$('obre-camps').onclick = () => { editor.hidden = false; f.hidden = true; $('buit').hidden = true; $('estat-camps').textContent = ''; pintaEditorCamps(); };
+$('obre-camps').onclick = () => { editor.hidden = false; f.hidden = true; $('buit').hidden = true; $('estat-camps').textContent = ''; pintaEditorCamps(); pintaEditorPeticions(); };
+$('afegeix-peticio').onclick = () => { llegeixEditor(); peticions.push({ id: '', nom: 'Petició nova', icona: '', tecla: '' }); pintaEditorPeticions(); };
 $('afegeix-camp').onclick = () => { llegeixEditor(); camps.push({ id: '', nom: 'Camp nou', opcions: [] }); pintaEditorCamps(); };
 $('tanca-camps').onclick = async () => { await carregaCamps(); editor.hidden = true; if (actual) obre(actual); else $('buit').hidden = false; };
 editor.onsubmit = async e => {
@@ -50,7 +68,10 @@ editor.onsubmit = async e => {
   llegeixEditor();
   const r = await fetch('/api/uct/camps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ camps }) });
   camps = (await r.json()).camps;
+  const r2 = await fetch('/api/uct/peticions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ peticions }) });
+  peticions = (await r2.json()).peticions;
   pintaEditorCamps();
+  pintaEditorPeticions();
   $('estat-camps').textContent = 'Desat ✓ (ja surten a tots els incidents)';
 };
 
@@ -63,7 +84,7 @@ async function carrega() {
 
 function llista() {
   $('llista').innerHTML = incidents.map(i => `<li class="${i.id === actual?.id ? 'actiu' : ''}" data-id="${esc(i.id)}"><b>${esc(i.titol)}</b>
-    <span class="suau">${i.hora ? `${esc(i.hora)} · ` : ''}${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB${i.nombre.SL ? ` + ${i.nombre.SL} SL` : ''}`}${i.hems === 'si' ? ' + HEMS' : ''}</span></li>`).join('')
+    <span class="suau">${i.hora ? `${esc(i.hora)} · ` : ''}${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB${i.nombre.SL ? ` + ${i.nombre.SL} SL` : ''}`}${peticions.filter(p => (i.peticions?.[p.id] || (p.id === 'hems' && i.hems)) === 'si').map(p => ` + ${esc(p.nom)}`).join('')}</span></li>`).join('')
     || '<li class="suau">Encara no n\'hi ha cap.</li>';
   $('llista').querySelectorAll('[data-id]').forEach(li => li.onclick = () => {
     if (canvis && !confirm('Hi ha canvis sense desar. Voleu sortir igualment?')) return;
@@ -82,7 +103,7 @@ function obre(i) {
   f.municipi.value = i.lloc?.municipi || '';
   f.objectiu.value = String(i.objectiu || 20);
   if (!f.objectiu.value) f.objectiu.value = '20';
-  f.hems.value = i.hems || 'no';
+  pintaPeticionsIncident({ ...(i.hems ? { hems: i.hems } : {}), ...(i.peticions || {}) });
   f.carta.value = i.carta || '';
   f.hora.value = i.hora || '';
   f.adreca.value = i.adreca || '';
@@ -166,7 +187,7 @@ function modificat() { canvis = true; $('estat-desat').textContent = 'Canvis sen
 
 function incident() {
   return {
-    id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), hems: f.hems.value,
+    id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), peticions: valorsPeticions(),
     mode: mode(), nombre: { SVA: Number(f.SVA.value) || 0, SVB: Number(f.SVB.value) || 0, SL: Number(f.SL.value) || 0 },
     unitats: mode() === 'manual' ? [...estat].map(([indicatiu, e]) => ({ indicatiu, estat: e })) : [],
     estats: mode() === 'auto' ? Object.fromEntries(estatsAuto) : {}, atzar: f.atzar.checked,
@@ -197,7 +218,7 @@ f.onsubmit = async e => {
   obre(incidents.find(i => i.id === d.incident.id));
   $('estat-desat').textContent = 'Desat ✓';
 };
-$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, hems: 'no', mode: 'auto', nombre: { SVA: 1, SVB: 1, SL: 0 } }); };
+$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, mode: 'auto', nombre: { SVA: 1, SVB: 1, SL: 0 } }); };
 $('duplica').onclick = () => { obre({ ...incident(), id: null, titol: `${f.titol.value} (còpia)` }); modificat(); };
 $('esborra').onclick = async () => {
   if (!confirm(`Esborrar «${actual.titol}»?`)) return;

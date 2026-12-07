@@ -41,13 +41,14 @@ test('joc UCT: el tutor llança l\'incident, els jugadors trien unitats i es pun
   // Carla does not decide; the tutor closes
   assert.equal(p.ordre({ tipus: 'tanca' }), null);
   const pa = p.puntuacions.get('a'), pb = p.puntuacions.get('b'), pc = p.puntuacions.get('c');
-  assert.deepEqual([pa.punts, pa.unitats, pa.hems, pa.rapidesa], [10, 6, 2, 2]);
-  assert.deepEqual([pb.unitats, pb.hems, pb.rapidesa], [3, 0, 1]);
+  assert.deepEqual([pa.punts, pa.unitats, pa.peticions, pa.rapidesa, pa.maxim], [11, 6, 3, 2, 11]);
+  assert.deepEqual([pb.unitats, pb.peticions, pb.rapidesa], [3, 2, 1]);
+  assert.ok(pb.avisos.includes('No calia: HEMS'));
   assert.ok(pb.avisos.some(x => x.includes(lluny.indicatiu) && /més a prop/.test(x)));
   assert.equal(pc.punts, 0);
   const t = p.vistaTutor();
   assert.deepEqual(t.classificacio.map(x => x.nom), ['Anna', 'Biel', 'Carla']);
-  assert.deepEqual(t.distribucio.hems, { si: 1, no: 1 });
+  assert.deepEqual(t.distribucio.peticions, { hems: 1, risc: 0, uis: 0 });
   assert.equal(t.distribucio.encerts, 1);
   assert.equal(p.vistaAlumne('a').incident.solucio.text, '1 SVA + 1 SVB');
   // Second incident: no unit needed. Everybody decides, so it closes by itself
@@ -56,7 +57,7 @@ test('joc UCT: el tutor llança l\'incident, els jugadors trien unitats i es pun
   for (const c of ['a', 'b']) p.respon(c, { recursos: [] });
   p.respon('c', { recursos: [p.actual.unitats.find(u => !u.ocupada).indicatiu] });
   assert.equal(p.estat, 'resultats');
-  assert.equal(p.puntuacions.get('a').punts, 10);
+  assert.equal(p.puntuacions.get('a').punts, 11);
   assert.ok(p.puntuacions.get('c').avisos.includes('No calia activar cap unitat'));
   assert.match(p.ordre({ tipus: 'seguent' }), /No queden/);
   p.ordre({ tipus: 'final' });
@@ -77,7 +78,8 @@ test('joc UCT: el tutor pot triar les unitats, les ocupades, les correctes i les
   assert.deepEqual(p.respostes.get('a').recursos, ['C300', 'C451']);
   p.respon('b', { recursos: ['C215', 'C451'], hems: false });
   assert.equal(p.puntuacions.get('a').unitats, 6, 'una acceptable val com la correcta');
-  assert.equal(p.puntuacions.get('b').hems, 0);
+  assert.equal(p.puntuacions.get('b').peticions, 2);
+  assert.ok(p.puntuacions.get('b').avisos.includes('Calia: HEMS'));
 });
 
 test('joc UCT: hora de l\'incident i camps desplegables configurables', async () => {
@@ -125,4 +127,24 @@ test('joc UCT: el tutor posa ocupades o lliures unitats de la zona i la resposta
   const inc = new PartidaUct([], dades, { llavor: 9 }).prepara(cas);
   assert.equal(inc.unitats.find(u => u.indicatiu === sva1.indicatiu).ocupada, true);
   assert.ok(inc.correctes.includes(sva2.indicatiu) && !inc.correctes.includes(sva1.indicatiu));
+});
+
+test('joc UCT: peticions com el HEMS (risc afegit, activació UIS) configurables per incident', async () => {
+  const { netejaPeticions } = await import('../uct-joc.mjs');
+  assert.deepEqual(netejaPeticions([{ id: 'hems', nom: 'HEMS', icona: '🚁', tecla: 'H' }, { nom: 'Bombers', tecla: 'h' }, { nom: '' }]),
+    [{ id: 'hems', nom: 'HEMS', icona: '🚁', tecla: 'h' }, { id: 'peticio2', nom: 'Bombers', icona: '', tecla: '' }]);
+  const cas = netejaIncident({ ...aturada, hems: 'opcional', peticions: { risc: 'si', uis: 'no', x: 'rar' } });
+  assert.deepEqual(cas.peticions, { hems: 'opcional', risc: 'si' });
+  let t = 0;
+  const p = new PartidaUct([cas], dades, { llavor: 4, ara: () => t });
+  p.entra('a', 'Anna'); p.entra('b', 'Biel');
+  p.ordre({ tipus: 'seguent' });
+  assert.deepEqual(p.vistaAlumne('a').incident.peticions.map(x => x.id), ['hems', 'risc', 'uis']);
+  p.respon('a', { recursos: p.actual.correctes, peticions: ['risc', 'inventada'] });
+  p.respon('b', { recursos: p.actual.correctes, peticions: ['uis', 'hems'] });
+  assert.deepEqual(p.respostes.get('a').peticions, ['risc']);
+  assert.equal(p.puntuacions.get('a').peticions, 3);
+  assert.equal(p.puntuacions.get('b').peticions, 1);
+  assert.deepEqual(p.puntuacions.get('b').avisos.filter(x => /calia/i.test(x)), ['Calia: Risc afegit', 'No calia: Activació UIS']);
+  assert.deepEqual(p.vistaAlumne('a').incident.solucio.peticions, [{ id: 'hems', estat: 'opcional' }, { id: 'risc', estat: 'si' }, { id: 'uis', estat: 'no' }]);
 });

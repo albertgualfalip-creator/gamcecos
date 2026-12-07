@@ -819,7 +819,7 @@ body.ju-ample .ju-contingut { max-width: none; }
 .ju-solucio label { color: #b9c6e6; }
 .ju-solucio b { font-size: 1.5rem; }
 .ju-explicacio { margin: 0; font-size: 1.05rem; }
-.ju-xifres { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+.ju-xifres { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .ju-xifres > div { background: var(--camp); border-radius: 6px; padding: .4rem; text-align: center; display: grid; }
 .ju-xifres b { font-size: 1.4rem; } .ju-xifres span { font-size: .75rem; color: var(--suau); }
 .ju h3 { margin: .3rem 0 0; font-size: .95rem; }
@@ -909,3 +909,8 @@ body.ju-ample .ju-contingut { max-width: none; }
 .camp-editor { background: var(--camp); border-radius: 8px; padding: .7rem; display: grid; gap: .5rem; }
 .camp-editor-accions { display: flex; gap: .4rem; }
 .ju-boto-camps { width: 100%; margin: .5rem 0 0; }
+.ju-peticions { display: grid; gap: .35rem; }
+.ju-peticions-admin { display: grid; gap: .3rem; }
+.llista-peticions { display: grid; gap: .4rem; max-width: 640px; }
+.peticio-editor { display: grid; grid-template-columns: 5rem 1fr 5rem auto; gap: .6rem; align-items: end; background: var(--camp); border-radius: 8px; padding: .5rem .7rem; }
+.peticio-editor input.petit { width: 100% !important; margin: .2rem 0 0 !important; }

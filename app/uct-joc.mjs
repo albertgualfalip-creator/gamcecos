@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 const codi = (new URLSearchParams(location.search).get('codi') || '').toUpperCase();
-const HEMS_TEXT = { no: 'No calia', si: 'Calia demanar-lo', opcional: 'Opcional' };
+const ESTAT_PETICIO = { no: 'No calia', si: 'Calia', opcional: 'Opcional' };
 let vista = null, pantalla = '', rellotge = null;
 
 // ---------- choosing the incidents ----------
@@ -16,6 +16,8 @@ async function triaIncidents() {
   const r = await fetch('/api/uct/incidents', { cache: 'no-store' });
   if (r.status === 401) { location.href = '/'; return; }
   const { incidents } = await r.json();
+  const { peticions = [] } = await fetch('/api/uct/camps', { cache: 'no-store' }).then(x => x.json()).catch(() => ({}));
+  const nomPeticio = id => peticions.find(p => p.id === id)?.nom || id;
   const perfils = [...new Set(incidents.flatMap(i => i.perfils || []))].sort();
   $('ju-contingut').innerHTML = `<div class="panell ju-tria">
     <h1>Nova partida del joc UCT</h1>
@@ -24,7 +26,7 @@ async function triaIncidents() {
     <div class="ju-tria-accions"><button type="button" class="boto-petit" id="ju-tots">Marcar tots</button><button type="button" class="boto-petit" id="ju-cap">Desmarcar</button>
       <a class="boto-petit" href="/app/uct-incidents.html">✎ Preparar incidents</a></div>
     <ol id="ju-llista" class="ju-llista-incidents">${incidents.map(i => `<li data-perfils="${esc((i.perfils || []).join('|'))}"><label class="casella"><input type="checkbox" value="${esc(i.id)}" checked>
-      <b>${esc(i.titol)}</b> <span class="suau">· ${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB`}${i.hems === 'si' ? ' + HEMS' : ''} · ${i.objectiu} s</span></label></li>`).join('')}</ol>
+      <b>${esc(i.titol)}</b> <span class="suau">· ${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB`}${Object.entries(i.peticions || {}).filter(([, e]) => e === 'si').map(([id]) => ` + ${esc(nomPeticio(id))}`).join('')} · ${i.objectiu} s</span></label></li>`).join('')}</ol>
     ${incidents.length ? '' : '<p>Encara no hi ha cap incident. <a href="/app/uct-incidents.html">Creeu-ne</a>.</p>'}
     <button class="boto gran-boto" id="ju-crea">▶ Crear la partida</button><p class="error" id="ju-error"></p></div>`;
   const caselles = () => [...document.querySelectorAll('#ju-llista input')].filter(c => !c.closest('li').hidden);
@@ -75,7 +77,7 @@ function espera(v) {
     $('ju-contingut').innerHTML = `<div class="ju-espera-sala">
       <div class="panell ju-codi"><p>Entreu a</p><b class="ju-url">${esc(url)}</b><p>o amb el codi</p><b class="ju-codi-gran">${esc(codi)}</b><div id="ju-qr"></div></div>
       <div class="panell"><h2>Jugadors <span id="ju-n"></span></h2><div id="ju-jugadors" class="ju-jugadors"></div>
-        <p class="suau">Sortiran ${v.incidents.length} incidents. A cada un: llegiu la carta i decidiu de seguida quines unitats activeu i si demaneu el HEMS. Compten l'encert i la rapidesa.</p></div></div>`;
+        <p class="suau">Sortiran ${v.incidents.length} incidents. A cada un: llegiu la carta i decidiu de seguida quines unitats activeu i si cal fer alguna petició (HEMS, risc afegit, UIS...). Compten l'encert i la rapidesa.</p></div></div>`;
     if (window.QRCode) new QRCode($('ju-qr'), { text: `${location.origin}/${codi}`, width: 180, height: 180 });
   }
   $('ju-n').textContent = `(${v.jugadors.length})`;
@@ -138,10 +140,12 @@ function resultats(v) {
     <section class="ju-fitxa">
       <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · ${esc(inc.lloc.municipi.toUpperCase())}${inc.hora ? ` · ${esc(inc.hora)}` : ''}</span></div>
       <div class="ju-solucio"><label>Correcte</label><b>${esc(s.text)}</b>${s.correctes.length ? `<span>${esc(s.correctes.join(' · '))}</span>` : ''}
-        <span>🚁 HEMS: ${HEMS_TEXT[s.hems]}</span></div>
+        ${s.peticions.map(x => { const p = inc.peticions.find(y => y.id === x.id); return `<span>${esc(p.icona || '')} ${esc(p.nom)}: ${ESTAT_PETICIO[x.estat]}</span>`; }).join('')}</div>
       ${s.explicacio ? `<p class="ju-explicacio">${esc(s.explicacio)}</p>` : ''}
       <div class="ju-xifres"><div><b>${d.encerts}</b><span>unitats perfectes</span></div><div><b>${mitjana ?? '—'}${mitjana != null ? ' s' : ''}</b><span>temps mitjà</span></div>
-        <div><b>${dins}</b><span>en ${inc.objectiu} s o menys</span></div><div><b>${d.hems.si}</b><span>han demanat HEMS</span></div></div>
+        <div><b>${dins}</b><span>en ${inc.objectiu} s o menys</span></div></div>
+      <h3>Peticions</h3>${barres(inc.peticions.map(p => { const e = s.peticions.find(x => x.id === p.id).estat;
+        return { n: d.peticions[p.id] || 0, classe: e === 'no' ? 'mala' : 'bona', text: `${esc(p.icona || '')} ${esc(p.nom)} <span class="suau">· ${ESTAT_PETICIO[e].toLowerCase()}</span>` }; }))}
       <h3>Què han activat</h3>${barres(triades) || '<p class="suau">Ningú ha decidit.</p>'}
       <h3>Classificació</h3>${ranquing(v.classificacio, 5)}
     </section>

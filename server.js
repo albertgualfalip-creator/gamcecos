@@ -37,7 +37,7 @@ const SEGONS_RESULTAT_VOT = 6;
 const PUNTS = { optima: 3, acceptable: 2, suboptima: 1, perillosa: 0 };
 const ROLS = ['public', 'uct', 'consultor', 'cap', 'tutor'];
 
-let Guardia, Aula, unitatsProperes, opcionsRecurs, PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, unitatsUct, dades;
+let Guardia, Aula, unitatsProperes, opcionsRecurs, PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct, dades;
 const llegeix = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 
 function carregaCasos() {
@@ -460,11 +460,23 @@ function campsUct() {
   try { return netejaCamps(JSON.parse(fs.readFileSync(FITXER_CAMPS_UCT, 'utf8'))); } catch { return CAMPS_PER_DEFECTE; }
 }
 
+// Request buttons (HEMS, added risk, UIS...), editable by the tutor
+const FITXER_PETICIONS_UCT = path.join(DIR_AULA, 'uct-peticions.json');
+function peticionsUct() {
+  try { return netejaPeticions(JSON.parse(fs.readFileSync(FITXER_PETICIONS_UCT, 'utf8'))); } catch { return PETICIONS_PER_DEFECTE; }
+}
+
 function apiUct(req, res, ruta, params, cos, autoritzat) {
   const obert = ['/api/uct/estat', '/api/uct/entra', '/api/uct/resposta'].includes(ruta);
   if (!obert && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/uct/incidents' && req.method === 'GET') return json(res, 200, { incidents: incidentsUct() });
-  if (ruta === '/api/uct/camps' && req.method === 'GET') return json(res, 200, { camps: campsUct() });
+  if (ruta === '/api/uct/camps' && req.method === 'GET') return json(res, 200, { camps: campsUct(), peticions: peticionsUct() });
+  if (ruta === '/api/uct/peticions' && req.method === 'POST') {
+    const peticions = netejaPeticions(cos.peticions);
+    fs.mkdirSync(DIR_AULA, { recursive: true });
+    fs.writeFileSync(FITXER_PETICIONS_UCT, JSON.stringify(peticions, null, 1));
+    return json(res, 200, { peticions });
+  }
   if (ruta === '/api/uct/camps' && req.method === 'POST') {
     const camps = netejaCamps(cos.camps);
     fs.mkdirSync(DIR_AULA, { recursive: true });
@@ -500,7 +512,7 @@ function apiUct(req, res, ruta, params, cos, autoritzat) {
     const triats = ids.map(id => llista.find(x => x.id === id)).filter(Boolean);
     if (!triats.length) return json(res, 400, { error: 'Trieu almenys un incident' });
     const codi = nouCodi(codisOcupats);
-    partidesUct.set(codi, { partida: new PartidaUct(triats, dades, { camps: campsUct() }), activa: Date.now() });
+    partidesUct.set(codi, { partida: new PartidaUct(triats, dades, { camps: campsUct(), peticions: peticionsUct() }), activa: Date.now() });
     return json(res, 200, { codi });
   }
   const entrada = partidesUct.get(String(params.get('codi') || '').toUpperCase());
@@ -547,7 +559,7 @@ const DRECERES = { '/': '/app/index.html', '/vota': '/app/vota.html', '/tutor': 
 async function arrenca() {
   ({ Guardia } = await import('./joc.mjs'));
   ({ Aula, unitatsProperes, opcionsRecurs } = await import('./aula.mjs'));
-  ({ PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, unitatsUct } = await import('./uct-joc.mjs'));
+  ({ PartidaUct, netejaIncident, netejaCamps, CAMPS_PER_DEFECTE, netejaPeticions, PETICIONS_PER_DEFECTE, unitatsUct } = await import('./uct-joc.mjs'));
   dades = { unitats: llegeix('data/unitats.json'), centres: llegeix('data/centres.json'), dea: llegeix('data/dea.json'),
     aure: llegeix('data/resposta_aure.json'), capacitats: llegeix('data/capacitats_hospitals.json'), casos: carregaCasos() };
   http.createServer(async (req, res) => {

@@ -12,7 +12,9 @@ const codi = (new URLSearchParams(location.search).get('codi') || '').trim().toU
 const client = guardat('gamcecos-client') || guardat('gamcecos-client', Math.random().toString(36).slice(2) + Date.now().toString(36));
 let nom = guardat(`gamcecos-uct-nom-${codi}`) || '';
 let vista = null, pantalla = '', consola = null, enviant = false;
-const HEMS_TEXT = { no: 'No calia', si: 'Calia demanar-lo', opcional: 'Opcional' };
+const ESTAT_PETICIO = { no: 'No calia', si: 'Calia', opcional: 'Opcional' };
+// "HEMS + Risc afegit" from the ids requested
+const nomsPeticions = (inc, ids) => (inc.peticions || []).filter(p => ids?.includes(p.id)).map(p => p.nom).join(' + ');
 
 async function post(ruta, dades) {
   const r = await fetch(`${ruta}?codi=${codi}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ client, nom, ...dades }) });
@@ -27,7 +29,7 @@ function entrada(error = '') {
   pantalla = 'entrada';
   $('ju-contingut').innerHTML = `<form id="ju-entra" class="panell ju-entra">
     <h1>Joc UCT · ${esc(codi)}</h1>
-    <p class="suau">Entrarà un incident amb la carta del 112. Decideix tan ràpid com puguis quines unitats actives i si demanes el HEMS.</p>
+    <p class="suau">Entrarà un incident amb la carta del 112. Decideix tan ràpid com puguis quines unitats actives i si cal fer alguna petició (HEMS, risc afegit...).</p>
     <label>El teu nom <input name="nom" maxlength="30" required autocomplete="off" value="${esc(nom)}"></label>
     <button class="boto gran-boto">Entrar ▶</button><p class="error">${esc(error)}</p></form>`;
   $('ju-entra').onsubmit = async e => {
@@ -44,17 +46,17 @@ function construeixConsola(inc, segons) {
   surtConsola();
   pantalla = `consola-${inc.numero}`;
   const unitats = [...inc.unitats].sort((a, b) => a.ocupada - b.ocupada || a.eta - b.eta);
-  consola = { sel: new Set(), hems: false, inici: Date.now() - (segons || 0) * 1000, objectiu: inc.objectiu };
+  consola = { sel: new Set(), peticions: new Set(), llista: inc.peticions || [], inici: Date.now() - (segons || 0) * 1000, objectiu: inc.objectiu };
   $('ju-contingut').innerHTML = `<div class="ju-consola">
     <section class="ju-fitxa">
       <div class="ju-alerta"><span>INCIDENT ${inc.numero}/${inc.total}</span><span class="ju-temps" id="ju-temps">00:00</span></div>
       ${fitxaIncident(inc)}
       <div class="ju-carta"><label>Informació 112</label>${esc(inc.carta)}</div>
       <div><label>Unitats a activar</label><div id="ju-triades" class="ju-triades"></div></div>
-      <button type="button" class="ju-hems" id="ju-hems">🚁 Sol·licitar HEMS</button>
+      <div class="ju-peticions">${(inc.peticions || []).map(p => `<button type="button" class="ju-hems" data-peticio="${esc(p.id)}"></button>`).join('')}</div>
       <button type="button" class="boto gran-boto ju-activa" id="ju-activa" disabled></button>
       <button type="button" class="boto secundari" id="ju-cap"></button>
-      <p class="suau ju-tecles"><b>Enter</b> activa · <b>H</b> HEMS · objectiu ${inc.objectiu} s</p>
+      <p class="suau ju-tecles"><b>Enter</b> activa${(inc.peticions || []).filter(p => p.tecla).map(p => ` · <b>${esc(p.tecla.toUpperCase())}</b> ${esc(p.nom)}`).join('')} · objectiu ${inc.objectiu} s</p>
     </section>
     <section class="ju-mapa"><div id="ju-mapa"></div>${llegenda()}</section>
     <section class="ju-llista"><label>Unitats per temps d'arribada</label>
@@ -70,13 +72,15 @@ function construeixConsola(inc, segons) {
   consola.marques = pintaUnitats(mapa, unitats, { onClick: commuta });
   enquadra(mapa, inc.lloc, unitats);
   document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => commuta(b.dataset.u));
-  $('ju-hems').onclick = () => { consola.hems = !consola.hems; resum(); };
+  const commutaPeticio = id => { consola.peticions.has(id) ? consola.peticions.delete(id) : consola.peticions.add(id); resum(); };
+  document.querySelectorAll('[data-peticio]').forEach(b => b.onclick = () => commutaPeticio(b.dataset.peticio));
   $('ju-activa').onclick = () => consola.sel.size && decideix([...consola.sel]);
   $('ju-cap').onclick = () => decideix([]);
   document.onkeydown = e => {
     if (!consola || e.target.closest?.('input, textarea')) return;
     if (e.key === 'Enter' && consola.sel.size) { e.preventDefault(); decideix([...consola.sel]); }
-    if (e.key.toLowerCase() === 'h') { consola.hems = !consola.hems; resum(); }
+    const p = consola.llista.find(x => x.tecla && x.tecla === e.key.toLowerCase());
+    if (p) commutaPeticio(p.id);
   };
   const rellotge = () => {
     const s = Math.round((Date.now() - consola.inici) / 1000), el = $('ju-temps');
@@ -96,22 +100,28 @@ function commuta(id) {
   resum();
 }
 
+const nomPeticio = p => `${p.icona ? `${p.icona} ` : ''}${p.nom}`;
 function resum() {
   const ids = [...consola.sel];
+  const peticions = consola.llista.filter(p => consola.peticions.has(p.id));
   $('ju-triades').innerHTML = ids.map(id => { const { u } = consola.marques.get(id); return `<span class="ju-xip"><span class="chr-unitat petita triada">${LLETRA[u.tipus] || '?'}</span>${esc(id)} · ${u.eta}'</span>`; }).join('')
-    + (consola.hems ? '<span class="ju-xip hems">🚁 HEMS</span>' : '') || '<span class="suau">Toca les unitats al mapa o a la llista</span>';
-  $('ju-hems').classList.toggle('actiu', consola.hems);
-  $('ju-hems').textContent = consola.hems ? '🚁 HEMS sol·licitat ✓' : '🚁 Sol·licitar HEMS';
+    + peticions.map(p => `<span class="ju-xip hems">${esc(nomPeticio(p))}</span>`).join('') || '<span class="suau">Toca les unitats al mapa o a la llista</span>';
+  document.querySelectorAll('[data-peticio]').forEach(b => {
+    const p = consola.llista.find(x => x.id === b.dataset.peticio), actiu = consola.peticions.has(p.id);
+    b.classList.toggle('actiu', actiu);
+    b.textContent = `${nomPeticio(p)}${actiu ? ' ✓' : ''}`;
+  });
+  const mes = peticions.map(p => p.nom).join(' + ');
   $('ju-activa').disabled = !ids.length;
-  $('ju-activa').textContent = ids.length ? `🚑 Activar ${ids.join(' · ')}${consola.hems ? ' + HEMS' : ''}` : '🚑 Activar';
-  $('ju-cap').textContent = consola.hems ? '🚁 Només el HEMS, cap unitat' : '📞 No activar cap unitat';
+  $('ju-activa').textContent = ids.length ? `🚑 Activar ${ids.join(' · ')}${mes ? ` + ${mes}` : ''}` : '🚑 Activar';
+  $('ju-cap').textContent = mes ? `Només ${mes}, cap unitat` : '📞 No activar cap unitat';
 }
 
 async function decideix(recursos) {
   if (enviant) return;
   enviant = true;
-  const hems = consola.hems;
-  try { vista = await post('/api/uct/resposta', { recursos, hems }); surtConsola(); pinta(); }
+  const peticions = [...consola.peticions];
+  try { vista = await post('/api/uct/resposta', { recursos, peticions }); surtConsola(); pinta(); }
   catch (e) { alert(e.message); }
   finally { enviant = false; }
 }
@@ -137,12 +147,14 @@ function resultats(v) {
     <section class="ju-fitxa">
       <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · RESULTAT</span></div>
       <p class="ju-punts">${p ? `${p.punts}<small> / ${p.maxim}</small>` : '—'}</p>
-      ${p ? `<div class="ju-desglos"><span>🚑 Unitats <b>${p.unitats}</b>/6</span><span>🚁 HEMS <b>${p.hems}</b>/2</span><span>⏱ Rapidesa <b>${p.rapidesa}</b>/2</span></div>` : ''}
+      ${p ? `<div class="ju-desglos"><span>🚑 Unitats <b>${p.unitats}</b>/6</span><span>📋 Peticions <b>${p.peticions}</b>/${p.maximPeticions}</span><span>⏱ Rapidesa <b>${p.rapidesa}</b>/2</span></div>` : ''}
       ${fitxaIncident(inc)}
       <div class="ju-carta"><label>Informació 112</label>${esc(inc.carta)}</div>
       <p><span class="suau">Correcte:</span> <b>${esc(s.text)}</b>${s.correctes.length ? ` <span class="suau">(${esc(s.correctes.join(', '))})</span>` : ''}<br>
-        <span class="suau">HEMS:</span> <b>${HEMS_TEXT[s.hems]}</b></p>
-      <p><span class="suau">La teva decisió:</span> <b>${r ? `${esc(meves.join(', ') || 'cap unitat')}${r.hems ? ' + HEMS' : ''}` : 'no has decidit'}</b>${r ? ` <span class="suau">en ${r.temps} s</span>` : ''}</p>
+        ${s.peticions.map(x => { const p = inc.peticions.find(y => y.id === x.id); const meva = r?.peticions.includes(x.id);
+          const be = x.estat === 'opcional' || meva === (x.estat === 'si');
+          return `<span class="suau">${esc(nomPeticio(p))}:</span> <b>${ESTAT_PETICIO[x.estat]}</b> ${r ? (be ? '<span class="encert">✓</span>' : '<span class="error-resp">✗</span>') : ''}`; }).join('<br>')}</p>
+      <p><span class="suau">La teva decisió:</span> <b>${r ? `${esc(meves.join(', ') || 'cap unitat')}${r.peticions.length ? ` + ${esc(nomsPeticions(inc, r.peticions))}` : ''}` : 'no has decidit'}</b>${r ? ` <span class="suau">en ${r.temps} s</span>` : ''}</p>
       ${p?.avisos.length ? `<ul class="ju-avisos">${p.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : p ? '<p class="encert">✓ Decisió perfecta</p>' : ''}
       ${s.explicacio ? `<div class="explicacio"><b>Per què</b><p>${esc(s.explicacio)}</p></div>` : ''}
       <p class="suau">Vas ${v.jo.posicio}è de ${v.jugadors} amb ${v.jo.punts} punts. Espera el següent incident.</p>
@@ -173,7 +185,7 @@ function pinta() {
   if (pantalla === clau) return;
   pantalla = clau;
   const missatge = v.estat === 'espera' ? `<h2>Hola, ${esc(v.jo.nom)}!</h2><p>Ja ets dins. Quan el tutor llanci el primer incident, sortirà aquí.</p><p class="suau">${v.jugadors} jugadors connectats.</p>`
-    : v.estat === 'oberta' ? `<h2>Decisió enviada ✓</h2><p>${v.resposta.recursos.length ? `Has activat <b>${esc(v.resposta.recursos.join(', '))}</b>` : 'No has activat cap unitat'}${v.resposta.hems ? ' i has demanat el <b>HEMS</b>' : ''} en <b>${v.resposta.temps} s</b>.</p>
+    : v.estat === 'oberta' ? `<h2>Decisió enviada ✓</h2><p>${v.resposta.recursos.length ? `Has activat <b>${esc(v.resposta.recursos.join(', '))}</b>` : 'No has activat cap unitat'}${v.resposta.peticions.length ? ` + <b>${esc(nomsPeticions(v.incident, v.resposta.peticions))}</b>` : ''} en <b>${v.resposta.temps} s</b>.</p>
         <p class="suau">Esperant la resta: ${v.decidits} de ${v.jugadors} han decidit.</p>`
     : `<h2>🏆 Final</h2><ol class="ju-podi">${(v.podi || []).map(x => `<li><b>${esc(x.nom)}</b> · ${x.punts} punts</li>`).join('')}</ol>
         <p>Has quedat <b>${v.jo.posicio}è</b> de ${v.jugadors} amb <b>${v.jo.punts}</b> punts.</p>`;

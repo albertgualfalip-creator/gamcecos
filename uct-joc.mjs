@@ -45,9 +45,27 @@ export function netejaCamps(llista) {
 // Decimal hour of "HH:MM"
 const horaDecimal = h => { const [a, b] = h.split(':').map(Number); return a + b / 60; };
 
-export const HEMS = { no: 'No cal', si: 'Cal demanar-lo', opcional: 'Opcional' };
+// Requests besides the units, one button each (as the HEMS): for each incident, needed, not needed or optional.
+// The tutor edits the list (name, icon, shortcut key)
+export const PETICIO = { no: 'No cal', si: 'Cal', opcional: 'Opcional' };
+export const PETICIONS_PER_DEFECTE = [
+  { id: 'hems', nom: 'HEMS', icona: '🚁', tecla: 'h' },
+  { id: 'risc', nom: 'Risc afegit', icona: '⚠️', tecla: 'r' },
+  { id: 'uis', nom: 'Activació UIS', icona: '🚒', tecla: 'u' },
+];
+export function netejaPeticions(llista) {
+  const vistos = new Set(), tecles = new Set();
+  return (Array.isArray(llista) ? llista : []).filter(p => String(p?.nom || '').trim()).slice(0, 6).map((p, i) => {
+    let id = /^[a-z0-9_]{1,20}$/.test(p.id || '') && !vistos.has(p.id) ? p.id : `peticio${i + 1}`;
+    while (vistos.has(id)) id += '_';
+    vistos.add(id);
+    const tecla = /^[a-z]$/i.test(p.tecla || '') && !tecles.has(p.tecla.toLowerCase()) ? p.tecla.toLowerCase() : '';
+    if (tecla) tecles.add(tecla);
+    return { id, nom: String(p.nom).trim().slice(0, 30), icona: [...String(p.icona || '').trim()].slice(0, 2).join(''), tecla };
+  });
+}
 export const ESTATS = ['lliure', 'ocupada', 'correcta', 'acceptable'];
-export const PUNTS = { unitats: 6, hems: 2, rapidesa: 2 };
+export const PUNTS = { unitats: 6, peticio: 1, rapidesa: 2 };
 const KINDS = ['SVA', 'SVB', 'SL'];
 const OCUPACIO = 0.2;
 const MARGE_ACCEPTABLE = 3;   // minutes: a free unit of the same kind this close to a right one is acceptable (auto)
@@ -69,7 +87,9 @@ export function netejaIncident(c = {}) {
     hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(c.hora || '') ? c.hora : '',
     camps: c.camps && typeof c.camps === 'object' ? Object.fromEntries(Object.entries(c.camps).filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && typeof v === 'string' && v.trim()).slice(0, 8).map(([k, v]) => [k, v.trim().slice(0, 80)])) : {},
     objectiu: limita(c.objectiu, 5, 300, 20),
-    hems: Object.hasOwn(HEMS, c.hems) ? c.hems : 'no',
+    // What each request should be (an old "hems" field counts as the HEMS request)
+    peticions: Object.fromEntries(Object.entries({ ...(Object.hasOwn(PETICIO, c.hems) ? { hems: c.hems } : {}), ...(c.peticions && typeof c.peticions === 'object' ? c.peticions : {}) })
+      .filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && Object.hasOwn(PETICIO, v) && v !== 'no').slice(0, 6)),
     mode: manual ? 'manual' : 'auto',
     nombre: { SVA: limita(c.nombre?.SVA, 0, 6, 0), SVB: limita(c.nombre?.SVB, 0, 6, 0), SL: limita(c.nombre?.SL, 0, 3, 0) },
     unitats: manual && Array.isArray(c.unitats)
@@ -98,8 +118,9 @@ export function foraDeServei(dades, hora) {
 }
 
 export class PartidaUct {
-  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now(), camps = CAMPS_PER_DEFECTE } = {}) {
+  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now(), camps = CAMPS_PER_DEFECTE, peticions = PETICIONS_PER_DEFECTE } = {}) {
     this.camps = netejaCamps(camps);
+    this.peticions = netejaPeticions(peticions);
     this.incidents = (incidents || []).map(netejaIncident).filter(c => c.lloc && c.carta).slice(0, 40);
     this.dades = dades;
     this.rnd = aleatori(llavor);
@@ -107,7 +128,7 @@ export class PartidaUct {
     this.index = -1;
     this.estat = 'espera';          // espera → oberta → resultats → oberta ... → final
     this.jugadors = new Map();      // client → { nom, punts, temps, historial }
-    this.respostes = new Map();     // client → { recursos, hems, temps } for the incident on
+    this.respostes = new Map();     // client → { recursos, peticions, temps } for the incident on
     this.puntuacions = new Map();   // client → score of the incident just closed
     this.actual = null;
   }
@@ -201,23 +222,24 @@ export class PartidaUct {
     }
   }
 
-  respon(client, { nom, recursos, hems } = {}) {
+  respon(client, { nom, recursos, peticions, hems } = {}) {
     if (this.estat !== 'oberta') return 'Ara no hi ha cap incident per decidir';
     const error = this.entra(client, nom);
     if (error) return error;
     if (this.respostes.has(client)) return 'Ja has decidit aquest incident';
     const lliures = new Set(this.actual.unitats.filter(u => !u.ocupada).map(u => u.indicatiu));
     const triades = [...new Set(Array.isArray(recursos) ? recursos : [])].filter(id => lliures.has(id)).slice(0, 12);
-    this.respostes.set(client, { recursos: triades, hems: hems === true, temps: this.segons() });
+    const demanades = new Set([...(Array.isArray(peticions) ? peticions : []), ...(hems === true ? ['hems'] : [])]);
+    this.respostes.set(client, { recursos: triades, peticions: this.peticions.map(p => p.id).filter(id => demanades.has(id)), temps: this.segons() });
     // Everybody has decided: no need to wait for the tutor
     if ([...this.jugadors.keys()].every(c => this.respostes.has(c))) this.tanca();
     return null;
   }
 
-  // Points of a decision: units 6, HEMS request 2, speed 2; with what to review
+  // Points of a decision: units 6, each request 1 (HEMS, added risk...), speed 2; with what to review
   puntua(r, inc = this.actual) {
-    const maxim = PUNTS.unitats + PUNTS.hems + PUNTS.rapidesa;
-    if (!r) return { punts: 0, unitats: 0, hems: 0, rapidesa: 0, maxim, avisos: ['No has decidit a temps'] };
+    const maxim = PUNTS.unitats + PUNTS.peticio * this.peticions.length + PUNTS.rapidesa;
+    if (!r) return { punts: 0, unitats: 0, peticions: 0, rapidesa: 0, maxim, avisos: ['No has decidit a temps'] };
     const avisos = [];
     const unitat = id => inc.unitats.find(u => u.indicatiu === id);
     const valides = new Set([...inc.correctes, ...inc.acceptables]);
@@ -245,12 +267,15 @@ export class PartidaUct {
       unitats = Math.max(0, PUNTS.unitats - 2 * r.recursos.length);
       if (r.recursos.length) avisos.push('No calia activar cap unitat');
     }
-    const cal = inc.hems === 'si';
-    const hems = inc.hems === 'opcional' || r.hems === cal ? PUNTS.hems : 0;
-    if (!hems) avisos.push(cal ? 'Calia demanar el HEMS' : 'No calia demanar el HEMS');
+    let peticions = 0;
+    for (const p of this.peticions) {
+      const estat = inc.peticions[p.id] || 'no', demanada = r.peticions.includes(p.id);
+      if (estat === 'opcional' || demanada === (estat === 'si')) peticions += PUNTS.peticio;
+      else avisos.push(estat === 'si' ? `Calia: ${p.nom}` : `No calia: ${p.nom}`);
+    }
     const rapidesa = r.temps <= inc.objectiu ? PUNTS.rapidesa : r.temps <= 2 * inc.objectiu ? 1 : 0;
     if (rapidesa < PUNTS.rapidesa) avisos.push(`Decisió en ${r.temps} s (objectiu ${inc.objectiu} s)`);
-    return { punts: unitats + hems + rapidesa, unitats, hems, rapidesa, maxim, avisos };
+    return { punts: unitats + peticions + rapidesa, unitats, peticions, maximPeticions: PUNTS.peticio * this.peticions.length, rapidesa, maxim, avisos };
   }
 
   classificacio() {
@@ -266,8 +291,10 @@ export class PartidaUct {
       numero: this.index + 1, total: this.incidents.length, titol: c.titol, lloc: c.lloc, carta: c.carta, objectiu: c.objectiu, hospitals: c.hospitals, hora: c.hora, adreca: c.adreca,
       // Card fields in the order the tutor set them, only those with a value
       camps: this.camps.filter(k => c.camps[k.id]).map(k => ({ nom: k.nom, valor: c.camps[k.id] })),
+      peticions: this.peticions,
       unitats: c.unitats.map(({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada }) => ({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada })),
-      ...(ambSolucio ? { solucio: { correctes: c.correctes, acceptables: c.acceptables, text: textUnitats(c.unitats, c.correctes), hems: c.hems, explicacio: c.explicacio } } : {}),
+      ...(ambSolucio ? { solucio: { correctes: c.correctes, acceptables: c.acceptables, text: textUnitats(c.unitats, c.correctes), explicacio: c.explicacio,
+        peticions: this.peticions.map(p => ({ id: p.id, estat: c.peticions[p.id] || 'no' })) } } : {}),
     };
   }
 
@@ -281,7 +308,7 @@ export class PartidaUct {
       estat: this.estat, segons: this.segons(), jugadors: this.jugadors.size, decidits: this.respostes.size,
       jo: j ? { nom: j.nom, punts: j.punts, posicio } : null,
       incident: obert ? this.incident(this.estat === 'resultats') : null,
-      resposta: r ? { recursos: r.recursos, hems: r.hems, temps: r.temps } : null,
+      resposta: r ? { recursos: r.recursos, peticions: r.peticions, temps: r.temps } : null,
       puntuacio: this.estat === 'resultats' ? this.puntuacions.get(client) || null : null,
       podi: this.estat === 'final' ? classificacio.slice(0, 3).map(({ nom, punts }) => ({ nom, punts })) : null,
     };
@@ -299,7 +326,7 @@ export class PartidaUct {
       decidits: fets.length,
       distribucio: this.estat === 'oberta' ? null : {
         unitats: compta,
-        hems: { si: fets.filter(r => r.hems).length, no: fets.filter(r => !r.hems).length },
+        peticions: Object.fromEntries(this.peticions.map(p => [p.id, fets.filter(r => r.peticions.includes(p.id)).length])),
         temps: fets.map(r => r.temps).sort((a, b) => a - b),
         encerts: [...this.puntuacions.values()].filter(p => p.unitats === PUNTS.unitats).length,
       },
