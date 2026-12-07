@@ -28,7 +28,8 @@ function pintaCampsIncident(valors = {}) {
 // One select per request button: not needed, needed or optional
 const ESTAT_PETICIO = { no: 'No cal', si: 'Cal', opcional: 'Opcional (no puntua)' };
 function pintaPeticionsIncident(valors = {}) {
-  $('peticions-incident').innerHTML = peticions.map(p => `<label>${esc(p.icona || '')} ${esc(p.nom)} <select data-peticio="${esc(p.id)}">${Object.entries(ESTAT_PETICIO)
+  const nom = id => peticions.find(x => x.id === id)?.nom || id;
+  $('peticions-incident').innerHTML = peticions.map(p => `<label title="${p.depen ? `Només es pot prémer si s'ha marcat ${esc(nom(p.depen))}` : ''}">${esc(p.icona || '')} ${esc(p.nom)}${p.depen ? ` <span class="suau">(amb ${esc(nom(p.depen))})</span>` : ''} <select data-peticio="${esc(p.id)}">${Object.entries(ESTAT_PETICIO)
     .map(([k, t]) => `<option value="${k}" ${k === (valors[p.id] || 'no') ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('');
 }
 const valorsPeticions = () => Object.fromEntries([...document.querySelectorAll('#peticions-incident [data-peticio]')].map(s => [s.dataset.peticio, s.value]));
@@ -52,12 +53,13 @@ function pintaEditorPeticions() {
     <label>Icona <input data-icona value="${esc(p.icona)}" maxlength="4" class="petit"></label>
     <label>Nom del botó <input data-nom value="${esc(p.nom)}" maxlength="30"></label>
     <label>Tecla <input data-tecla value="${esc(p.tecla)}" maxlength="1" class="petit"></label>
+    <label>Només si s'ha premut <select data-depen><option value="">— (sempre)</option>${peticions.filter((x, j) => j !== i && x.id && !x.depen).map(x => `<option value="${esc(x.id)}" ${x.id === p.depen ? 'selected' : ''}>${esc(x.nom)}</option>`).join('')}</select></label>
     <button type="button" class="boto-petit perill" data-treu>✕</button></div>`).join('') || '<p class="suau">Cap botó.</p>';
   $('llista-peticions').querySelectorAll('[data-treu]').forEach(b => b.onclick = () => { llegeixEditor(); peticions.splice(Number(b.closest('[data-i]').dataset.i), 1); pintaEditorPeticions(); });
 }
 function llegeixEditor() {
   peticions = [...$('llista-peticions').querySelectorAll('.peticio-editor')].map((div, i) => ({ id: peticions[i].id, icona: div.querySelector('[data-icona]').value,
-    nom: div.querySelector('[data-nom]').value, tecla: div.querySelector('[data-tecla]').value }));
+    nom: div.querySelector('[data-nom]').value, tecla: div.querySelector('[data-tecla]').value, depen: div.querySelector('[data-depen]').value }));
   camps = [...$('llista-camps').querySelectorAll('.camp-editor')].map((div, i) => ({ id: camps[i].id, nom: div.querySelector('[data-nom]').value,
     opcions: div.querySelector('[data-opcions]').value.split('\n').map(x => x.trim()).filter(Boolean) }));
 }

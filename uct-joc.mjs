@@ -55,17 +55,28 @@ export const PETICIONS_PER_DEFECTE = [
   { id: 'risc', nom: 'Risc afegit', icona: '⚠️', tecla: 'r' },
   { id: 'uis', nom: 'Activació UIS', icona: '🚒', tecla: 'u' },
   { id: 'ap', nom: 'Activació AP', icona: '🩺', tecla: 'a' },
+  { id: 'mossos', nom: 'Trucada a Mossos', icona: '🚓', tecla: 'm' },
+  { id: 'bombers', nom: 'Trucada a Bombers', icona: '🔥', tecla: 'b' },
+  // Only with an added risk: the button works once "Risc afegit" is pressed
+  { id: 'trobada', nom: 'Generar punt de trobada', icona: '📍', tecla: 't', depen: 'risc' },
 ];
+export const MAX_PETICIONS = 10;
 export function netejaPeticions(llista) {
   const vistos = new Set(), tecles = new Set();
-  return (Array.isArray(llista) ? llista : []).filter(p => String(p?.nom || '').trim()).slice(0, 6).map((p, i) => {
+  const netes = (Array.isArray(llista) ? llista : []).filter(p => String(p?.nom || '').trim()).slice(0, MAX_PETICIONS).map((p, i) => {
     let id = /^[a-z0-9_]{1,20}$/.test(p.id || '') && !vistos.has(p.id) ? p.id : `peticio${i + 1}`;
     while (vistos.has(id)) id += '_';
     vistos.add(id);
     const tecla = /^[a-z]$/i.test(p.tecla || '') && !tecles.has(p.tecla.toLowerCase()) ? p.tecla.toLowerCase() : '';
     if (tecla) tecles.add(tecla);
-    return { id, nom: String(p.nom).trim().slice(0, 30), icona: [...String(p.icona || '').trim()].slice(0, 2).join(''), tecla };
+    return { id, nom: String(p.nom).trim().slice(0, 30), icona: [...String(p.icona || '').trim()].slice(0, 2).join(''), tecla, depen: String(p.depen || '') };
   });
+  // "depen": another button that has to be pressed first (e.g. the meeting point, only with an added risk)
+  for (const p of netes) {
+    const pare = netes.find(x => x.id === p.depen && x.id !== p.id && !x.depen);
+    if (pare) p.depen = pare.id; else delete p.depen;
+  }
+  return netes;
 }
 export const ESTATS = ['lliure', 'ocupada', 'correcta', 'acceptable'];
 export const PUNTS = { unitats: 6, peticio: 1, rapidesa: 2 };
@@ -91,7 +102,7 @@ export function netejaIncident(c = {}) {
     objectiu: limita(c.objectiu, 5, 300, 20),
     // What each request should be (an old "hems" field counts as the HEMS request)
     peticions: Object.fromEntries(Object.entries({ ...(Object.hasOwn(PETICIO, c.hems) ? { hems: c.hems } : {}), ...(c.peticions && typeof c.peticions === 'object' ? c.peticions : {}) })
-      .filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && Object.hasOwn(PETICIO, v) && v !== 'no').slice(0, 6)),
+      .filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && Object.hasOwn(PETICIO, v) && v !== 'no').slice(0, MAX_PETICIONS)),
     mode: manual ? 'manual' : 'auto',
     // Automatic: one or more equivalent answers (e.g. 1 SVAm + 1 SVB, or 1 VIR + 1 SVAi + 1 SVB)
     respostes: netejaRespostes(c.respostes, c.nombre),
@@ -232,7 +243,9 @@ export class PartidaUct {
     const lliures = new Set(this.actual.unitats.filter(u => !u.ocupada).map(u => u.indicatiu));
     const triades = [...new Set(Array.isArray(recursos) ? recursos : [])].filter(id => lliures.has(id)).slice(0, 12);
     const demanades = new Set([...(Array.isArray(peticions) ? peticions : []), ...(hems === true ? ['hems'] : [])]);
-    this.respostes.set(client, { recursos: triades, peticions: this.peticions.map(p => p.id).filter(id => demanades.has(id)), temps: this.segons() });
+    // A button that depends on another one only counts if that one was pressed too
+    const ids = this.peticions.filter(p => demanades.has(p.id) && (!p.depen || demanades.has(p.depen))).map(p => p.id);
+    this.respostes.set(client, { recursos: triades, peticions: ids, temps: this.segons() });
     // Everybody has decided: no need to wait for the tutor
     if ([...this.jugadors.keys()].every(c => this.respostes.has(c))) this.tanca();
     return null;

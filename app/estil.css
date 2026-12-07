@@ -919,3 +919,7 @@ body.ju-ample .ju-contingut { max-width: none; }
 .ju-resposta-alt > b { min-width: 5rem; }
 .ju-resposta-alt label { display: inline-flex; align-items: center; gap: .3rem; text-transform: none; letter-spacing: 0; font-size: .95rem; margin: 0; }
 .ju-resposta-alt input.petit { width: 3.6rem !important; margin: 0 !important; }
+.ju-peticions { grid-template-columns: 1fr 1fr; }
+.ju-peticions .ju-hems { padding: .5rem .4rem; font-size: .9rem; }
+.ju-peticions .ju-hems:disabled { opacity: .4; cursor: not-allowed; border-style: dotted; }
+.peticio-editor { grid-template-columns: 5rem 1fr 5rem 12rem auto; }

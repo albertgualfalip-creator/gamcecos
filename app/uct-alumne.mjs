@@ -72,7 +72,15 @@ function construeixConsola(inc, segons) {
   consola.marques = pintaUnitats(mapa, unitats, { onClick: commuta });
   enquadra(mapa, inc.lloc, unitats);
   document.querySelectorAll('[data-u]').forEach(b => b.onclick = () => commuta(b.dataset.u));
-  const commutaPeticio = id => { consola.peticions.has(id) ? consola.peticions.delete(id) : consola.peticions.add(id); resum(); };
+  const commutaPeticio = id => {
+    const p = consola.llista.find(x => x.id === id);
+    if (p.depen && !consola.peticions.has(p.depen)) return;   // e.g. the meeting point needs the added risk first
+    if (consola.peticions.has(id)) {
+      consola.peticions.delete(id);
+      for (const fill of consola.llista.filter(x => x.depen === id)) consola.peticions.delete(fill.id);
+    } else consola.peticions.add(id);
+    resum();
+  };
   document.querySelectorAll('[data-peticio]').forEach(b => b.onclick = () => commutaPeticio(b.dataset.peticio));
   $('ju-activa').onclick = () => consola.sel.size && decideix([...consola.sel]);
   $('ju-cap').onclick = () => decideix([]);
@@ -108,13 +116,17 @@ function resum() {
     + peticions.map(p => `<span class="ju-xip hems">${esc(nomPeticio(p))}</span>`).join('') || '<span class="suau">Toca les unitats al mapa o a la llista</span>';
   document.querySelectorAll('[data-peticio]').forEach(b => {
     const p = consola.llista.find(x => x.id === b.dataset.peticio), actiu = consola.peticions.has(p.id);
+    const pare = p.depen && consola.llista.find(x => x.id === p.depen);
+    const bloquejat = !!pare && !consola.peticions.has(pare.id);
     b.classList.toggle('actiu', actiu);
+    b.disabled = bloquejat;
+    b.title = bloquejat ? `Primer cal marcar ${pare.nom}` : '';
     b.textContent = `${nomPeticio(p)}${actiu ? ' ✓' : ''}`;
   });
   const mes = peticions.map(p => p.nom).join(' + ');
   $('ju-activa').disabled = !ids.length;
   $('ju-activa').textContent = ids.length ? `🚑 Activar ${ids.join(' · ')}${mes ? ` + ${mes}` : ''}` : '🚑 Activar';
-  $('ju-cap').textContent = mes ? `Només ${mes}, cap unitat` : '📞 No activar cap unitat';
+  $('ju-cap').textContent = peticions.length > 1 ? 'Només les peticions, cap unitat' : mes ? `Només ${mes}, cap unitat` : '📞 No activar cap unitat';
 }
 
 async function decideix(recursos) {
