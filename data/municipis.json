@@ -1,0 +1,951 @@
+[{
+"municipi": "Abella de la Conca", "comarca": "Pallars Jussà", "lat": 42.161287, "lon": 1.091706},{
+"municipi": "Abrera", "comarca": "Baix Llobregat", "lat": 41.516258, "lon": 1.902238},{
+"municipi": "Àger", "comarca": "Noguera", "lat": 41.999215, "lon": 0.763538},{
+"municipi": "Agramunt", "comarca": "Urgell", "lat": 41.78697, "lon": 1.098635},{
+"municipi": "Aguilar de Segarra", "comarca": "Bages", "lat": 41.738929, "lon": 1.630963},{
+"municipi": "Agullana", "comarca": "Alt Empordà", "lat": 42.394098, "lon": 2.846386},{
+"municipi": "Aiguafreda", "comarca": "Osona", "lat": 41.768885, "lon": 2.249397},{
+"municipi": "Aiguamúrcia", "comarca": "Alt Camp", "lat": 41.346551, "lon": 1.363104},{
+"municipi": "Aiguaviva", "comarca": "Gironès", "lat": 41.938086, "lon": 2.762375},{
+"municipi": "Aitona", "comarca": "Segrià", "lat": 41.49461, "lon": 0.458983},{
+"municipi": "Alàs i Cerc", "comarca": "Alt Urgell", "lat": 42.35163, "lon": 1.508173},{
+"municipi": "Albanyà", "comarca": "Alt Empordà", "lat": 42.304747, "lon": 2.720108},{
+"municipi": "Albatàrrec", "comarca": "Segrià", "lat": 41.573079, "lon": 0.605376},{
+"municipi": "Albesa", "comarca": "Noguera", "lat": 41.750716, "lon": 0.659486},{
+"municipi": "Albinyana", "comarca": "Baix Penedès", "lat": 41.245633, "lon": 1.486185},{
+"municipi": "Albons", "comarca": "Baix Empordà", "lat": 42.104246, "lon": 3.085201},{
+"municipi": "Alcanar", "comarca": "Montsià", "lat": 40.542864, "lon": 0.481967},{
+"municipi": "Alcanó", "comarca": "Segrià", "lat": 41.480449, "lon": 0.617145},{
+"municipi": "Alcarràs", "comarca": "Segrià", "lat": 41.562874, "lon": 0.524318},{
+"municipi": "Alcoletge", "comarca": "Segrià", "lat": 41.64701, "lon": 0.694256},{
+"municipi": "Alcover", "comarca": "Alt Camp", "lat": 41.262632, "lon": 1.170206},{
+"municipi": "Aldover", "comarca": "Baix Ebre", "lat": 40.879792, "lon": 0.500004},{
+"municipi": "Alella", "comarca": "Maresme", "lat": 41.49384, "lon": 2.295145},{
+"municipi": "Alfara de Carles", "comarca": "Baix Ebre", "lat": 40.873758, "lon": 0.400259},{
+"municipi": "Alfarràs", "comarca": "Segrià", "lat": 41.829993, "lon": 0.569657},{
+"municipi": "Alfés", "comarca": "Segrià", "lat": 41.521418, "lon": 0.619339},{
+"municipi": "Alforja", "comarca": "Baix Camp", "lat": 41.210455, "lon": 0.975275},{
+"municipi": "Algerri", "comarca": "Noguera", "lat": 41.815807, "lon": 0.63849},{
+"municipi": "Alguaire", "comarca": "Segrià", "lat": 41.736184, "lon": 0.583741},{
+"municipi": "Alins", "comarca": "Pallars Sobirà", "lat": 42.548708, "lon": 1.318665},{
+"municipi": "Alió", "comarca": "Alt Camp", "lat": 41.295126, "lon": 1.306398},{
+"municipi": "Almacelles", "comarca": "Segrià", "lat": 41.731582, "lon": 0.436732},{
+"municipi": "Almatret", "comarca": "Segrià", "lat": 41.305566, "lon": 0.423582},{
+"municipi": "Almenar", "comarca": "Segrià", "lat": 41.798066, "lon": 0.567376},{
+"municipi": "Almoster", "comarca": "Baix Camp", "lat": 41.198093, "lon": 1.113359},{
+"municipi": "Alòs de Balaguer", "comarca": "Noguera", "lat": 41.912589, "lon": 0.960531},{
+"municipi": "Alp", "comarca": "Cerdanya", "lat": 42.373498, "lon": 1.887513},{
+"municipi": "Alpens", "comarca": "Lluçanès", "lat": 42.119261, "lon": 2.101142},{
+"municipi": "Alpicat", "comarca": "Segrià", "lat": 41.666361, "lon": 0.555079},{
+"municipi": "Alt Àneu", "comarca": "Pallars Sobirà", "lat": 42.633974, "lon": 1.108575},{
+"municipi": "Altafulla", "comarca": "Tarragonès", "lat": 41.142273, "lon": 1.376897},{
+"municipi": "Altres/Diversos", "comarca": "Altres/Diversos", "lat": 0.0, "lon": 0.0},{
+"municipi": "Amer", "comarca": "Selva", "lat": 42.009134, "lon": 2.603222},{
+"municipi": "Amposta", "comarca": "Montsià", "lat": 40.713452, "lon": 0.581007},{
+"municipi": "Anglès", "comarca": "Selva", "lat": 41.95682, "lon": 2.637779},{
+"municipi": "Anglesola", "comarca": "Urgell", "lat": 41.658997, "lon": 1.081419},{
+"municipi": "Arbeca", "comarca": "Garrigues", "lat": 41.542238, "lon": 0.924966},{
+"municipi": "Arbolí", "comarca": "Baix Camp", "lat": 41.241959, "lon": 0.948647},{
+"municipi": "Arbúcies", "comarca": "Selva", "lat": 41.816004, "lon": 2.513755},{
+"municipi": "Arenys de Mar", "comarca": "Maresme", "lat": 41.579534, "lon": 2.551624},{
+"municipi": "Arenys de Munt", "comarca": "Maresme", "lat": 41.61095, "lon": 2.539165},{
+"municipi": "Argelaguer", "comarca": "Garrotxa", "lat": 42.213401, "lon": 2.641698},{
+"municipi": "Argençola", "comarca": "Anoia", "lat": 41.597532, "lon": 1.444155},{
+"municipi": "Argentona", "comarca": "Maresme", "lat": 41.555644, "lon": 2.400516},{
+"municipi": "Arnes", "comarca": "Terra Alta", "lat": 40.910153, "lon": 0.26052},{
+"municipi": "Arres", "comarca": "Aran", "lat": 42.75498, "lon": 0.711148},{
+"municipi": "Arsèguel", "comarca": "Alt Urgell", "lat": 42.350101, "lon": 1.582877},{
+"municipi": "Artés", "comarca": "Bages", "lat": 41.798137, "lon": 1.954869},{
+"municipi": "Artesa de Lleida", "comarca": "Segrià", "lat": 41.551743, "lon": 0.703395},{
+"municipi": "Artesa de Segre", "comarca": "Noguera", "lat": 41.895438, "lon": 1.045474},{
+"municipi": "Ascó", "comarca": "Ribera d'Ebre", "lat": 41.180901, "lon": 0.567111},{
+"municipi": "Aspa", "comarca": "Segrià", "lat": 41.495647, "lon": 0.672321},{
+"municipi": "Avià", "comarca": "Berguedà", "lat": 42.077286, "lon": 1.825157},{
+"municipi": "Avinyó", "comarca": "Bages", "lat": 41.863381, "lon": 1.970761},{
+"municipi": "Avinyonet de Puigventós", "comarca": "Alt Empordà", "lat": 42.249368, "lon": 2.91525},{
+"municipi": "Avinyonet del Penedès", "comarca": "Alt Penedès", "lat": 41.360977, "lon": 1.779377},{
+"municipi": "Badalona", "comarca": "Barcelonès", "lat": 41.450026, "lon": 2.247792},{
+"municipi": "Badia del Vallès", "comarca": "Vallès Occidental", "lat": 41.50903, "lon": 2.113905},{
+"municipi": "Bagà", "comarca": "Berguedà", "lat": 42.252853, "lon": 1.862601},{
+"municipi": "Baix Pallars", "comarca": "Pallars Sobirà", "lat": 42.323609, "lon": 1.064357},{
+"municipi": "Balaguer", "comarca": "Noguera", "lat": 41.789719, "lon": 0.804589},{
+"municipi": "Balenyà", "comarca": "Osona", "lat": 41.815372, "lon": 2.235189},{
+"municipi": "Balsareny", "comarca": "Bages", "lat": 41.863213, "lon": 1.87682},{
+"municipi": "Banyeres del Penedès", "comarca": "Baix Penedès", "lat": 41.279366, "lon": 1.5808},{
+"municipi": "Banyoles", "comarca": "Pla de l'Estany", "lat": 42.116399, "lon": 2.763797},{
+"municipi": "Barbens", "comarca": "Pla d'Urgell", "lat": 41.679219, "lon": 1.018366},{
+"municipi": "Barberà de la Conca", "comarca": "Conca de Barberà", "lat": 41.410819, "lon": 1.227449},{
+"municipi": "Barberà del Vallès", "comarca": "Vallès Occidental", "lat": 41.515796, "lon": 2.124669},{
+"municipi": "Barcelona", "comarca": "Barcelonès", "lat": 41.382405, "lon": 2.177241},{
+"municipi": "Bàscara", "comarca": "Alt Empordà", "lat": 42.159562, "lon": 2.910176},{
+"municipi": "Bassella", "comarca": "Alt Urgell", "lat": 42.005907, "lon": 1.294294},{
+"municipi": "Batea", "comarca": "Terra Alta", "lat": 41.094904, "lon": 0.310764},{
+"municipi": "Bausen", "comarca": "Aran", "lat": 42.834776, "lon": 0.716292},{
+"municipi": "Begues", "comarca": "Baix Llobregat", "lat": 41.330174, "lon": 1.924678},{
+"municipi": "Begur", "comarca": "Baix Empordà", "lat": 41.954457, "lon": 3.207323},{
+"municipi": "Belianes", "comarca": "Urgell", "lat": 41.561591, "lon": 1.017398},{
+"municipi": "Bell-lloc d'Urgell", "comarca": "Pla d'Urgell", "lat": 41.630022, "lon": 0.779505},{
+"municipi": "Bellaguarda", "comarca": "Garrigues", "lat": 41.336781, "lon": 0.7383},{
+"municipi": "Bellcaire d'Empordà", "comarca": "Baix Empordà", "lat": 42.081011, "lon": 3.094515},{
+"municipi": "Bellcaire d'Urgell", "comarca": "Noguera", "lat": 41.759239, "lon": 0.905574},{
+"municipi": "Bellmunt d'Urgell", "comarca": "Noguera", "lat": 41.773871, "lon": 0.952239},{
+"municipi": "Bellmunt del Priorat", "comarca": "Priorat", "lat": 41.163988, "lon": 0.765313},{
+"municipi": "Bellprat", "comarca": "Anoia", "lat": 41.517247, "lon": 1.434455},{
+"municipi": "Bellpuig", "comarca": "Urgell", "lat": 41.625655, "lon": 1.01211},{
+"municipi": "Bellvei", "comarca": "Baix Penedès", "lat": 41.241343, "lon": 1.576456},{
+"municipi": "Bellver de Cerdanya", "comarca": "Cerdanya", "lat": 42.37073, "lon": 1.774387},{
+"municipi": "Bellvís", "comarca": "Pla d'Urgell", "lat": 41.672204, "lon": 0.817527},{
+"municipi": "Benavent de Segrià", "comarca": "Segrià", "lat": 41.694452, "lon": 0.634522},{
+"municipi": "Benifallet", "comarca": "Baix Ebre", "lat": 40.974308, "lon": 0.517981},{
+"municipi": "Benissanet", "comarca": "Ribera d'Ebre", "lat": 41.056672, "lon": 0.635145},{
+"municipi": "Berga", "comarca": "Berguedà", "lat": 42.103762, "lon": 1.845845},{
+"municipi": "Besalú", "comarca": "Garrotxa", "lat": 42.198886, "lon": 2.699327},{
+"municipi": "Bescanó", "comarca": "Gironès", "lat": 41.965403, "lon": 2.743365},{
+"municipi": "Beuda", "comarca": "Garrotxa", "lat": 42.237127, "lon": 2.709811},{
+"municipi": "Bigues i Riells del Fai", "comarca": "Vallès Oriental", "lat": 41.679322, "lon": 2.208272},{
+"municipi": "Biosca", "comarca": "Solsonès", "lat": 41.841632, "lon": 1.358078},{
+"municipi": "Biure", "comarca": "Alt Empordà", "lat": 42.33809, "lon": 2.895078},{
+"municipi": "Blancafort", "comarca": "Conca de Barberà", "lat": 41.437937, "lon": 1.159224},{
+"municipi": "Blanes", "comarca": "Selva", "lat": 41.674035, "lon": 2.791606},{
+"municipi": "Boadella i les Escaules", "comarca": "Alt Empordà", "lat": 42.331087, "lon": 2.857547},{
+"municipi": "Bolvir", "comarca": "Cerdanya", "lat": 42.41848, "lon": 1.879864},{
+"municipi": "Bonastre", "comarca": "Baix Penedès", "lat": 41.220614, "lon": 1.439914},{
+"municipi": "Bòrdes, Es", "comarca": "Aran", "lat": 42.738039, "lon": 0.719237},{
+"municipi": "Bordils", "comarca": "Gironès", "lat": 42.044045, "lon": 2.911498},{
+"municipi": "Borrassà", "comarca": "Alt Empordà", "lat": 42.223059, "lon": 2.926167},{
+"municipi": "Borredà", "comarca": "Berguedà", "lat": 42.135636, "lon": 1.993986},{
+"municipi": "Bossòst", "comarca": "Aran", "lat": 42.783542, "lon": 0.691706},{
+"municipi": "Bot", "comarca": "Terra Alta", "lat": 41.008965, "lon": 0.384843},{
+"municipi": "Botarell", "comarca": "Baix Camp", "lat": 41.136188, "lon": 0.988702},{
+"municipi": "Bovera", "comarca": "Garrigues", "lat": 41.326542, "lon": 0.638921},{
+"municipi": "Bràfim", "comarca": "Alt Camp", "lat": 41.268738, "lon": 1.341137},{
+"municipi": "Breda", "comarca": "Selva", "lat": 41.748486, "lon": 2.558967},{
+"municipi": "Brunyola i Sant Martí Sapresa", "comarca": "Selva", "lat": 41.904693, "lon": 2.68432},{
+"municipi": "Cabacés", "comarca": "Priorat", "lat": 41.247385, "lon": 0.733665},{
+"municipi": "Cabanabona", "comarca": "Noguera", "lat": 41.851584, "lon": 1.21731},{
+"municipi": "Cabanelles", "comarca": "Alt Empordà", "lat": 42.230371, "lon": 2.819515},{
+"municipi": "Cabanes", "comarca": "Alt Empordà", "lat": 42.307208, "lon": 2.97806},{
+"municipi": "Cabó", "comarca": "Alt Urgell", "lat": 42.238865, "lon": 1.246937},{
+"municipi": "Cabra del Camp", "comarca": "Alt Camp", "lat": 41.395279, "lon": 1.276657},{
+"municipi": "Cabrera d'Anoia", "comarca": "Anoia", "lat": 41.477666, "lon": 1.703544},{
+"municipi": "Cabrera de Mar", "comarca": "Maresme", "lat": 41.52601, "lon": 2.393309},{
+"municipi": "Cabrils", "comarca": "Maresme", "lat": 41.526224, "lon": 2.367716},{
+"municipi": "Cadaqués", "comarca": "Alt Empordà", "lat": 42.288252, "lon": 3.275849},{
+"municipi": "Calaf", "comarca": "Anoia", "lat": 41.734066, "lon": 1.511279},{
+"municipi": "Calafell", "comarca": "Baix Penedès", "lat": 41.200955, "lon": 1.568713},{
+"municipi": "Calders", "comarca": "Moianès", "lat": 41.789276, "lon": 1.991323},{
+"municipi": "Caldes d'Estrac", "comarca": "Maresme", "lat": 41.572542, "lon": 2.527516},{
+"municipi": "Caldes de Malavella", "comarca": "Selva", "lat": 41.838976, "lon": 2.809764},{
+"municipi": "Caldes de Montbui", "comarca": "Vallès Oriental", "lat": 41.634591, "lon": 2.16224},{
+"municipi": "Calella", "comarca": "Maresme", "lat": 41.613271, "lon": 2.657218},{
+"municipi": "Calldetenes", "comarca": "Osona", "lat": 41.924124, "lon": 2.28427},{
+"municipi": "Callús", "comarca": "Bages", "lat": 41.781241, "lon": 1.783872},{
+"municipi": "Calonge de Segarra", "comarca": "Anoia", "lat": 41.740492, "lon": 1.493839},{
+"municipi": "Calonge i Sant Antoni", "comarca": "Baix Empordà", "lat": 41.861072, "lon": 3.075838},{
+"municipi": "Camarasa", "comarca": "Noguera", "lat": 41.875256, "lon": 0.877764},{
+"municipi": "Camarles", "comarca": "Baix Ebre", "lat": 40.771914, "lon": 0.671407},{
+"municipi": "Cambrils", "comarca": "Baix Camp", "lat": 41.071034, "lon": 1.057802},{
+"municipi": "Camós", "comarca": "Pla de l'Estany", "lat": 42.093823, "lon": 2.768048},{
+"municipi": "Campdevànol", "comarca": "Ripollès", "lat": 42.223409, "lon": 2.168005},{
+"municipi": "Campelles", "comarca": "Ripollès", "lat": 42.294794, "lon": 2.141072},{
+"municipi": "Campins", "comarca": "Vallès Oriental", "lat": 41.724529, "lon": 2.463909},{
+"municipi": "Campllong", "comarca": "Gironès", "lat": 41.892714, "lon": 2.83123},{
+"municipi": "Camprodon", "comarca": "Ripollès", "lat": 42.311526, "lon": 2.365045},{
+"municipi": "Canejan", "comarca": "Aran", "lat": 42.838368, "lon": 0.73849},{
+"municipi": "Canet d'Adri", "comarca": "Gironès", "lat": 42.033349, "lon": 2.737062},{
+"municipi": "Canet de Mar", "comarca": "Maresme", "lat": 41.588485, "lon": 2.582425},{
+"municipi": "Canovelles", "comarca": "Vallès Oriental", "lat": 41.621757, "lon": 2.27697},{
+"municipi": "Cànoves i Samalús", "comarca": "Vallès Oriental", "lat": 41.693919, "lon": 2.352944},{
+"municipi": "Cantallops", "comarca": "Alt Empordà", "lat": 42.422682, "lon": 2.925958},{
+"municipi": "Canyelles", "comarca": "Garraf", "lat": 41.285756, "lon": 1.722358},{
+"municipi": "Capafonts", "comarca": "Baix Camp", "lat": 41.295574, "lon": 1.027284},{
+"municipi": "Capçanes", "comarca": "Priorat", "lat": 41.100147, "lon": 0.781303},{
+"municipi": "Capellades", "comarca": "Anoia", "lat": 41.530912, "lon": 1.685814},{
+"municipi": "Capmany", "comarca": "Alt Empordà", "lat": 42.372625, "lon": 2.920941},{
+"municipi": "Capolat", "comarca": "Berguedà", "lat": 42.077237, "lon": 1.753178},{
+"municipi": "Cardedeu", "comarca": "Vallès Oriental", "lat": 41.638292, "lon": 2.355347},{
+"municipi": "Cardona", "comarca": "Bages", "lat": 41.91311, "lon": 1.680328},{
+"municipi": "Carme", "comarca": "Anoia", "lat": 41.530898, "lon": 1.623045},{
+"municipi": "Caseres", "comarca": "Terra Alta", "lat": 41.038569, "lon": 0.250572},{
+"municipi": "Cassà de la Selva", "comarca": "Gironès", "lat": 41.884851, "lon": 2.874291},{
+"municipi": "Casserres", "comarca": "Berguedà", "lat": 42.01436, "lon": 1.841287},{
+"municipi": "Castell d'Aro, Platja d'Aro i s'Agaró", "comarca": "Baix Empordà", "lat": 41.817448, "lon": 3.067081},{
+"municipi": "Castell de l'Areny", "comarca": "Berguedà", "lat": 42.173216, "lon": 1.945197},{
+"municipi": "Castell de Mur", "comarca": "Pallars Jussà", "lat": 42.091658, "lon": 0.87643},{
+"municipi": "Castellar de la Ribera", "comarca": "Solsonès", "lat": 42.022653, "lon": 1.415558},{
+"municipi": "Castellar de n'Hug", "comarca": "Berguedà", "lat": 42.282875, "lon": 2.017208},{
+"municipi": "Castellar del Riu", "comarca": "Berguedà", "lat": 42.131049, "lon": 1.708727},{
+"municipi": "Castellar del Vallès", "comarca": "Vallès Occidental", "lat": 41.618557, "lon": 2.087635},{
+"municipi": "Castellbell i el Vilar", "comarca": "Bages", "lat": 41.629392, "lon": 1.860478},{
+"municipi": "Castellbisbal", "comarca": "Vallès Occidental", "lat": 41.474875, "lon": 1.981227},{
+"municipi": "Castellcir", "comarca": "Moianès", "lat": 41.760737, "lon": 2.1489},{
+"municipi": "Castelldans", "comarca": "Garrigues", "lat": 41.496613, "lon": 0.765325},{
+"municipi": "Castelldefels", "comarca": "Baix Llobregat", "lat": 41.280269, "lon": 1.976233},{
+"municipi": "Castellet i la Gornal", "comarca": "Alt Penedès", "lat": 41.2534, "lon": 1.590704},{
+"municipi": "Castellfollit de la Roca", "comarca": "Garrotxa", "lat": 42.219499, "lon": 2.549651},{
+"municipi": "Castellfollit de Riubregós", "comarca": "Anoia", "lat": 41.776074, "lon": 1.437575},{
+"municipi": "Castellfollit del Boix", "comarca": "Bages", "lat": 41.667189, "lon": 1.683366},{
+"municipi": "Castellgalí", "comarca": "Bages", "lat": 41.675209, "lon": 1.838589},{
+"municipi": "Castellnou de Bages", "comarca": "Bages", "lat": 41.83413, "lon": 1.836911},{
+"municipi": "Castellnou de Seana", "comarca": "Pla d'Urgell", "lat": 41.64822, "lon": 0.971242},{
+"municipi": "Castelló d'Empúries", "comarca": "Alt Empordà", "lat": 42.258577, "lon": 3.074792},{
+"municipi": "Castelló de Farfanya", "comarca": "Noguera", "lat": 41.820267, "lon": 0.727347},{
+"municipi": "Castellolí", "comarca": "Anoia", "lat": 41.598316, "lon": 1.700318},{
+"municipi": "Castellserà", "comarca": "Urgell", "lat": 41.746844, "lon": 0.986964},{
+"municipi": "Castellterçol", "comarca": "Moianès", "lat": 41.751562, "lon": 2.120503},{
+"municipi": "Castellvell del Camp", "comarca": "Baix Camp", "lat": 41.180553, "lon": 1.096907},{
+"municipi": "Castellví de la Marca", "comarca": "Alt Penedès", "lat": 41.326432, "lon": 1.61821},{
+"municipi": "Castellví de Rosanes", "comarca": "Baix Llobregat", "lat": 41.450055, "lon": 1.899511},{
+"municipi": "Cava", "comarca": "Alt Urgell", "lat": 42.325353, "lon": 1.584403},{
+"municipi": "Celrà", "comarca": "Gironès", "lat": 42.026555, "lon": 2.874392},{
+"municipi": "Centelles", "comarca": "Osona", "lat": 41.797698, "lon": 2.2191},{
+"municipi": "Cercs", "comarca": "Berguedà", "lat": 42.14605, "lon": 1.861924},{
+"municipi": "Cerdanyola del Vallès", "comarca": "Vallès Occidental", "lat": 41.491023, "lon": 2.140715},{
+"municipi": "Cervelló", "comarca": "Baix Llobregat", "lat": 41.396114, "lon": 1.958951},{
+"municipi": "Cervera", "comarca": "Segarra", "lat": 41.665808, "lon": 1.271257},{
+"municipi": "Cervià de les Garrigues", "comarca": "Garrigues", "lat": 41.424628, "lon": 0.859218},{
+"municipi": "Cervià de Ter", "comarca": "Gironès", "lat": 42.067236, "lon": 2.910632},{
+"municipi": "Cistella", "comarca": "Alt Empordà", "lat": 42.268464, "lon": 2.848205},{
+"municipi": "Ciutadilla", "comarca": "Urgell", "lat": 41.561607, "lon": 1.138813},{
+"municipi": "Clariana de Cardener", "comarca": "Solsonès", "lat": 41.933915, "lon": 1.624774},{
+"municipi": "Colera", "comarca": "Alt Empordà", "lat": 42.40388, "lon": 3.150655},{
+"municipi": "Coll de Nargó", "comarca": "Alt Urgell", "lat": 42.17352, "lon": 1.315646},{
+"municipi": "Collbató", "comarca": "Baix Llobregat", "lat": 41.567296, "lon": 1.829521},{
+"municipi": "Colldejou", "comarca": "Baix Camp", "lat": 41.100058, "lon": 0.888308},{
+"municipi": "Collsuspina", "comarca": "Moianès", "lat": 41.825798, "lon": 2.175314},{
+"municipi": "Colomers", "comarca": "Baix Empordà", "lat": 42.084382, "lon": 2.987082},{
+"municipi": "Conca de Dalt", "comarca": "Pallars Jussà", "lat": 42.244785, "lon": 0.971427},{
+"municipi": "Conesa", "comarca": "Conca de Barberà", "lat": 41.518605, "lon": 1.291294},{
+"municipi": "Constantí", "comarca": "Tarragonès", "lat": 41.153087, "lon": 1.213727},{
+"municipi": "Copons", "comarca": "Anoia", "lat": 41.636393, "lon": 1.518223},{
+"municipi": "Corbera d'Ebre", "comarca": "Terra Alta", "lat": 41.077729, "lon": 0.478154},{
+"municipi": "Corbera de Llobregat", "comarca": "Baix Llobregat", "lat": 41.416102, "lon": 1.927701},{
+"municipi": "Corbins", "comarca": "Segrià", "lat": 41.690651, "lon": 0.69291},{
+"municipi": "Corçà", "comarca": "Baix Empordà", "lat": 41.989821, "lon": 3.017294},{
+"municipi": "Cornellà de Llobregat", "comarca": "Baix Llobregat", "lat": 41.355171, "lon": 2.07016},{
+"municipi": "Cornellà del Terri", "comarca": "Pla de l'Estany", "lat": 42.089145, "lon": 2.815658},{
+"municipi": "Cornudella de Montsant", "comarca": "Priorat", "lat": 41.265041, "lon": 0.90495},{
+"municipi": "Creixell", "comarca": "Tarragonès", "lat": 41.167739, "lon": 1.440627},{
+"municipi": "Crespià", "comarca": "Pla de l'Estany", "lat": 42.187781, "lon": 2.79791},{
+"municipi": "Cruïlles, Monells i Sant Sadurní de l'Heura", "comarca": "Baix Empordà", "lat": 41.956416, "lon": 2.990944},{
+"municipi": "Cubelles", "comarca": "Garraf", "lat": 41.208251, "lon": 1.672526},{
+"municipi": "Cubells", "comarca": "Noguera", "lat": 41.852746, "lon": 0.957133},{
+"municipi": "Cunit", "comarca": "Baix Penedès", "lat": 41.198093, "lon": 1.634837},{
+"municipi": "Darnius", "comarca": "Alt Empordà", "lat": 42.368213, "lon": 2.832142},{
+"municipi": "Das", "comarca": "Cerdanya", "lat": 42.36162, "lon": 1.870114},{
+"municipi": "Deltebre", "comarca": "Baix Ebre", "lat": 40.719605, "lon": 0.722778},{
+"municipi": "Dosrius", "comarca": "Maresme", "lat": 41.594675, "lon": 2.405854},{
+"municipi": "Duesaigües", "comarca": "Baix Camp", "lat": 41.146053, "lon": 0.930692},{
+"municipi": "El Bruc", "comarca": "Anoia", "lat": 41.580734, "lon": 1.780059},{
+"municipi": "El Brull", "comarca": "Osona", "lat": 41.816741, "lon": 2.305489},{
+"municipi": "El Catllar", "comarca": "Tarragonès", "lat": 41.175478, "lon": 1.326138},{
+"municipi": "El Cogul", "comarca": "Garrigues", "lat": 41.466722, "lon": 0.689521},{
+"municipi": "El Far d'Empordà", "comarca": "Alt Empordà", "lat": 42.251947, "lon": 2.996372},{
+"municipi": "El Lloar", "comarca": "Priorat", "lat": 41.185878, "lon": 0.750962},{
+"municipi": "El Masnou", "comarca": "Maresme", "lat": 41.479162, "lon": 2.319018},{
+"municipi": "El Masroig", "comarca": "Priorat", "lat": 41.126668, "lon": 0.731302},{
+"municipi": "El Milà", "comarca": "Alt Camp", "lat": 41.248227, "lon": 1.206825},{
+"municipi": "El Molar", "comarca": "Priorat", "lat": 41.163751, "lon": 0.706156},{
+"municipi": "El Montmell", "comarca": "Baix Penedès", "lat": 41.315564, "lon": 1.453797},{
+"municipi": "El Morell", "comarca": "Tarragonès", "lat": 41.192108, "lon": 1.208727},{
+"municipi": "El Palau d'Anglesola", "comarca": "Pla d'Urgell", "lat": 41.651646, "lon": 0.880824},{
+"municipi": "El Papiol", "comarca": "Baix Llobregat", "lat": 41.438024, "lon": 2.010961},{
+"municipi": "El Perelló", "comarca": "Baix Ebre", "lat": 40.874961, "lon": 0.712003},{
+"municipi": "El Pinell de Brai", "comarca": "Terra Alta", "lat": 41.017805, "lon": 0.515689},{
+"municipi": "El Pla de Santa Maria", "comarca": "Alt Camp", "lat": 41.365356, "lon": 1.288826},{
+"municipi": "El Pla del Penedès", "comarca": "Alt Penedès", "lat": 41.418366, "lon": 1.710276},{
+"municipi": "El Poal", "comarca": "Pla d'Urgell", "lat": 41.67838, "lon": 0.856864},{
+"municipi": "El Pont d'Armentera", "comarca": "Alt Camp", "lat": 41.383749, "lon": 1.362939},{
+"municipi": "El Pont de Bar", "comarca": "Alt Urgell", "lat": 42.372213, "lon": 1.605153},{
+"municipi": "El Pont de Suert", "comarca": "Alta Ribagorça", "lat": 42.407732, "lon": 0.74082},{
+"municipi": "El Pont de Vilomara i Rocafort", "comarca": "Bages", "lat": 41.700066, "lon": 1.870624},{
+"municipi": "El Port de la Selva", "comarca": "Alt Empordà", "lat": 42.338598, "lon": 3.204538},{
+"municipi": "El Prat de Llobregat", "comarca": "Baix Llobregat", "lat": 41.330736, "lon": 2.093045},{
+"municipi": "El Rourell", "comarca": "Alt Camp", "lat": 41.224874, "lon": 1.217774},{
+"municipi": "El Soleràs", "comarca": "Garrigues", "lat": 41.414094, "lon": 0.681629},{
+"municipi": "El Vendrell", "comarca": "Baix Penedès", "lat": 41.220122, "lon": 1.535096},{
+"municipi": "El Vilosell", "comarca": "Garrigues", "lat": 41.383296, "lon": 0.946603},{
+"municipi": "Els Alamús", "comarca": "Segrià", "lat": 41.615707, "lon": 0.738551},{
+"municipi": "Els Garidells", "comarca": "Alt Camp", "lat": 41.207265, "lon": 1.247606},{
+"municipi": "Els Guiamets", "comarca": "Priorat", "lat": 41.101849, "lon": 0.752965},{
+"municipi": "Els Hostalets de Pierola", "comarca": "Anoia", "lat": 41.533798, "lon": 1.770752},{
+"municipi": "Els Omellons", "comarca": "Garrigues", "lat": 41.501124, "lon": 0.959907},{
+"municipi": "Els Omells de na Gaia", "comarca": "Urgell", "lat": 41.50068, "lon": 1.075105},{
+"municipi": "Els Pallaresos", "comarca": "Tarragonès", "lat": 41.17536, "lon": 1.271857},{
+"municipi": "Els Plans de Sió", "comarca": "Segarra", "lat": 41.761371, "lon": 1.197033},{
+"municipi": "Els Prats de Rei", "comarca": "Anoia", "lat": 41.705538, "lon": 1.542082},{
+"municipi": "Els Torms", "comarca": "Garrigues", "lat": 41.394428, "lon": 0.719021},{
+"municipi": "Esparreguera", "comarca": "Baix Llobregat", "lat": 41.538966, "lon": 1.870709},{
+"municipi": "Espinelves", "comarca": "Osona", "lat": 41.868866, "lon": 2.417881},{
+"municipi": "Esplugues de Llobregat", "comarca": "Baix Llobregat", "lat": 41.377698, "lon": 2.087992},{
+"municipi": "Espolla", "comarca": "Alt Empordà", "lat": 42.391273, "lon": 3.00069},{
+"municipi": "Esponellà", "comarca": "Pla de l'Estany", "lat": 42.177358, "lon": 2.797006},{
+"municipi": "Espot", "comarca": "Pallars Sobirà", "lat": 42.575409, "lon": 1.089974},{
+"municipi": "Estamariu", "comarca": "Alt Urgell", "lat": 42.373434, "lon": 1.522839},{
+"municipi": "Estaràs", "comarca": "Segarra", "lat": 41.691961, "lon": 1.378412},{
+"municipi": "Esterri d'Àneu", "comarca": "Pallars Sobirà", "lat": 42.628298, "lon": 1.123235},{
+"municipi": "Esterri de Cardós", "comarca": "Pallars Sobirà", "lat": 42.592215, "lon": 1.262041},{
+"municipi": "Falset", "comarca": "Priorat", "lat": 41.146185, "lon": 0.820119},{
+"municipi": "Farrera", "comarca": "Pallars Sobirà", "lat": 42.505, "lon": 1.271153},{
+"municipi": "Figaró-Montmany", "comarca": "Vallès Oriental", "lat": 41.721699, "lon": 2.273366},{
+"municipi": "Fígols", "comarca": "Berguedà", "lat": 42.181006, "lon": 1.836762},{
+"municipi": "Fígols i Alinyà", "comarca": "Alt Urgell", "lat": 42.202729, "lon": 1.340241},{
+"municipi": "Figueres", "comarca": "Alt Empordà", "lat": 42.26721, "lon": 2.960887},{
+"municipi": "Figuerola del Camp", "comarca": "Alt Camp", "lat": 41.371915, "lon": 1.265317},{
+"municipi": "Flaçà", "comarca": "Gironès", "lat": 42.047097, "lon": 2.958137},{
+"municipi": "Flix", "comarca": "Ribera d'Ebre", "lat": 41.231282, "lon": 0.549946},{
+"municipi": "Fogars de la Selva", "comarca": "Selva", "lat": 41.735099, "lon": 2.671433},{
+"municipi": "Fogars de Montclús", "comarca": "Vallès Oriental", "lat": 41.727637, "lon": 2.443167},{
+"municipi": "Foixà", "comarca": "Baix Empordà", "lat": 42.038864, "lon": 2.998025},{
+"municipi": "Folgueroles", "comarca": "Osona", "lat": 41.938627, "lon": 2.318463},{
+"municipi": "Fondarella", "comarca": "Pla d'Urgell", "lat": 41.634642, "lon": 0.873515},{
+"municipi": "Fonollosa", "comarca": "Bages", "lat": 41.762934, "lon": 1.668696},{
+"municipi": "Font-rubí", "comarca": "Alt Penedès", "lat": 41.41394, "lon": 1.651028},{
+"municipi": "Fontanals de Cerdanya", "comarca": "Cerdanya", "lat": 42.384997, "lon": 1.89947},{
+"municipi": "Fontanilles", "comarca": "Baix Empordà", "lat": 42.009937, "lon": 3.108406},{
+"municipi": "Fontcoberta", "comarca": "Pla de l'Estany", "lat": 42.14287, "lon": 2.789518},{
+"municipi": "Foradada", "comarca": "Noguera", "lat": 41.877157, "lon": 1.012814},{
+"municipi": "Forallac", "comarca": "Baix Empordà", "lat": 41.959745, "lon": 3.055092},{
+"municipi": "Forès", "comarca": "Conca de Barberà", "lat": 41.493365, "lon": 1.235491},{
+"municipi": "Fornells de la Selva", "comarca": "Gironès", "lat": 41.934627, "lon": 2.810457},{
+"municipi": "Fortià", "comarca": "Alt Empordà", "lat": 42.242434, "lon": 3.040427},{
+"municipi": "Freginals", "comarca": "Montsià", "lat": 40.671896, "lon": 0.519923},{
+"municipi": "Fulleda", "comarca": "Garrigues", "lat": 41.463053, "lon": 1.024312},{
+"municipi": "Gaià", "comarca": "Bages", "lat": 41.916529, "lon": 1.925435},{
+"municipi": "Gallifa", "comarca": "Vallès Occidental", "lat": 41.693115, "lon": 2.115699},{
+"municipi": "Gandesa", "comarca": "Terra Alta", "lat": 41.052083, "lon": 0.439107},{
+"municipi": "Garcia", "comarca": "Ribera d'Ebre", "lat": 41.136677, "lon": 0.648706},{
+"municipi": "Garrigàs", "comarca": "Alt Empordà", "lat": 42.193496, "lon": 2.954142},{
+"municipi": "Garrigoles", "comarca": "Baix Empordà", "lat": 42.107219, "lon": 3.030487},{
+"municipi": "Garriguella", "comarca": "Alt Empordà", "lat": 42.344513, "lon": 3.064692},{
+"municipi": "Gavà", "comarca": "Baix Llobregat", "lat": 41.306119, "lon": 2.004774},{
+"municipi": "Gavet de la Conca", "comarca": "Pallars Jussà", "lat": 42.123188, "lon": 0.920462},{
+"municipi": "Gelida", "comarca": "Alt Penedès", "lat": 41.440929, "lon": 1.863168},{
+"municipi": "Ger", "comarca": "Cerdanya", "lat": 42.410629, "lon": 1.845525},{
+"municipi": "Gimenells i el Pla de la Font", "comarca": "Segrià", "lat": 41.652279, "lon": 0.389851},{
+"municipi": "Ginestar", "comarca": "Ribera d'Ebre", "lat": 41.041815, "lon": 0.633664},{
+"municipi": "Girona", "comarca": "Gironès", "lat": 41.983155, "lon": 2.824866},{
+"municipi": "Gironella", "comarca": "Berguedà", "lat": 42.033838, "lon": 1.882846},{
+"municipi": "Gisclareny", "comarca": "Berguedà", "lat": 42.250037, "lon": 1.786465},{
+"municipi": "Godall", "comarca": "Montsià", "lat": 40.655582, "lon": 0.46861},{
+"municipi": "Golmés", "comarca": "Pla d'Urgell", "lat": 41.632608, "lon": 0.93311},{
+"municipi": "Gombrèn", "comarca": "Ripollès", "lat": 42.247855, "lon": 2.090943},{
+"municipi": "Gósol", "comarca": "Berguedà", "lat": 42.237038, "lon": 1.660625},{
+"municipi": "Granera", "comarca": "Moianès", "lat": 41.725417, "lon": 2.057173},{
+"municipi": "Granollers", "comarca": "Vallès Oriental", "lat": 41.608087, "lon": 2.286822},{
+"municipi": "Granyanella", "comarca": "Segarra", "lat": 41.666442, "lon": 1.228114},{
+"municipi": "Granyena de les Garrigues", "comarca": "Garrigues", "lat": 41.432562, "lon": 0.650071},{
+"municipi": "Granyena de Segarra", "comarca": "Segarra", "lat": 41.623579, "lon": 1.246309},{
+"municipi": "Gratallops", "comarca": "Priorat", "lat": 41.193638, "lon": 0.777457},{
+"municipi": "Gualba", "comarca": "Vallès Oriental", "lat": 41.732046, "lon": 2.50192},{
+"municipi": "Gualta", "comarca": "Baix Empordà", "lat": 42.028495, "lon": 3.103666},{
+"municipi": "Guardiola de Berguedà", "comarca": "Berguedà", "lat": 42.233221, "lon": 1.878811},{
+"municipi": "Guils de Cerdanya", "comarca": "Cerdanya", "lat": 42.448382, "lon": 1.87921},{
+"municipi": "Guimerà", "comarca": "Urgell", "lat": 41.564205, "lon": 1.18363},{
+"municipi": "Guissona", "comarca": "Segarra", "lat": 41.784648, "lon": 1.288303},{
+"municipi": "Guixers", "comarca": "Solsonès", "lat": 42.132434, "lon": 1.666343},{
+"municipi": "Gurb", "comarca": "Osona", "lat": 41.940489, "lon": 2.243276},{
+"municipi": "Horta de Sant Joan", "comarca": "Terra Alta", "lat": 40.953831, "lon": 0.31686},{
+"municipi": "Hostalric", "comarca": "Selva", "lat": 41.745809, "lon": 2.641347},{
+"municipi": "Igualada", "comarca": "Anoia", "lat": 41.578716, "lon": 1.617581},{
+"municipi": "Isona i Conca Dellà", "comarca": "Pallars Jussà", "lat": 42.116969, "lon": 1.043876},{
+"municipi": "Isòvol", "comarca": "Cerdanya", "lat": 42.39771, "lon": 1.837272},{
+"municipi": "Ivars d'Urgell", "comarca": "Pla d'Urgell", "lat": 41.681957, "lon": 0.986741},{
+"municipi": "Ivars de Noguera", "comarca": "Noguera", "lat": 41.850337, "lon": 0.585849},{
+"municipi": "Ivorra", "comarca": "Segarra", "lat": 41.771462, "lon": 1.395661},{
+"municipi": "Jafre", "comarca": "Baix Empordà", "lat": 42.071966, "lon": 3.01076},{
+"municipi": "Jorba", "comarca": "Anoia", "lat": 41.601802, "lon": 1.548645},{
+"municipi": "Josa i Tuixén", "comarca": "Alt Urgell", "lat": 42.231226, "lon": 1.566513},{
+"municipi": "Juià", "comarca": "Gironès", "lat": 42.017949, "lon": 2.907343},{
+"municipi": "Juncosa", "comarca": "Garrigues", "lat": 41.371436, "lon": 0.775457},{
+"municipi": "Juneda", "comarca": "Garrigues", "lat": 41.548708, "lon": 0.825199},{
+"municipi": "L'Albagés", "comarca": "Garrigues", "lat": 41.448796, "lon": 0.739237},{
+"municipi": "L'Albi", "comarca": "Garrigues", "lat": 41.423287, "lon": 0.936041},{
+"municipi": "L'Albiol", "comarca": "Baix Camp", "lat": 41.2521, "lon": 1.08963},{
+"municipi": "L'Aldea", "comarca": "Baix Ebre", "lat": 40.745894, "lon": 0.620294},{
+"municipi": "L'Aleixar", "comarca": "Baix Camp", "lat": 41.20164, "lon": 1.046141},{
+"municipi": "L'Ametlla de Mar", "comarca": "Baix Ebre", "lat": 40.885248, "lon": 0.803502},{
+"municipi": "L'Ametlla del Vallès", "comarca": "Vallès Oriental", "lat": 41.669392, "lon": 2.261521},{
+"municipi": "L'Ampolla", "comarca": "Baix Ebre", "lat": 40.814207, "lon": 0.714341},{
+"municipi": "L'Arboç", "comarca": "Baix Penedès", "lat": 41.267503, "lon": 1.603604},{
+"municipi": "L'Argentera", "comarca": "Baix Camp", "lat": 41.137219, "lon": 0.909321},{
+"municipi": "L'Armentera", "comarca": "Alt Empordà", "lat": 42.170867, "lon": 3.072518},{
+"municipi": "L'Escala", "comarca": "Alt Empordà", "lat": 42.125059, "lon": 3.133768},{
+"municipi": "L'Espluga Calba", "comarca": "Garrigues", "lat": 41.494915, "lon": 1.004776},{
+"municipi": "L'Espluga de Francolí", "comarca": "Conca de Barberà", "lat": 41.396371, "lon": 1.10449},{
+"municipi": "L'Espunyola", "comarca": "Berguedà", "lat": 42.053556, "lon": 1.767745},{
+"municipi": "L'Esquirol", "comarca": "Osona", "lat": 42.035508, "lon": 2.368244},{
+"municipi": "L'Estany", "comarca": "Moianès", "lat": 41.868607, "lon": 2.112455},{
+"municipi": "L'Hospitalet de Llobregat", "comarca": "Barcelonès", "lat": 41.35946, "lon": 2.099712},{
+"municipi": "La Baronia de Rialb", "comarca": "Noguera", "lat": 41.932177, "lon": 1.196186},{
+"municipi": "La Bisbal d'Empordà", "comarca": "Baix Empordà", "lat": 41.959301, "lon": 3.03815},{
+"municipi": "La Bisbal de Montsant", "comarca": "Priorat", "lat": 41.280226, "lon": 0.723326},{
+"municipi": "La Bisbal del Penedès", "comarca": "Baix Penedès", "lat": 41.280476, "lon": 1.487744},{
+"municipi": "La Canonja", "comarca": "Tarragonès", "lat": 41.122909, "lon": 1.178966},{
+"municipi": "La Cellera de Ter", "comarca": "Selva", "lat": 41.96747, "lon": 2.622235},{
+"municipi": "La Coma i la Pedra", "comarca": "Solsonès", "lat": 42.17592, "lon": 1.589798},{
+"municipi": "La Fatarella", "comarca": "Terra Alta", "lat": 41.16234, "lon": 0.47315},{
+"municipi": "La Febró", "comarca": "Baix Camp", "lat": 41.277221, "lon": 1.003934},{
+"municipi": "La Figuera", "comarca": "Priorat", "lat": 41.216519, "lon": 0.732036},{
+"municipi": "La Floresta", "comarca": "Garrigues", "lat": 41.509848, "lon": 0.919842},{
+"municipi": "La Fuliola", "comarca": "Urgell", "lat": 41.71456, "lon": 1.019023},{
+"municipi": "La Galera", "comarca": "Montsià", "lat": 40.681556, "lon": 0.463731},{
+"municipi": "La Garriga", "comarca": "Vallès Oriental", "lat": 41.685308, "lon": 2.285839},{
+"municipi": "La Granada", "comarca": "Alt Penedès", "lat": 41.376882, "lon": 1.719479},{
+"municipi": "La Granadella", "comarca": "Garrigues", "lat": 41.355228, "lon": 0.665378},{
+"municipi": "La Granja d'Escarp", "comarca": "Segrià", "lat": 41.418378, "lon": 0.352158},{
+"municipi": "La Guingueta d'Àneu", "comarca": "Pallars Sobirà", "lat": 42.594297, "lon": 1.131988},{
+"municipi": "La Jonquera", "comarca": "Alt Empordà", "lat": 42.416904, "lon": 2.873157},{
+"municipi": "La Llacuna", "comarca": "Anoia", "lat": 41.47248, "lon": 1.532021},{
+"municipi": "La Llagosta", "comarca": "Vallès Oriental", "lat": 41.51312, "lon": 2.193613},{
+"municipi": "La Masó", "comarca": "Alt Camp", "lat": 41.234806, "lon": 1.222709},{
+"municipi": "La Molsosa", "comarca": "Solsonès", "lat": 41.783278, "lon": 1.541023},{
+"municipi": "La Morera de Montsant", "comarca": "Priorat", "lat": 41.265228, "lon": 0.841975},{
+"municipi": "La Nou de Berguedà", "comarca": "Berguedà", "lat": 42.165884, "lon": 1.885103},{
+"municipi": "La Nou de Gaià", "comarca": "Tarragonès", "lat": 41.182834, "lon": 1.373803},{
+"municipi": "La Palma d'Ebre", "comarca": "Ribera d'Ebre", "lat": 41.282508, "lon": 0.665883},{
+"municipi": "La Palma de Cervelló", "comarca": "Baix Llobregat", "lat": 41.411203, "lon": 1.971238},{
+"municipi": "La Pera", "comarca": "Baix Empordà", "lat": 42.020496, "lon": 2.97359},{
+"municipi": "La Pobla de Cérvoles", "comarca": "Garrigues", "lat": 41.368049, "lon": 0.915289},{
+"municipi": "La Pobla de Claramunt", "comarca": "Anoia", "lat": 41.555022, "lon": 1.675296},{
+"municipi": "La Pobla de Lillet", "comarca": "Berguedà", "lat": 42.24338, "lon": 1.974683},{
+"municipi": "La Pobla de Mafumet", "comarca": "Tarragonès", "lat": 41.187589, "lon": 1.209285},{
+"municipi": "La Pobla de Massaluca", "comarca": "Terra Alta", "lat": 41.181187, "lon": 0.35386},{
+"municipi": "La Pobla de Montornès", "comarca": "Tarragonès", "lat": 41.178823, "lon": 1.414486},{
+"municipi": "La Pobla de Segur", "comarca": "Pallars Jussà", "lat": 42.249956, "lon": 0.969082},{
+"municipi": "La Portella", "comarca": "Segrià", "lat": 41.739636, "lon": 0.639176},{
+"municipi": "La Quar", "comarca": "Berguedà", "lat": 42.080888, "lon": 1.961488},{
+"municipi": "La Ràpita", "comarca": "Montsià", "lat": 40.62027, "lon": 0.592537},{
+"municipi": "La Riba", "comarca": "Alt Camp", "lat": 41.318337, "lon": 1.177776},{
+"municipi": "La Riera de Gaià", "comarca": "Tarragonès", "lat": 41.16484, "lon": 1.361393},{
+"municipi": "La Roca del Vallès", "comarca": "Vallès Oriental", "lat": 41.587569, "lon": 2.325764},{
+"municipi": "La Secuita", "comarca": "Tarragonès", "lat": 41.203241, "lon": 1.279348},{
+"municipi": "La Selva de Mar", "comarca": "Alt Empordà", "lat": 42.324475, "lon": 3.186986},{
+"municipi": "La Selva del Camp", "comarca": "Baix Camp", "lat": 41.215154, "lon": 1.136882},{
+"municipi": "La Sénia", "comarca": "Montsià", "lat": 40.633328, "lon": 0.285252},{
+"municipi": "La Sentiu de Sió", "comarca": "Noguera", "lat": 41.805317, "lon": 0.877707},{
+"municipi": "La Seu d'Urgell", "comarca": "Alt Urgell", "lat": 42.358098, "lon": 1.462431},{
+"municipi": "La Tallada d'Empordà", "comarca": "Baix Empordà", "lat": 42.079641, "lon": 3.054786},{
+"municipi": "La Torre de Cabdella", "comarca": "Pallars Jussà", "lat": 42.421931, "lon": 0.98233},{
+"municipi": "La Torre de Claramunt", "comarca": "Anoia", "lat": 41.533576, "lon": 1.65821},{
+"municipi": "La Torre de Fontaubella", "comarca": "Priorat", "lat": 41.124421, "lon": 0.864236},{
+"municipi": "La Torre de l'Espanyol", "comarca": "Ribera d'Ebre", "lat": 41.191385, "lon": 0.624789},{
+"municipi": "La Vajol", "comarca": "Alt Empordà", "lat": 42.403781, "lon": 2.800343},{
+"municipi": "La Vall d'en Bas", "comarca": "Garrotxa", "lat": 42.117698, "lon": 2.459161},{
+"municipi": "La Vall de Bianya", "comarca": "Garrotxa", "lat": 42.211067, "lon": 2.455531},{
+"municipi": "La Vall de Boí", "comarca": "Alta Ribagorça", "lat": 42.504587, "lon": 0.800461},{
+"municipi": "La Vansa i Fórnols", "comarca": "Alt Urgell", "lat": 42.233563, "lon": 1.480452},{
+"municipi": "La Vilella Alta", "comarca": "Priorat", "lat": 41.224643, "lon": 0.781334},{
+"municipi": "La Vilella Baixa", "comarca": "Priorat", "lat": 41.220559, "lon": 0.761862},{
+"municipi": "Les", "comarca": "Aran", "lat": 42.810153, "lon": 0.709879},{
+"municipi": "Les Avellanes i Santa Linya", "comarca": "Noguera", "lat": 41.90811, "lon": 0.7643},{
+"municipi": "Les Borges Blanques", "comarca": "Garrigues", "lat": 41.520629, "lon": 0.869163},{
+"municipi": "Les Borges del Camp", "comarca": "Baix Camp", "lat": 41.17203, "lon": 1.019587},{
+"municipi": "Les Cabanyes", "comarca": "Alt Penedès", "lat": 41.371736, "lon": 1.689614},{
+"municipi": "Les Franqueses del Vallès", "comarca": "Vallès Oriental", "lat": 41.636307, "lon": 2.297161},{
+"municipi": "Les Llosses", "comarca": "Ripollès", "lat": 42.150948, "lon": 2.11995},{
+"municipi": "Les Masies de Roda", "comarca": "Osona", "lat": 41.989567, "lon": 2.307719},{
+"municipi": "Les Masies de Voltregà", "comarca": "Osona", "lat": 42.022394, "lon": 2.234878},{
+"municipi": "Les Oluges", "comarca": "Segarra", "lat": 41.69677, "lon": 1.320031},{
+"municipi": "Les Piles", "comarca": "Conca de Barberà", "lat": 41.503834, "lon": 1.342395},{
+"municipi": "Les Planes d'Hostoles", "comarca": "Garrotxa", "lat": 42.055936, "lon": 2.536909},{
+"municipi": "Les Preses", "comarca": "Garrotxa", "lat": 42.142157, "lon": 2.460804},{
+"municipi": "Les Valls d'Aguilar", "comarca": "Alt Urgell", "lat": 42.29396, "lon": 1.341833},{
+"municipi": "Les Valls de Valira", "comarca": "Alt Urgell", "lat": 42.379083, "lon": 1.456738},{
+"municipi": "Linyola", "comarca": "Pla d'Urgell", "lat": 41.710413, "lon": 0.904374},{
+"municipi": "Lladó", "comarca": "Alt Empordà", "lat": 42.247699, "lon": 2.813405},{
+"municipi": "Lladorre", "comarca": "Pallars Sobirà", "lat": 42.621614, "lon": 1.249168},{
+"municipi": "Lladurs", "comarca": "Solsonès", "lat": 42.044669, "lon": 1.507629},{
+"municipi": "Llagostera", "comarca": "Gironès", "lat": 41.82881, "lon": 2.891817},{
+"municipi": "Llambilles", "comarca": "Gironès", "lat": 41.921052, "lon": 2.859279},{
+"municipi": "Llanars", "comarca": "Ripollès", "lat": 42.320954, "lon": 2.344137},{
+"municipi": "Llançà", "comarca": "Alt Empordà", "lat": 42.362011, "lon": 3.150763},{
+"municipi": "Llardecans", "comarca": "Segrià", "lat": 41.374095, "lon": 0.550502},{
+"municipi": "Llavorsí", "comarca": "Pallars Sobirà", "lat": 42.49746, "lon": 1.20887},{
+"municipi": "Lleida", "comarca": "Segrià", "lat": 41.614731, "lon": 0.626843},{
+"municipi": "Llers", "comarca": "Alt Empordà", "lat": 42.296306, "lon": 2.911609},{
+"municipi": "Lles de Cerdanya", "comarca": "Cerdanya", "lat": 42.390292, "lon": 1.687062},{
+"municipi": "Lliçà d'Amunt", "comarca": "Vallès Oriental", "lat": 41.608467, "lon": 2.239433},{
+"municipi": "Lliçà de Vall", "comarca": "Vallès Oriental", "lat": 41.586308, "lon": 2.239085},{
+"municipi": "Llimiana", "comarca": "Pallars Jussà", "lat": 42.075144, "lon": 0.916202},{
+"municipi": "Llinars del Vallès", "comarca": "Vallès Oriental", "lat": 41.639152, "lon": 2.40462},{
+"municipi": "Llívia", "comarca": "Cerdanya", "lat": 42.465079, "lon": 1.9818},{
+"municipi": "Llobera", "comarca": "Solsonès", "lat": 41.922416, "lon": 1.463218},{
+"municipi": "Llorac", "comarca": "Conca de Barberà", "lat": 41.556507, "lon": 1.307156},{
+"municipi": "Llorenç del Penedès", "comarca": "Baix Penedès", "lat": 41.282935, "lon": 1.552917},{
+"municipi": "Lloret de Mar", "comarca": "Selva", "lat": 41.698616, "lon": 2.847603},{
+"municipi": "Lluçà", "comarca": "Lluçanès", "lat": 42.068082, "lon": 2.073264},{
+"municipi": "Maçanet de Cabrenys", "comarca": "Alt Empordà", "lat": 42.386057, "lon": 2.750388},{
+"municipi": "Maçanet de la Selva", "comarca": "Selva", "lat": 41.776371, "lon": 2.731326},{
+"municipi": "Madremanya", "comarca": "Gironès", "lat": 41.990256, "lon": 2.957521},{
+"municipi": "Maià de Montcal", "comarca": "Garrotxa", "lat": 42.222111, "lon": 2.742741},{
+"municipi": "Maials", "comarca": "Segrià", "lat": 41.364882, "lon": 0.504199},{
+"municipi": "Maldà", "comarca": "Urgell", "lat": 41.551102, "lon": 1.040177},{
+"municipi": "Malgrat de Mar", "comarca": "Maresme", "lat": 41.645501, "lon": 2.740743},{
+"municipi": "Malla", "comarca": "Osona", "lat": 41.886588, "lon": 2.234414},{
+"municipi": "Manlleu", "comarca": "Osona", "lat": 41.999939, "lon": 2.283578},{
+"municipi": "Manresa", "comarca": "Bages", "lat": 41.723055, "lon": 1.826929},{
+"municipi": "Marçà", "comarca": "Priorat", "lat": 41.126789, "lon": 0.803145},{
+"municipi": "Margalef", "comarca": "Priorat", "lat": 41.28449, "lon": 0.754173},{
+"municipi": "Marganell", "comarca": "Bages", "lat": 41.640291, "lon": 1.793046},{
+"municipi": "Martorell", "comarca": "Baix Llobregat", "lat": 41.474336, "lon": 1.93073},{
+"municipi": "Martorelles", "comarca": "Vallès Oriental", "lat": 41.525704, "lon": 2.242767},{
+"municipi": "Mas de Barberans", "comarca": "Montsià", "lat": 40.735667, "lon": 0.373878},{
+"municipi": "Masarac i Vilarnadal", "comarca": "Alt Empordà", "lat": 42.350968, "lon": 2.97246},{
+"municipi": "Masdenverge", "comarca": "Montsià", "lat": 40.715441, "lon": 0.531709},{
+"municipi": "Masllorenç", "comarca": "Baix Penedès", "lat": 41.269625, "lon": 1.415352},{
+"municipi": "Maspujols", "comarca": "Baix Camp", "lat": 41.181946, "lon": 1.045839},{
+"municipi": "Masquefa", "comarca": "Anoia", "lat": 41.501894, "lon": 1.811853},{
+"municipi": "Massalcoreig", "comarca": "Segrià", "lat": 41.459164, "lon": 0.359348},{
+"municipi": "Massanes", "comarca": "Selva", "lat": 41.766458, "lon": 2.651939},{
+"municipi": "Massoteres", "comarca": "Segarra", "lat": 41.797265, "lon": 1.310766},{
+"municipi": "Matadepera", "comarca": "Vallès Occidental", "lat": 41.596642, "lon": 2.026747},{
+"municipi": "Mataró", "comarca": "Maresme", "lat": 41.53981, "lon": 2.444897},{
+"municipi": "Mediona", "comarca": "Alt Penedès", "lat": 41.476789, "lon": 1.611341},{
+"municipi": "Menàrguens", "comarca": "Noguera", "lat": 41.729139, "lon": 0.74389},{
+"municipi": "Meranges", "comarca": "Cerdanya", "lat": 42.445774, "lon": 1.786916},{
+"municipi": "Mieres", "comarca": "Garrotxa", "lat": 42.12416, "lon": 2.63989},{
+"municipi": "Miralcamp", "comarca": "Pla d'Urgell", "lat": 41.604594, "lon": 0.880202},{
+"municipi": "Miravet", "comarca": "Ribera d'Ebre", "lat": 41.038139, "lon": 0.597513},{
+"municipi": "Moià", "comarca": "Moianès", "lat": 41.812869, "lon": 2.096923},{
+"municipi": "Molins de Rei", "comarca": "Baix Llobregat", "lat": 41.413594, "lon": 2.015962},{
+"municipi": "Mollerussa", "comarca": "Pla d'Urgell", "lat": 41.629811, "lon": 0.89403},{
+"municipi": "Mollet de Peralada", "comarca": "Alt Empordà", "lat": 42.358588, "lon": 3.000572},{
+"municipi": "Mollet del Vallès", "comarca": "Vallès Oriental", "lat": 41.535412, "lon": 2.210311},{
+"municipi": "Molló", "comarca": "Ripollès", "lat": 42.346805, "lon": 2.404209},{
+"municipi": "Monistrol de Calders", "comarca": "Moianès", "lat": 41.760323, "lon": 2.014632},{
+"municipi": "Monistrol de Montserrat", "comarca": "Bages", "lat": 41.609791, "lon": 1.84276},{
+"municipi": "Mont-ral", "comarca": "Alt Camp", "lat": 41.28691, "lon": 1.096975},{
+"municipi": "Mont-ras", "comarca": "Baix Empordà", "lat": 41.907724, "lon": 3.144717},{
+"municipi": "Mont-roig del Camp", "comarca": "Baix Camp", "lat": 41.087305, "lon": 0.958121},{
+"municipi": "Montagut i Oix", "comarca": "Garrotxa", "lat": 42.231464, "lon": 2.596166},{
+"municipi": "Montblanc", "comarca": "Conca de Barberà", "lat": 41.376777, "lon": 1.161387},{
+"municipi": "Montbrió del Camp", "comarca": "Baix Camp", "lat": 41.120681, "lon": 1.003793},{
+"municipi": "Montcada i Reixac", "comarca": "Vallès Occidental", "lat": 41.485796, "lon": 2.18777},{
+"municipi": "Montclar", "comarca": "Berguedà", "lat": 42.018209, "lon": 1.765072},{
+"municipi": "Montellà i Martinet", "comarca": "Cerdanya", "lat": 42.36012, "lon": 1.695252},{
+"municipi": "Montesquiu", "comarca": "Osona", "lat": 42.109894, "lon": 2.209866},{
+"municipi": "Montferrer i Castellbò", "comarca": "Alt Urgell", "lat": 42.341271, "lon": 1.428017},{
+"municipi": "Montferri", "comarca": "Alt Camp", "lat": 41.265298, "lon": 1.365732},{
+"municipi": "Montgai", "comarca": "Noguera", "lat": 41.799908, "lon": 0.961369},{
+"municipi": "Montgat", "comarca": "Maresme", "lat": 41.466945, "lon": 2.278682},{
+"municipi": "Montmajor", "comarca": "Berguedà", "lat": 42.017416, "lon": 1.734843},{
+"municipi": "Montmaneu", "comarca": "Anoia", "lat": 41.626136, "lon": 1.41442},{
+"municipi": "Montmeló", "comarca": "Vallès Oriental", "lat": 41.551517, "lon": 2.247899},{
+"municipi": "Montoliu de Lleida", "comarca": "Segrià", "lat": 41.560151, "lon": 0.588369},{
+"municipi": "Montoliu de Segarra", "comarca": "Segarra", "lat": 41.590269, "lon": 1.269958},{
+"municipi": "Montornès de Segarra", "comarca": "Segarra", "lat": 41.601066, "lon": 1.230696},{
+"municipi": "Montornès del Vallès", "comarca": "Vallès Oriental", "lat": 41.545261, "lon": 2.267314},{
+"municipi": "Montseny", "comarca": "Vallès Oriental", "lat": 41.759154, "lon": 2.395355},{
+"municipi": "Móra d'Ebre", "comarca": "Ribera d'Ebre", "lat": 41.093143, "lon": 0.641767},{
+"municipi": "Móra la Nova", "comarca": "Ribera d'Ebre", "lat": 41.100142, "lon": 0.650841},{
+"municipi": "Muntanyola", "comarca": "Osona", "lat": 41.87841, "lon": 2.177585},{
+"municipi": "Mura", "comarca": "Bages", "lat": 41.699541, "lon": 1.976188},{
+"municipi": "Nalec", "comarca": "Urgell", "lat": 41.559826, "lon": 1.115202},{
+"municipi": "Naut Aran", "comarca": "Aran", "lat": 42.707192, "lon": 0.902445},{
+"municipi": "Navarcles", "comarca": "Bages", "lat": 41.751627, "lon": 1.90376},{
+"municipi": "Navàs", "comarca": "Bages", "lat": 41.899841, "lon": 1.879337},{
+"municipi": "Navata", "comarca": "Alt Empordà", "lat": 42.223746, "lon": 2.860539},{
+"municipi": "Navès", "comarca": "Solsonès", "lat": 41.992269, "lon": 1.636755},{
+"municipi": "No consta", "comarca": "No consta", "lat": 0.0, "lon": 0.0},{
+"municipi": "Nulles", "comarca": "Alt Camp", "lat": 41.249492, "lon": 1.295179},{
+"municipi": "Odèn", "comarca": "Solsonès", "lat": 42.133623, "lon": 1.387099},{
+"municipi": "Òdena", "comarca": "Anoia", "lat": 41.606742, "lon": 1.641589},{
+"municipi": "Ogassa", "comarca": "Ripollès", "lat": 42.265841, "lon": 2.277413},{
+"municipi": "Olèrdola", "comarca": "Alt Penedès", "lat": 41.321018, "lon": 1.721134},{
+"municipi": "Olesa de Bonesvalls", "comarca": "Alt Penedès", "lat": 41.351705, "lon": 1.850759},{
+"municipi": "Olesa de Montserrat", "comarca": "Baix Llobregat", "lat": 41.543506, "lon": 1.893901},{
+"municipi": "Oliana", "comarca": "Alt Urgell", "lat": 42.066158, "lon": 1.311948},{
+"municipi": "Oliola", "comarca": "Noguera", "lat": 41.875964, "lon": 1.174257},{
+"municipi": "Olius", "comarca": "Solsonès", "lat": 41.977346, "lon": 1.556914},{
+"municipi": "Olivella", "comarca": "Garraf", "lat": 41.310312, "lon": 1.812242},{
+"municipi": "Olost", "comarca": "Lluçanès", "lat": 41.985807, "lon": 2.095728},{
+"municipi": "Olot", "comarca": "Garrotxa", "lat": 42.183183, "lon": 2.484355},{
+"municipi": "Olvan", "comarca": "Berguedà", "lat": 42.056998, "lon": 1.906974},{
+"municipi": "Ordis", "comarca": "Alt Empordà", "lat": 42.218773, "lon": 2.90672},{
+"municipi": "Organyà", "comarca": "Alt Urgell", "lat": 42.210717, "lon": 1.327366},{
+"municipi": "Orís", "comarca": "Osona", "lat": 42.058224, "lon": 2.239283},{
+"municipi": "Oristà", "comarca": "Lluçanès", "lat": 41.932366, "lon": 2.060358},{
+"municipi": "Orpí", "comarca": "Anoia", "lat": 41.529004, "lon": 1.606929},{
+"municipi": "Òrrius", "comarca": "Maresme", "lat": 41.555085, "lon": 2.35494},{
+"municipi": "Os de Balaguer", "comarca": "Noguera", "lat": 41.870726, "lon": 0.71845},{
+"municipi": "Osor", "comarca": "Selva", "lat": 41.945603, "lon": 2.556211},{
+"municipi": "Ossó de Sió", "comarca": "Urgell", "lat": 41.754636, "lon": 1.159429},{
+"municipi": "Pacs del Penedès", "comarca": "Alt Penedès", "lat": 41.361515, "lon": 1.66901},{
+"municipi": "Palafolls", "comarca": "Maresme", "lat": 41.667246, "lon": 2.749413},{
+"municipi": "Palafrugell", "comarca": "Baix Empordà", "lat": 41.914955, "lon": 3.164066},{
+"municipi": "Palamós i Sant Joan", "comarca": "Baix Empordà", "lat": 41.846661, "lon": 3.129581},{
+"municipi": "Palau de Santa Eulàlia", "comarca": "Alt Empordà", "lat": 42.173542, "lon": 2.964363},{
+"municipi": "Palau-sator", "comarca": "Baix Empordà", "lat": 41.989328, "lon": 3.11118},{
+"municipi": "Palau-saverdera", "comarca": "Alt Empordà", "lat": 42.307356, "lon": 3.148121},{
+"municipi": "Palau-solità i Plegamans", "comarca": "Vallès Occidental", "lat": 41.587543, "lon": 2.178421},{
+"municipi": "Pallejà", "comarca": "Baix Llobregat", "lat": 41.42258, "lon": 1.996775},{
+"municipi": "Palol de Revardit", "comarca": "Pla de l'Estany", "lat": 42.069351, "lon": 2.795806},{
+"municipi": "Pals", "comarca": "Baix Empordà", "lat": 41.971077, "lon": 3.145079},{
+"municipi": "Pardines", "comarca": "Ripollès", "lat": 42.312375, "lon": 2.214124},{
+"municipi": "Parets del Vallès", "comarca": "Vallès Oriental", "lat": 41.573166, "lon": 2.233577},{
+"municipi": "Parlavà", "comarca": "Baix Empordà", "lat": 42.023844, "lon": 3.031776},{
+"municipi": "Passanant i Belltall", "comarca": "Conca de Barberà", "lat": 41.531864, "lon": 1.196922},{
+"municipi": "Pau", "comarca": "Alt Empordà", "lat": 42.316237, "lon": 3.116882},{
+"municipi": "Paüls", "comarca": "Baix Ebre", "lat": 40.922379, "lon": 0.400164},{
+"municipi": "Pedret i Marzà", "comarca": "Alt Empordà", "lat": 42.310206, "lon": 3.068687},{
+"municipi": "Penelles", "comarca": "Noguera", "lat": 41.757972, "lon": 0.965598},{
+"municipi": "Perafita", "comarca": "Lluçanès", "lat": 42.042267, "lon": 2.106999},{
+"municipi": "Perafort", "comarca": "Tarragonès", "lat": 41.190721, "lon": 1.2555},{
+"municipi": "Peralada", "comarca": "Alt Empordà", "lat": 42.307926, "lon": 3.00799},{
+"municipi": "Peramola", "comarca": "Alt Urgell", "lat": 42.057137, "lon": 1.267448},{
+"municipi": "Piera", "comarca": "Anoia", "lat": 41.518136, "lon": 1.743364},{
+"municipi": "Pineda de Mar", "comarca": "Maresme", "lat": 41.627522, "lon": 2.68953},{
+"municipi": "Pinell de Solsonès", "comarca": "Solsonès", "lat": 41.950156, "lon": 1.418757},{
+"municipi": "Pinós", "comarca": "Solsonès", "lat": 41.82737, "lon": 1.541995},{
+"municipi": "Pira", "comarca": "Conca de Barberà", "lat": 41.42393, "lon": 1.202295},{
+"municipi": "Planoles", "comarca": "Ripollès", "lat": 42.316347, "lon": 2.10361},{
+"municipi": "Poboleda", "comarca": "Priorat", "lat": 41.232703, "lon": 0.845276},{
+"municipi": "Polinyà", "comarca": "Vallès Occidental", "lat": 41.557609, "lon": 2.156245},{
+"municipi": "Pont de Molins", "comarca": "Alt Empordà", "lat": 42.314643, "lon": 2.925539},{
+"municipi": "Pontils", "comarca": "Conca de Barberà", "lat": 41.477525, "lon": 1.387396},{
+"municipi": "Pontons", "comarca": "Alt Penedès", "lat": 41.415736, "lon": 1.516619},{
+"municipi": "Pontós", "comarca": "Alt Empordà", "lat": 42.186732, "lon": 2.916807},{
+"municipi": "Ponts", "comarca": "Noguera", "lat": 41.915334, "lon": 1.186369},{
+"municipi": "Porqueres", "comarca": "Pla de l'Estany", "lat": 42.104307, "lon": 2.77806},{
+"municipi": "Porrera", "comarca": "Priorat", "lat": 41.188257, "lon": 0.85613},{
+"municipi": "Portbou", "comarca": "Alt Empordà", "lat": 42.42638, "lon": 3.16247},{
+"municipi": "Pradell de la Teixeta", "comarca": "Priorat", "lat": 41.156193, "lon": 0.875647},{
+"municipi": "Prades", "comarca": "Baix Camp", "lat": 41.309794, "lon": 0.988191},{
+"municipi": "Prat de Comte", "comarca": "Terra Alta", "lat": 40.983568, "lon": 0.405237},{
+"municipi": "Pratdip", "comarca": "Baix Camp", "lat": 41.051179, "lon": 0.871295},{
+"municipi": "Prats de Lluçanès", "comarca": "Lluçanès", "lat": 42.008647, "lon": 2.028591},{
+"municipi": "Prats i Sansor", "comarca": "Cerdanya", "lat": 42.364929, "lon": 1.836956},{
+"municipi": "Preixana", "comarca": "Urgell", "lat": 41.606902, "lon": 1.038602},{
+"municipi": "Preixens", "comarca": "Noguera", "lat": 41.79405, "lon": 1.050887},{
+"municipi": "Premià de Dalt", "comarca": "Maresme", "lat": 41.507311, "lon": 2.342461},{
+"municipi": "Premià de Mar", "comarca": "Maresme", "lat": 41.489809, "lon": 2.356786},{
+"municipi": "Prullans", "comarca": "Cerdanya", "lat": 42.379135, "lon": 1.736185},{
+"municipi": "Puig-reig", "comarca": "Berguedà", "lat": 41.974133, "lon": 1.878989},{
+"municipi": "Puigcerdà", "comarca": "Cerdanya", "lat": 42.43263, "lon": 1.926948},{
+"municipi": "Puigdàlber", "comarca": "Alt Penedès", "lat": 41.40428, "lon": 1.7011},{
+"municipi": "Puiggròs", "comarca": "Garrigues", "lat": 41.551719, "lon": 0.889456},{
+"municipi": "Puigpelat", "comarca": "Alt Camp", "lat": 41.278723, "lon": 1.297637},{
+"municipi": "Puigverd d'Agramunt", "comarca": "Urgell", "lat": 41.777806, "lon": 1.121642},{
+"municipi": "Puigverd de Lleida", "comarca": "Segrià", "lat": 41.543704, "lon": 0.733536},{
+"municipi": "Pujalt", "comarca": "Anoia", "lat": 41.717335, "lon": 1.422601},{
+"municipi": "Quart", "comarca": "Gironès", "lat": 41.939769, "lon": 2.839937},{
+"municipi": "Queralbs", "comarca": "Ripollès", "lat": 42.348494, "lon": 2.162694},{
+"municipi": "Querol", "comarca": "Alt Camp", "lat": 41.423311, "lon": 1.397737},{
+"municipi": "Rabós", "comarca": "Alt Empordà", "lat": 42.379336, "lon": 3.027718},{
+"municipi": "Rajadell", "comarca": "Bages", "lat": 41.727696, "lon": 1.706227},{
+"municipi": "Rasquera", "comarca": "Ribera d'Ebre", "lat": 41.001366, "lon": 0.597134},{
+"municipi": "Regencós", "comarca": "Baix Empordà", "lat": 41.952855, "lon": 3.17188},{
+"municipi": "Rellinars", "comarca": "Vallès Occidental", "lat": 41.637431, "lon": 1.910775},{
+"municipi": "Renau", "comarca": "Tarragonès", "lat": 41.225338, "lon": 1.311238},{
+"municipi": "Reus", "comarca": "Baix Camp", "lat": 41.155016, "lon": 1.108492},{
+"municipi": "Rialp", "comarca": "Pallars Sobirà", "lat": 42.443985, "lon": 1.135993},{
+"municipi": "Riba-roja d'Ebre", "comarca": "Ribera d'Ebre", "lat": 41.250925, "lon": 0.487658},{
+"municipi": "Ribera d'Ondara", "comarca": "Segarra", "lat": 41.627717, "lon": 1.341908},{
+"municipi": "Ribera d'Urgellet", "comarca": "Alt Urgell", "lat": 42.312688, "lon": 1.382781},{
+"municipi": "Ribes de Freser", "comarca": "Ripollès", "lat": 42.306312, "lon": 2.167927},{
+"municipi": "Riells i Viabrea", "comarca": "Selva", "lat": 41.725287, "lon": 2.557623},{
+"municipi": "Riner", "comarca": "Solsonès", "lat": 41.914638, "lon": 1.524576},{
+"municipi": "Ripoll", "comarca": "Ripollès", "lat": 42.201048, "lon": 2.190753},{
+"municipi": "Ripollet", "comarca": "Vallès Occidental", "lat": 41.496502, "lon": 2.153492},{
+"municipi": "Riu de Cerdanya", "comarca": "Cerdanya", "lat": 42.345555, "lon": 1.826272},{
+"municipi": "Riudarenes", "comarca": "Selva", "lat": 41.821938, "lon": 2.716505},{
+"municipi": "Riudaura", "comarca": "Garrotxa", "lat": 42.188457, "lon": 2.407573},{
+"municipi": "Riudecanyes", "comarca": "Baix Camp", "lat": 41.13002, "lon": 0.960954},{
+"municipi": "Riudecols", "comarca": "Baix Camp", "lat": 41.168862, "lon": 0.976254},{
+"municipi": "Riudellots de la Selva", "comarca": "Selva", "lat": 41.893192, "lon": 2.803238},{
+"municipi": "Riudoms", "comarca": "Baix Camp", "lat": 41.137683, "lon": 1.050871},{
+"municipi": "Riumors", "comarca": "Alt Empordà", "lat": 42.22683, "lon": 3.043027},{
+"municipi": "Rocafort de Queralt", "comarca": "Conca de Barberà", "lat": 41.47754, "lon": 1.280961},{
+"municipi": "Roda de Berà", "comarca": "Tarragonès", "lat": 41.186002, "lon": 1.456926},{
+"municipi": "Roda de Ter", "comarca": "Osona", "lat": 41.980806, "lon": 2.309492},{
+"municipi": "Rodonyà", "comarca": "Alt Camp", "lat": 41.280037, "lon": 1.399037},{
+"municipi": "Roquetes", "comarca": "Baix Ebre", "lat": 40.818382, "lon": 0.503011},{
+"municipi": "Roses", "comarca": "Alt Empordà", "lat": 42.263408, "lon": 3.174927},{
+"municipi": "Rosselló", "comarca": "Segrià", "lat": 41.695795, "lon": 0.596024},{
+"municipi": "Rubí", "comarca": "Vallès Occidental", "lat": 41.493485, "lon": 2.031335},{
+"municipi": "Rubió", "comarca": "Anoia", "lat": 41.644644, "lon": 1.570184},{
+"municipi": "Rupià", "comarca": "Baix Empordà", "lat": 42.020436, "lon": 3.010648},{
+"municipi": "Rupit i Pruit", "comarca": "Osona", "lat": 42.02331, "lon": 2.464658},{
+"municipi": "Sabadell", "comarca": "Vallès Occidental", "lat": 41.546378, "lon": 2.108552},{
+"municipi": "Sagàs", "comarca": "Berguedà", "lat": 42.050834, "lon": 1.961603},{
+"municipi": "Salàs de Pallars", "comarca": "Pallars Jussà", "lat": 42.212545, "lon": 0.931465},{
+"municipi": "Saldes", "comarca": "Berguedà", "lat": 42.22932, "lon": 1.736147},{
+"municipi": "Sales de Llierca", "comarca": "Garrotxa", "lat": 42.236069, "lon": 2.650127},{
+"municipi": "Sallent", "comarca": "Bages", "lat": 41.824063, "lon": 1.894675},{
+"municipi": "Salomó", "comarca": "Tarragonès", "lat": 41.229011, "lon": 1.374789},{
+"municipi": "Salou", "comarca": "Tarragonès", "lat": 41.081177, "lon": 1.133566},{
+"municipi": "Salt", "comarca": "Gironès", "lat": 41.975054, "lon": 2.792056},{
+"municipi": "Sanaüja", "comarca": "Segarra", "lat": 41.87578, "lon": 1.309506},{
+"municipi": "Sant Adrià de Besòs", "comarca": "Barcelonès", "lat": 41.430067, "lon": 2.217787},{
+"municipi": "Sant Agustí de Lluçanès", "comarca": "Osona", "lat": 42.085605, "lon": 2.126789},{
+"municipi": "Sant Andreu de la Barca", "comarca": "Baix Llobregat", "lat": 41.45, "lon": 1.971404},{
+"municipi": "Sant Andreu de Llavaneres", "comarca": "Maresme", "lat": 41.574459, "lon": 2.483347},{
+"municipi": "Sant Andreu Salou", "comarca": "Gironès", "lat": 41.873359, "lon": 2.82552},{
+"municipi": "Sant Aniol de Finestres", "comarca": "Garrotxa", "lat": 42.06286, "lon": 2.614431},{
+"municipi": "Sant Antoni de Vilamajor", "comarca": "Vallès Oriental", "lat": 41.67357, "lon": 2.400661},{
+"municipi": "Sant Bartomeu del Grau", "comarca": "Osona", "lat": 41.980285, "lon": 2.177152},{
+"municipi": "Sant Boi de Llobregat", "comarca": "Baix Llobregat", "lat": 41.347524, "lon": 2.042704},{
+"municipi": "Sant Boi de Lluçanès", "comarca": "Osona", "lat": 42.058771, "lon": 2.151785},{
+"municipi": "Sant Cebrià de Vallalta", "comarca": "Maresme", "lat": 41.619471, "lon": 2.59941},{
+"municipi": "Sant Celoni", "comarca": "Vallès Oriental", "lat": 41.689963, "lon": 2.492519},{
+"municipi": "Sant Climent de Llobregat", "comarca": "Baix Llobregat", "lat": 41.337071, "lon": 1.99642},{
+"municipi": "Sant Climent Sescebes", "comarca": "Alt Empordà", "lat": 42.368981, "lon": 2.980043},{
+"municipi": "Sant Cugat del Vallès", "comarca": "Vallès Occidental", "lat": 41.469853, "lon": 2.082392},{
+"municipi": "Sant Cugat Sesgarrigues", "comarca": "Alt Penedès", "lat": 41.362615, "lon": 1.752362},{
+"municipi": "Sant Esteve de la Sarga", "comarca": "Pallars Jussà", "lat": 42.079586, "lon": 0.763894},{
+"municipi": "Sant Esteve de Palautordera", "comarca": "Vallès Oriental", "lat": 41.70354, "lon": 2.435178},{
+"municipi": "Sant Esteve Sesrovires", "comarca": "Baix Llobregat", "lat": 41.493245, "lon": 1.874366},{
+"municipi": "Sant Feliu de Buixalleu", "comarca": "Selva", "lat": 41.735441, "lon": 2.607088},{
+"municipi": "Sant Feliu de Codines", "comarca": "Vallès Oriental", "lat": 41.688918, "lon": 2.164547},{
+"municipi": "Sant Feliu de Guíxols", "comarca": "Baix Empordà", "lat": 41.780448, "lon": 3.028399},{
+"municipi": "Sant Feliu de Llobregat", "comarca": "Baix Llobregat", "lat": 41.381953, "lon": 2.04623},{
+"municipi": "Sant Feliu de Pallerols", "comarca": "Garrotxa", "lat": 42.075439, "lon": 2.507476},{
+"municipi": "Sant Feliu Sasserra", "comarca": "Bages", "lat": 41.944812, "lon": 2.022487},{
+"municipi": "Sant Ferriol", "comarca": "Garrotxa", "lat": 42.194538, "lon": 2.714342},{
+"municipi": "Sant Fost de Campsentelles", "comarca": "Vallès Oriental", "lat": 41.518757, "lon": 2.232937},{
+"municipi": "Sant Fruitós de Bages", "comarca": "Bages", "lat": 41.750675, "lon": 1.873274},{
+"municipi": "Sant Gregori", "comarca": "Gironès", "lat": 41.990326, "lon": 2.759594},{
+"municipi": "Sant Guim de Freixenet", "comarca": "Segarra", "lat": 41.655777, "lon": 1.418867},{
+"municipi": "Sant Guim de la Plana", "comarca": "Segarra", "lat": 41.763017, "lon": 1.324596},{
+"municipi": "Sant Hilari Sacalm", "comarca": "Selva", "lat": 41.878844, "lon": 2.508315},{
+"municipi": "Sant Hipòlit de Voltregà", "comarca": "Osona", "lat": 42.015546, "lon": 2.236199},{
+"municipi": "Sant Iscle de Vallalta", "comarca": "Maresme", "lat": 41.623866, "lon": 2.5693},{
+"municipi": "Sant Jaume d'Enveja", "comarca": "Montsià", "lat": 40.70504, "lon": 0.717018},{
+"municipi": "Sant Jaume de Frontanyà", "comarca": "Berguedà", "lat": 42.186416, "lon": 2.025487},{
+"municipi": "Sant Jaume de Llierca", "comarca": "Garrotxa", "lat": 42.211704, "lon": 2.607487},{
+"municipi": "Sant Jaume dels Domenys", "comarca": "Baix Penedès", "lat": 41.299633, "lon": 1.559265},{
+"municipi": "Sant Joan de les Abadesses", "comarca": "Ripollès", "lat": 42.232808, "lon": 2.284831},{
+"municipi": "Sant Joan de Mollet", "comarca": "Gironès", "lat": 42.045812, "lon": 2.942816},{
+"municipi": "Sant Joan de Vilatorrada", "comarca": "Bages", "lat": 41.745507, "lon": 1.804848},{
+"municipi": "Sant Joan Despí", "comarca": "Baix Llobregat", "lat": 41.367822, "lon": 2.054955},{
+"municipi": "Sant Joan les Fonts", "comarca": "Garrotxa", "lat": 42.21265, "lon": 2.511051},{
+"municipi": "Sant Jordi Desvalls", "comarca": "Gironès", "lat": 42.072089, "lon": 2.953539},{
+"municipi": "Sant Julià de Cerdanyola", "comarca": "Berguedà", "lat": 42.223843, "lon": 1.892918},{
+"municipi": "Sant Julià de Ramis", "comarca": "Gironès", "lat": 42.034654, "lon": 2.839386},{
+"municipi": "Sant Julià de Vilatorta", "comarca": "Osona", "lat": 41.922296, "lon": 2.324498},{
+"municipi": "Sant Julià del Llor i Bonmatí", "comarca": "Selva", "lat": 41.968193, "lon": 2.669926},{
+"municipi": "Sant Just Desvern", "comarca": "Baix Llobregat", "lat": 41.385728, "lon": 2.075561},{
+"municipi": "Sant Llorenç d'Hortons", "comarca": "Alt Penedès", "lat": 41.467859, "lon": 1.824413},{
+"municipi": "Sant Llorenç de la Muga", "comarca": "Alt Empordà", "lat": 42.320671, "lon": 2.790098},{
+"municipi": "Sant Llorenç de Morunys", "comarca": "Solsonès", "lat": 42.137246, "lon": 1.590911},{
+"municipi": "Sant Llorenç Savall", "comarca": "Vallès Occidental", "lat": 41.679383, "lon": 2.059727},{
+"municipi": "Sant Martí d'Albars", "comarca": "Lluçanès", "lat": 42.027966, "lon": 2.074149},{
+"municipi": "Sant Martí de Centelles", "comarca": "Osona", "lat": 41.763891, "lon": 2.250971},{
+"municipi": "Sant Martí de Llémena", "comarca": "Gironès", "lat": 42.036154, "lon": 2.647611},{
+"municipi": "Sant Martí de Riucorb", "comarca": "Urgell", "lat": 41.560099, "lon": 1.053126},{
+"municipi": "Sant Martí de Tous", "comarca": "Anoia", "lat": 41.5606, "lon": 1.523005},{
+"municipi": "Sant Martí Sarroca", "comarca": "Alt Penedès", "lat": 41.385315, "lon": 1.610944},{
+"municipi": "Sant Martí Sesgueioles", "comarca": "Anoia", "lat": 41.702012, "lon": 1.488163},{
+"municipi": "Sant Martí Vell", "comarca": "Gironès", "lat": 42.019813, "lon": 2.931304},{
+"municipi": "Sant Mateu de Bages", "comarca": "Bages", "lat": 41.796757, "lon": 1.732631},{
+"municipi": "Sant Miquel de Campmajor", "comarca": "Pla de l'Estany", "lat": 42.125793, "lon": 2.684407},{
+"municipi": "Sant Miquel de Fluvià", "comarca": "Alt Empordà", "lat": 42.17216, "lon": 2.991884},{
+"municipi": "Sant Mori", "comarca": "Alt Empordà", "lat": 42.152922, "lon": 2.991477},{
+"municipi": "Sant Pau de Segúries", "comarca": "Ripollès", "lat": 42.26186, "lon": 2.365664},{
+"municipi": "Sant Pere de Ribes", "comarca": "Garraf", "lat": 41.262303, "lon": 1.772115},{
+"municipi": "Sant Pere de Riudebitlles", "comarca": "Alt Penedès", "lat": 41.453194, "lon": 1.701327},{
+"municipi": "Sant Pere de Torelló", "comarca": "Osona", "lat": 42.075495, "lon": 2.296101},{
+"municipi": "Sant Pere de Vilamajor", "comarca": "Vallès Oriental", "lat": 41.685019, "lon": 2.39063},{
+"municipi": "Sant Pere Pescador", "comarca": "Alt Empordà", "lat": 42.18812, "lon": 3.083283},{
+"municipi": "Sant Pere Sallavinera", "comarca": "Anoia", "lat": 41.736524, "lon": 1.572465},{
+"municipi": "Sant Pol de Mar", "comarca": "Maresme", "lat": 41.600223, "lon": 2.62116},{
+"municipi": "Sant Quintí de Mediona", "comarca": "Alt Penedès", "lat": 41.46235, "lon": 1.663147},{
+"municipi": "Sant Quirze de Besora", "comarca": "Osona", "lat": 42.100285, "lon": 2.222225},{
+"municipi": "Sant Quirze del Vallès", "comarca": "Vallès Occidental", "lat": 41.53284, "lon": 2.080999},{
+"municipi": "Sant Quirze Safaja", "comarca": "Moianès", "lat": 41.727307, "lon": 2.15308},{
+"municipi": "Sant Ramon", "comarca": "Segarra", "lat": 41.72461, "lon": 1.358976},{
+"municipi": "Sant Sadurní d'Anoia", "comarca": "Alt Penedès", "lat": 41.424212, "lon": 1.787301},{
+"municipi": "Sant Sadurní d'Osormort", "comarca": "Osona", "lat": 41.901857, "lon": 2.381389},{
+"municipi": "Sant Salvador de Guardiola", "comarca": "Bages", "lat": 41.679232, "lon": 1.766296},{
+"municipi": "Sant Vicenç de Castellet", "comarca": "Bages", "lat": 41.665552, "lon": 1.863616},{
+"municipi": "Sant Vicenç de Montalt", "comarca": "Maresme", "lat": 41.57902, "lon": 2.508766},{
+"municipi": "Sant Vicenç de Torelló", "comarca": "Osona", "lat": 42.062601, "lon": 2.274015},{
+"municipi": "Sant Vicenç dels Horts", "comarca": "Baix Llobregat", "lat": 41.393337, "lon": 2.009713},{
+"municipi": "Santa Bàrbara", "comarca": "Montsià", "lat": 40.714344, "lon": 0.492828},{
+"municipi": "Santa Cecília de Voltregà", "comarca": "Osona", "lat": 41.992822, "lon": 2.222301},{
+"municipi": "Santa Coloma de Cervelló", "comarca": "Baix Llobregat", "lat": 41.368973, "lon": 2.01618},{
+"municipi": "Santa Coloma de Farners", "comarca": "Selva", "lat": 41.861496, "lon": 2.662775},{
+"municipi": "Santa Coloma de Gramenet", "comarca": "Barcelonès", "lat": 41.452149, "lon": 2.207934},{
+"municipi": "Santa Coloma de Queralt", "comarca": "Conca de Barberà", "lat": 41.532383, "lon": 1.383302},{
+"municipi": "Santa Cristina d'Aro", "comarca": "Baix Empordà", "lat": 41.812073, "lon": 2.996898},{
+"municipi": "Santa Eugènia de Berga", "comarca": "Osona", "lat": 41.900359, "lon": 2.283148},{
+"municipi": "Santa Eulàlia de Riuprimer", "comarca": "Osona", "lat": 41.91089, "lon": 2.188606},{
+"municipi": "Santa Eulàlia de Ronçana", "comarca": "Vallès Oriental", "lat": 41.652346, "lon": 2.229205},{
+"municipi": "Santa Fe del Penedès", "comarca": "Alt Penedès", "lat": 41.38445, "lon": 1.721266},{
+"municipi": "Santa Llogaia d'Àlguema", "comarca": "Alt Empordà", "lat": 42.234005, "lon": 2.953126},{
+"municipi": "Santa Margarida de Montbui", "comarca": "Anoia", "lat": 41.573828, "lon": 1.608066},{
+"municipi": "Santa Margarida i els Monjos", "comarca": "Alt Penedès", "lat": 41.321375, "lon": 1.663059},{
+"municipi": "Santa Maria d'Oló", "comarca": "Moianès", "lat": 41.872176, "lon": 2.035572},{
+"municipi": "Santa Maria de Besora", "comarca": "Osona", "lat": 42.127721, "lon": 2.257677},{
+"municipi": "Santa Maria de Martorelles", "comarca": "Vallès Oriental", "lat": 41.519576, "lon": 2.253349},{
+"municipi": "Santa Maria de Merlès", "comarca": "Berguedà", "lat": 42.000963, "lon": 1.978377},{
+"municipi": "Santa Maria de Miralles", "comarca": "Anoia", "lat": 41.518035, "lon": 1.525444},{
+"municipi": "Santa Maria de Palautordera", "comarca": "Vallès Oriental", "lat": 41.692987, "lon": 2.446096},{
+"municipi": "Santa Oliva", "comarca": "Baix Penedès", "lat": 41.253481, "lon": 1.549442},{
+"municipi": "Santa Pau", "comarca": "Garrotxa", "lat": 42.144868, "lon": 2.569689},{
+"municipi": "Santa Perpètua de Mogoda", "comarca": "Vallès Occidental", "lat": 41.534576, "lon": 2.183445},{
+"municipi": "Santa Susanna", "comarca": "Maresme", "lat": 41.635504, "lon": 2.707069},{
+"municipi": "Santpedor", "comarca": "Bages", "lat": 41.783273, "lon": 1.839178},{
+"municipi": "Sarral", "comarca": "Conca de Barberà", "lat": 41.444102, "lon": 1.248772},{
+"municipi": "Sarrià de Ter", "comarca": "Gironès", "lat": 42.017093, "lon": 2.82522},{
+"municipi": "Sarroca de Bellera", "comarca": "Pallars Jussà", "lat": 42.359768, "lon": 0.881108},{
+"municipi": "Sarroca de Lleida", "comarca": "Segrià", "lat": 41.459129, "lon": 0.561684},{
+"municipi": "Saus, Camallera i Llampaies", "comarca": "Alt Empordà", "lat": 42.123264, "lon": 2.963731},{
+"municipi": "Savallà del Comtat", "comarca": "Conca de Barberà", "lat": 41.543128, "lon": 1.299624},{
+"municipi": "Senan", "comarca": "Conca de Barberà", "lat": 41.46993, "lon": 1.088272},{
+"municipi": "Senterada", "comarca": "Pallars Jussà", "lat": 42.324674, "lon": 0.936535},{
+"municipi": "Sentmenat", "comarca": "Vallès Occidental", "lat": 41.609259, "lon": 2.136193},{
+"municipi": "Serinyà", "comarca": "Pla de l'Estany", "lat": 42.169656, "lon": 2.745543},{
+"municipi": "Seròs", "comarca": "Segrià", "lat": 41.463867, "lon": 0.411038},{
+"municipi": "Serra de Daró", "comarca": "Baix Empordà", "lat": 42.027618, "lon": 3.072559},{
+"municipi": "Setcases", "comarca": "Ripollès", "lat": 42.374964, "lon": 2.301368},{
+"municipi": "Seva", "comarca": "Osona", "lat": 41.838635, "lon": 2.280296},{
+"municipi": "Sidamon", "comarca": "Pla d'Urgell", "lat": 41.628609, "lon": 0.832212},{
+"municipi": "Sils", "comarca": "Selva", "lat": 41.808583, "lon": 2.744338},{
+"municipi": "Sitges", "comarca": "Garraf", "lat": 41.235085, "lon": 1.811838},{
+"municipi": "Siurana", "comarca": "Alt Empordà", "lat": 42.209347, "lon": 2.994496},{
+"municipi": "Sobremunt", "comarca": "Lluçanès", "lat": 42.036133, "lon": 2.16684},{
+"municipi": "Solivella", "comarca": "Conca de Barberà", "lat": 41.455904, "lon": 1.177765},{
+"municipi": "Solsona", "comarca": "Solsonès", "lat": 41.994662, "lon": 1.517179},{
+"municipi": "Sora", "comarca": "Osona", "lat": 42.110493, "lon": 2.159795},{
+"municipi": "Soriguera", "comarca": "Pallars Sobirà", "lat": 42.379618, "lon": 1.161365},{
+"municipi": "Sort", "comarca": "Pallars Sobirà", "lat": 42.412826, "lon": 1.131249},{
+"municipi": "Soses", "comarca": "Segrià", "lat": 41.532996, "lon": 0.487312},{
+"municipi": "Subirats", "comarca": "Alt Penedès", "lat": 41.382414, "lon": 1.794653},{
+"municipi": "Sudanell", "comarca": "Segrià", "lat": 41.557691, "lon": 0.567125},{
+"municipi": "Sunyer", "comarca": "Segrià", "lat": 41.522825, "lon": 0.59255},{
+"municipi": "Súria", "comarca": "Bages", "lat": 41.831467, "lon": 1.753565},{
+"municipi": "Susqueda", "comarca": "Selva", "lat": 42.01414, "lon": 2.546874},{
+"municipi": "Tagamanent", "comarca": "Vallès Oriental", "lat": 41.738444, "lon": 2.267717},{
+"municipi": "Talamanca", "comarca": "Bages", "lat": 41.738099, "lon": 1.97714},{
+"municipi": "Talarn", "comarca": "Pallars Jussà", "lat": 42.185855, "lon": 0.899943},{
+"municipi": "Talavera", "comarca": "Segarra", "lat": 41.58184, "lon": 1.338416},{
+"municipi": "Taradell", "comarca": "Osona", "lat": 41.873811, "lon": 2.286814},{
+"municipi": "Tarragona", "comarca": "Tarragonès", "lat": 41.117434, "lon": 1.254358},{
+"municipi": "Tàrrega", "comarca": "Urgell", "lat": 41.646284, "lon": 1.139054},{
+"municipi": "Tarrés", "comarca": "Garrigues", "lat": 41.422901, "lon": 1.020145},{
+"municipi": "Tarroja de Segarra", "comarca": "Segarra", "lat": 41.730486, "lon": 1.276542},{
+"municipi": "Tavèrnoles", "comarca": "Osona", "lat": 41.952148, "lon": 2.326512},{
+"municipi": "Tavertet", "comarca": "Osona", "lat": 41.996795, "lon": 2.418463},{
+"municipi": "Teià", "comarca": "Maresme", "lat": 41.499674, "lon": 2.319824},{
+"municipi": "Térmens", "comarca": "Noguera", "lat": 41.717606, "lon": 0.760492},{
+"municipi": "Terrades", "comarca": "Alt Empordà", "lat": 42.310106, "lon": 2.839006},{
+"municipi": "Terrassa", "comarca": "Vallès Occidental", "lat": 41.562959, "lon": 2.010295},{
+"municipi": "Tiana", "comarca": "Maresme", "lat": 41.481728, "lon": 2.269019},{
+"municipi": "Tírvia", "comarca": "Pallars Sobirà", "lat": 42.515151, "lon": 1.242875},{
+"municipi": "Tiurana", "comarca": "Noguera", "lat": 41.975019, "lon": 1.256158},{
+"municipi": "Tivenys", "comarca": "Baix Ebre", "lat": 40.90753, "lon": 0.512315},{
+"municipi": "Tivissa", "comarca": "Ribera d'Ebre", "lat": 41.042607, "lon": 0.732608},{
+"municipi": "Tona", "comarca": "Osona", "lat": 41.850022, "lon": 2.229176},{
+"municipi": "Torà", "comarca": "Solsonès", "lat": 41.812992, "lon": 1.402812},{
+"municipi": "Tordera", "comarca": "Maresme", "lat": 41.699025, "lon": 2.718763},{
+"municipi": "Torelló", "comarca": "Osona", "lat": 42.047132, "lon": 2.260585},{
+"municipi": "Tornabous", "comarca": "Urgell", "lat": 41.701532, "lon": 1.052854},{
+"municipi": "Torre-serona", "comarca": "Segrià", "lat": 41.672968, "lon": 0.631037},{
+"municipi": "Torrebesses", "comarca": "Segrià", "lat": 41.426261, "lon": 0.594027},{
+"municipi": "Torredembarra", "comarca": "Tarragonès", "lat": 41.146066, "lon": 1.396064},{
+"municipi": "Torrefarrera", "comarca": "Segrià", "lat": 41.673084, "lon": 0.607078},{
+"municipi": "Torrefeta i Florejacs", "comarca": "Segarra", "lat": 41.754433, "lon": 1.27487},{
+"municipi": "Torregrossa", "comarca": "Pla d'Urgell", "lat": 41.580115, "lon": 0.831905},{
+"municipi": "Torrelameu", "comarca": "Noguera", "lat": 41.704062, "lon": 0.70298},{
+"municipi": "Torrelavit", "comarca": "Alt Penedès", "lat": 41.446345, "lon": 1.729906},{
+"municipi": "Torrelles de Foix", "comarca": "Alt Penedès", "lat": 41.388472, "lon": 1.56894},{
+"municipi": "Torrelles de Llobregat", "comarca": "Baix Llobregat", "lat": 41.359048, "lon": 1.981109},{
+"municipi": "Torrent", "comarca": "Baix Empordà", "lat": 41.951914, "lon": 3.127564},{
+"municipi": "Torres de Segre", "comarca": "Segrià", "lat": 41.53517, "lon": 0.512601},{
+"municipi": "Torroella de Fluvià", "comarca": "Alt Empordà", "lat": 42.175269, "lon": 3.040534},{
+"municipi": "Torroella de Montgrí", "comarca": "Baix Empordà", "lat": 42.041015, "lon": 3.126377},{
+"municipi": "Torroja del Priorat", "comarca": "Priorat", "lat": 41.213555, "lon": 0.81021},{
+"municipi": "Tortellà", "comarca": "Garrotxa", "lat": 42.232817, "lon": 2.629676},{
+"municipi": "Tortosa", "comarca": "Baix Ebre", "lat": 40.810905, "lon": 0.520956},{
+"municipi": "Toses", "comarca": "Ripollès", "lat": 42.321745, "lon": 2.016964},{
+"municipi": "Tossa de Mar", "comarca": "Selva", "lat": 41.717798, "lon": 2.930837},{
+"municipi": "Tremp", "comarca": "Pallars Jussà", "lat": 42.166918, "lon": 0.895897},{
+"municipi": "Ullà", "comarca": "Baix Empordà", "lat": 42.050814, "lon": 3.107742},{
+"municipi": "Ullastrell", "comarca": "Vallès Occidental", "lat": 41.526904, "lon": 1.956888},{
+"municipi": "Ullastret", "comarca": "Baix Empordà", "lat": 42.000763, "lon": 3.068398},{
+"municipi": "Ulldecona", "comarca": "Montsià", "lat": 40.598043, "lon": 0.448798},{
+"municipi": "Ulldemolins", "comarca": "Priorat", "lat": 41.322384, "lon": 0.876332},{
+"municipi": "Ultramort", "comarca": "Baix Empordà", "lat": 42.036643, "lon": 3.034512},{
+"municipi": "Urús", "comarca": "Cerdanya", "lat": 42.350634, "lon": 1.852099},{
+"municipi": "Vacarisses", "comarca": "Vallès Occidental", "lat": 41.605937, "lon": 1.918781},{
+"municipi": "Vall de Cardós", "comarca": "Pallars Sobirà", "lat": 42.563615, "lon": 1.227641},{
+"municipi": "Vall-llobrega", "comarca": "Baix Empordà", "lat": 41.880535, "lon": 3.126951},{
+"municipi": "Vallbona d'Anoia", "comarca": "Anoia", "lat": 41.519985, "lon": 1.709449},{
+"municipi": "Vallbona de les Monges", "comarca": "Urgell", "lat": 41.525049, "lon": 1.088921},{
+"municipi": "Vallcebre", "comarca": "Berguedà", "lat": 42.203333, "lon": 1.818586},{
+"municipi": "Vallclara", "comarca": "Conca de Barberà", "lat": 41.377205, "lon": 0.98207},{
+"municipi": "Vallfogona de Balaguer", "comarca": "Noguera", "lat": 41.752008, "lon": 0.816351},{
+"municipi": "Vallfogona de Ripollès", "comarca": "Ripollès", "lat": 42.197289, "lon": 2.30415},{
+"municipi": "Vallfogona de Riucorb", "comarca": "Conca de Barberà", "lat": 41.563097, "lon": 1.236229},{
+"municipi": "Vallgorguina", "comarca": "Vallès Oriental", "lat": 41.64726, "lon": 2.511523},{
+"municipi": "Vallirana", "comarca": "Baix Llobregat", "lat": 41.388056, "lon": 1.931881},{
+"municipi": "Vallmoll", "comarca": "Alt Camp", "lat": 41.242653, "lon": 1.248902},{
+"municipi": "Vallromanes", "comarca": "Vallès Oriental", "lat": 41.531843, "lon": 2.298354},{
+"municipi": "Valls", "comarca": "Alt Camp", "lat": 41.284305, "lon": 1.247624},{
+"municipi": "Vandellòs i l'Hospitalet de l'Infant", "comarca": "Baix Camp", "lat": 41.019924, "lon": 0.831528},{
+"municipi": "Veciana", "comarca": "Anoia", "lat": 41.655977, "lon": 1.488663},{
+"municipi": "Ventalló", "comarca": "Alt Empordà", "lat": 42.149371, "lon": 3.026901},{
+"municipi": "Verdú", "comarca": "Urgell", "lat": 41.610585, "lon": 1.14286},{
+"municipi": "Verges", "comarca": "Baix Empordà", "lat": 42.060434, "lon": 3.046672},{
+"municipi": "Vespella de Gaià", "comarca": "Tarragonès", "lat": 41.195539, "lon": 1.362829},{
+"municipi": "Vic", "comarca": "Osona", "lat": 41.929968, "lon": 2.254264},{
+"municipi": "Vidrà", "comarca": "Osona", "lat": 42.122732, "lon": 2.309781},{
+"municipi": "Vidreres", "comarca": "Selva", "lat": 41.789671, "lon": 2.780329},{
+"municipi": "Vielha e Mijaran", "comarca": "Aran", "lat": 42.701913, "lon": 0.795126},{
+"municipi": "Vila-rodona", "comarca": "Alt Camp", "lat": 41.310904, "lon": 1.358322},{
+"municipi": "Vila-sacra", "comarca": "Alt Empordà", "lat": 42.265455, "lon": 3.018439},{
+"municipi": "Vila-sana", "comarca": "Pla d'Urgell", "lat": 41.663554, "lon": 0.927471},{
+"municipi": "Vila-seca", "comarca": "Tarragonès", "lat": 41.110949, "lon": 1.144806},{
+"municipi": "Vilabella", "comarca": "Alt Camp", "lat": 41.246753, "lon": 1.329909},{
+"municipi": "Vilabertran", "comarca": "Alt Empordà", "lat": 42.283562, "lon": 2.979694},{
+"municipi": "Vilablareix", "comarca": "Gironès", "lat": 41.952774, "lon": 2.794042},{
+"municipi": "Vilada", "comarca": "Berguedà", "lat": 42.136867, "lon": 1.931743},{
+"municipi": "Viladamat", "comarca": "Alt Empordà", "lat": 42.132751, "lon": 3.073817},{
+"municipi": "Viladasens", "comarca": "Gironès", "lat": 42.095332, "lon": 2.9297},{
+"municipi": "Viladecans", "comarca": "Baix Llobregat", "lat": 41.315897, "lon": 2.019652},{
+"municipi": "Viladecavalls", "comarca": "Vallès Occidental", "lat": 41.55533, "lon": 1.954375},{
+"municipi": "Vilademuls", "comarca": "Pla de l'Estany", "lat": 42.138512, "lon": 2.887964},{
+"municipi": "Viladrau", "comarca": "Osona", "lat": 41.847691, "lon": 2.389945},{
+"municipi": "Vilafant", "comarca": "Alt Empordà", "lat": 42.246633, "lon": 2.937795},{
+"municipi": "Vilafranca del Penedès", "comarca": "Alt Penedès", "lat": 41.346498, "lon": 1.697223},{
+"municipi": "Vilagrassa", "comarca": "Urgell", "lat": 41.648243, "lon": 1.106432},{
+"municipi": "Vilajuïga", "comarca": "Alt Empordà", "lat": 42.327453, "lon": 3.094145},{
+"municipi": "Vilalba dels Arcs", "comarca": "Terra Alta", "lat": 41.121123, "lon": 0.410194},{
+"municipi": "Vilalba Sasserra", "comarca": "Vallès Oriental", "lat": 41.652859, "lon": 2.441121},{
+"municipi": "Vilaller", "comarca": "Alta Ribagorça", "lat": 42.476393, "lon": 0.717206},{
+"municipi": "Vilallonga de Ter", "comarca": "Ripollès", "lat": 42.33167, "lon": 2.312432},{
+"municipi": "Vilallonga del Camp", "comarca": "Tarragonès", "lat": 41.21137, "lon": 1.205917},{
+"municipi": "Vilamacolum", "comarca": "Alt Empordà", "lat": 42.19658, "lon": 3.056959},{
+"municipi": "Vilamalla", "comarca": "Alt Empordà", "lat": 42.217192, "lon": 2.970719},{
+"municipi": "Vilamaniscle", "comarca": "Alt Empordà", "lat": 42.375492, "lon": 3.067799},{
+"municipi": "Vilamòs", "comarca": "Aran", "lat": 42.747632, "lon": 0.72652},{
+"municipi": "Vilanant", "comarca": "Alt Empordà", "lat": 42.255002, "lon": 2.889154},{
+"municipi": "Vilanova d'Escornalbou", "comarca": "Baix Camp", "lat": 41.112967, "lon": 0.936623},{
+"municipi": "Vilanova de Bellpuig", "comarca": "Pla d'Urgell", "lat": 41.614793, "lon": 0.961223},{
+"municipi": "Vilanova de l'Aguda", "comarca": "Noguera", "lat": 41.910865, "lon": 1.252463},{
+"municipi": "Vilanova de la Barca", "comarca": "Segrià", "lat": 41.691061, "lon": 0.728767},{
+"municipi": "Vilanova de Meià", "comarca": "Noguera", "lat": 41.99558, "lon": 1.02347},{
+"municipi": "Vilanova de Prades", "comarca": "Conca de Barberà", "lat": 41.348084, "lon": 0.956408},{
+"municipi": "Vilanova de Sau", "comarca": "Osona", "lat": 41.947116, "lon": 2.384825},{
+"municipi": "Vilanova de Segrià", "comarca": "Segrià", "lat": 41.712529, "lon": 0.618738},{
+"municipi": "Vilanova del Camí", "comarca": "Anoia", "lat": 41.572259, "lon": 1.634199},{
+"municipi": "Vilanova del Vallès", "comarca": "Vallès Oriental", "lat": 41.554057, "lon": 2.288999},{
+"municipi": "Vilanova i la Geltrú", "comarca": "Garraf", "lat": 41.224111, "lon": 1.72618},{
+"municipi": "Vilaplana", "comarca": "Baix Camp", "lat": 41.228666, "lon": 1.033104},{
+"municipi": "Vilassar de Dalt", "comarca": "Maresme", "lat": 41.516991, "lon": 2.359477},{
+"municipi": "Vilassar de Mar", "comarca": "Maresme", "lat": 41.502389, "lon": 2.392487},{
+"municipi": "Vilaür", "comarca": "Alt Empordà", "lat": 42.143538, "lon": 2.953885},{
+"municipi": "Vilaverd", "comarca": "Conca de Barberà", "lat": 41.33687, "lon": 1.177353},{
+"municipi": "Vilobí d'Onyar", "comarca": "Selva", "lat": 41.888377, "lon": 2.742918},{
+"municipi": "Vilobí del Penedès", "comarca": "Alt Penedès", "lat": 41.390245, "lon": 1.663623},{
+"municipi": "Vilopriu", "comarca": "Baix Empordà", "lat": 42.104206, "lon": 2.992291},{
+"municipi": "Vimbodí i Poblet", "comarca": "Conca de Barberà", "lat": 41.400326, "lon": 1.051107},{
+"municipi": "Vinaixa", "comarca": "Garrigues", "lat": 41.428422, "lon": 0.975099},{
+"municipi": "Vinebre", "comarca": "Ribera d'Ebre", "lat": 41.184234, "lon": 0.590647},{
+"municipi": "Vinyols i els Arcs", "comarca": "Baix Camp", "lat": 41.113624, "lon": 1.039135},{
+"municipi": "Viver i Serrateix", "comarca": "Berguedà", "lat": 41.946729, "lon": 1.778623},{
+"municipi": "Xerta", "comarca": "Baix Ebre", "lat": 40.906817, "lon": 0.490652}
+]

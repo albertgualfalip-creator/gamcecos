@@ -38,6 +38,7 @@ Cada cas és un fitxer a `casos/` (llistat a `casos/index.json`) amb la carta d'
   `python3 scripts/build_units.py <REGISTRE_UNIC.xlsx> data/unitats.json`
 - `data/centres.json` es descarrega del portal de dades obertes (Equipaments de Catalunya):
   `cd scripts && python3 build_centres.py ../data/unitats.json ../data/centres.json`
+- `data/municipis.json` (els 949 municipis, amb comarca i coordenades) es descarrega del portal de dades obertes (dataset 9aju-tpwc); les instruccions són a `scripts/build_municipis.py`. Els municipis sense CAP prenen la zona del SEM del municipi amb CAP més proper.
 - `data/dea.json`: `cd scripts && python3 build_dea.py ../data/unitats.json ../data/dea.json`
 - `data/estadistiques_activacions.json` (només agregats, l'Excel original no es puja):
   `python3 scripts/build_stats.py <export1.xlsx> [<export2.xlsx> ...] data/estadistiques_activacions.json`

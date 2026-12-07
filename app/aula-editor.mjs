@@ -13,16 +13,34 @@ let editant = new Set();        // letters whose texts are being edited
 let visibles = SECCIONS.map(s => s.id);
 let contenidorActual = null, enCanvi = () => {};
 
-// Municipalities with a primary care centre, for the incident place and its real nearby units
+// Every municipality of Catalonia (data/municipis.json, Generalitat open data), for the incident place and its real
+// nearby units. Those with a primary care centre take its SEM zone; the others, the zone of the nearest one.
+const normal = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/’/g, "'");
+const normals = new Map();
 export async function carregaMunicipis(llista) {
-  const centres = await fetch('/data/centres.json').then(r => (r.ok ? r.json() : Promise.reject(r.status)));
+  const [centres, tots] = await Promise.all([
+    fetch('/data/centres.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))),
+    fetch('/data/municipis.json').then(r => (r.ok ? r.json() : [])).catch(() => []),
+  ]);
   for (const c of centres.filter(x => x.tipus === 'CAP' && x.municipi)) {
     if (!municipis.has(c.municipi)) municipis.set(c.municipi, { municipi: c.municipi, zona: c.subzona || c.regio, lat: c.lat, lon: c.lon });
   }
-  $(llista).innerHTML = [...municipis.keys()].sort((a, b) => a.localeCompare(b, 'ca')).map(m => `<option value="${esc(m)}">`).join('');
+  const ambCap = [...municipis.values()];
+  for (const m of municipis.values()) normals.set(normal(m.municipi), m);
+  const km2 = (a, b) => ((a.lat - b.lat) * 111) ** 2 + ((a.lon - b.lon) * 83) ** 2;
+  for (const m of tots) {
+    if (normals.has(normal(m.municipi))) { normals.get(normal(m.municipi)).comarca = m.comarca; continue; }
+    const proper = ambCap.reduce((a, b) => (km2(b, m) < km2(a, m) ? b : a), ambCap[0]);
+    const nou = { municipi: m.municipi, zona: proper?.zona || m.comarca, comarca: m.comarca, lat: m.lat, lon: m.lon };
+    municipis.set(m.municipi, nou);
+    normals.set(normal(m.municipi), nou);
+  }
+  $(llista).innerHTML = [...municipis.values()].sort((a, b) => a.municipi.localeCompare(b.municipi, 'ca'))
+    .map(m => `<option value="${esc(m.municipi)}">${esc(m.comarca || '')}</option>`).join('');
 }
 
-export const lloc = nom => municipis.get(String(nom || '').trim()) || null;
+// Exact name, or the same one with other capitals or accents ("tarres" → Tarrés)
+export const lloc = nom => municipis.get(String(nom || '').trim()) || normals.get(normal(nom)) || null;
 
 // The tutor's base questioning, if there is one saved on the server
 export async function carregaInterrogatori() {
