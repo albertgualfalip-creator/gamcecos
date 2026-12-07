@@ -57,7 +57,7 @@ Es pot llançar a mà des de la pestanya *Actions → Desplega al VPS → Run wo
 | Variable | Per a què serveix | Per defecte |
 |---|---|---|
 | `PORT` | Port on escolta | `8080` |
-| `GAMCECOS_CLAU` | Contrasenya per a la pantalla de la sala i les dades. La pàgina de vot només demana el codi de sala | sense contrasenya |
+| `GAMCECOS_CLAU` | Contrasenya de la zona del formador (preparar i dirigir els jocs). Els candidats no la necessiten: entren a la pàgina d'inici amb el codi de 4 lletres (classe de consultoria, joc UCT o guàrdia simulada, on trien el rol) | sense contrasenya |
 
 ## Opció 1: Node.js directament
 

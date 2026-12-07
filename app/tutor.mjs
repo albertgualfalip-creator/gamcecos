@@ -50,6 +50,7 @@ async function creaGuardia() {
   f.hidden = true;
   $('panell').hidden = false;
   $('codi').textContent = codi;
+  $('entra-candidats').innerHTML = `Els candidats entren a <b>${esc(location.host)}</b> amb aquest codi i trien el rol`;
   $('enllac-uct').href = `/uct?sala=${codi}`;
   $('enllac-consultor').href = `/consultor?sala=${codi}`;
   $('enllac-cap').href = `/cap?sala=${codi}`;

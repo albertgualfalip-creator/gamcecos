@@ -888,3 +888,13 @@ body.ju-ample .ju-contingut { max-width: none; }
 }
 .leaflet-tooltip-bottom.chr-etiqueta::before { border-top-color: transparent; border-bottom-color: #1b2f5a; }
 .leaflet-tooltip-bottom.chr-etiqueta.acceptable::before { border-bottom-color: #c98a00; } .leaflet-tooltip-bottom.chr-etiqueta.error::before { border-bottom-color: #e3261b; }
+.entra-gran { padding: 1.4rem 1.6rem; }
+.entra-gran input { font-size: 2rem; }
+.entra-nota { margin: 0; font-size: .9rem; }
+.titol-formador { margin: 2rem 0 .2rem; text-align: left; }
+.portada > .titol-formador + .suau { text-align: left; margin-top: 0; }
+.bloc-inici { display: flex; flex-direction: column; }
+.bloc-inici .rols { grid-template-columns: 1fr 1fr; }
+.bloc-inici .mes { margin: .6rem 0 0; font-size: .9rem; }
+.tria-rol { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; text-align: left; }
+.tria-rol .rol-targeta { cursor: pointer; }

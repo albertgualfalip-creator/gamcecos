@@ -11,44 +11,40 @@
   <h1>GamCECOS</h1>
   <p class="suau">Formació per a la sala de coordinació.</p>
 
-  <form class="entra-alumne" action="/codi" method="get">
-    <label for="codi-alumne"><b>Sóc alumne</b> <span class="suau">· escriu el codi que surt al projector</span></label>
-    <div><input id="codi-alumne" name="codi" maxlength="4" required autocomplete="off" autocapitalize="characters" placeholder="ABCD" pattern="[A-Za-z]{4}">
+  <form class="entra-alumne entra-gran" action="/codi" method="get">
+    <label for="codi-alumne"><b>Candidats: entreu amb el codi</b> <span class="suau">· el que surt a la pantalla del formador</span></label>
+    <div><input id="codi-alumne" name="codi" maxlength="4" required autocomplete="off" autocapitalize="characters" placeholder="ABCD" pattern="[A-Za-z]{4}" autofocus>
     <button class="boto gran-boto">Entrar ▶</button></div>
-    <p class="error" id="error-codi" hidden>No hi ha cap classe ni partida amb aquest codi. Revisa'l al projector.</p>
+    <p class="error" id="error-codi" hidden>No hi ha cap joc obert amb aquest codi. Revisa'l a la pantalla del formador.</p>
+    <p class="suau entra-nota">Serveix per a tots els jocs: consultoria, UCT i guàrdia simulada. Des de l'ordinador també podeu escriure l'adreça amb el codi, per exemple <b><span class="host"></span>/ABCD</b>.</p>
   </form>
 
+  <h2 class="titol-formador">Formadors</h2>
+  <p class="suau">Trieu el joc: «Començar» obre el codi per als candidats i «Preparar» és per editar els casos abans.</p>
   <div class="blocs-inici">
     <section class="bloc-inici">
       <h2>📞 Consultoria</h2>
-      <p class="suau">Classe amb casos: escolten la trucada o llegeixen la carta i valoren, posen el nivell i decideixen el recurs.</p>
+      <p class="suau">Escolten la trucada o llegeixen la carta, valoren, posen el nivell i decideixen el recurs.</p>
       <div class="rols">
-        <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Posa els casos un a un; el projector mostra el QR i els resultats.</span></a>
-        <a class="rol-targeta" href="/aula-admin"><b>✎ Preparar casos</b><span>Gravacions, cartes, escenaris, perfils i respostes.</span></a>
-        <a class="rol-targeta" href="/presentacio"><b>Explicar el joc</b><span>Presentació pas a pas per començar.</span></a>
+        <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Començar</b><span>Posa els casos un a un.</span></a>
+        <a class="rol-targeta" href="/aula-admin"><b>✎ Preparar</b><span>Casos, perfils i respostes.</span></a>
       </div>
+      <p class="mes"><a href="/presentacio">Presentació per explicar el joc</a></p>
     </section>
     <section class="bloc-inici">
       <h2>🚑 UCT</h2>
-      <p class="suau">Entra un incident amb la carta i el municipi: en pocs segons decideixen quines unitats activen al mapa i si demanen el HEMS.</p>
+      <p class="suau">Entra un incident amb la carta i el municipi: decideixen en pocs segons quines unitats activen i si demanen el HEMS.</p>
       <div class="rols">
-        <a class="rol-targeta destacada" href="/joc-uct"><b>▶ Fer una partida</b><span>Tria els incidents i llança'ls; puntuen l'encert i la rapidesa.</span></a>
-        <a class="rol-targeta" href="/incidents-uct"><b>✎ Preparar incidents</b><span>Carta, municipi i unitats correctes.</span></a>
+        <a class="rol-targeta destacada" href="/joc-uct"><b>▶ Començar</b><span>Tria els incidents i llança'ls.</span></a>
+        <a class="rol-targeta" href="/incidents-uct"><b>✎ Preparar</b><span>Carta, municipi i unitats.</span></a>
       </div>
     </section>
     <section class="bloc-inici">
       <h2>🏥 Guàrdia simulada</h2>
-      <p class="suau">Una guàrdia en temps real: el tutor la dirigeix i cada alumne fa un rol.</p>
+      <p class="suau">Una guàrdia en temps real: cada candidat fa un rol (consultor, UCT, cap de torn) i el formador la dirigeix.</p>
       <div class="rols">
-        <a class="rol-targeta destacada" href="/tutor"><b>▶ Dirigir la guàrdia</b><span>Preparar-la i posar incidents.</span></a>
-        <a class="rol-targeta" href="/editor"><b>✎ Casos de la guàrdia</b><span>Editar els incidents.</span></a>
-      </div>
-      <p class="suau rols-titol">Rols durant la guàrdia</p>
-      <div class="rols rols-petits">
-        <a class="rol-targeta" href="/uct"><b>UCT</b></a>
-        <a class="rol-targeta" href="/consultor"><b>Consultor</b></a>
-        <a class="rol-targeta" href="/cap"><b>Cap de torn</b></a>
-        <a class="rol-targeta" href="/vota"><b>Públic</b></a>
+        <a class="rol-targeta destacada" href="/tutor"><b>▶ Començar</b><span>Prepara la guàrdia i posa incidents.</span></a>
+        <a class="rol-targeta" href="/editor"><b>✎ Preparar</b><span>Casos de la guàrdia.</span></a>
       </div>
     </section>
   </div>
@@ -56,6 +52,7 @@
 <script>
 document.querySelector('.entra-alumne').onsubmit = e => { const i = e.target.codi; i.value = i.value.trim().toUpperCase(); };
 if (new URLSearchParams(location.search).has('error')) document.getElementById('error-codi').hidden = false;
+document.querySelector('.host').textContent = location.host;
 </script>
 </body>
 </html>

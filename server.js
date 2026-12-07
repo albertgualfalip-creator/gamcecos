@@ -26,7 +26,10 @@ const OBERT_SENSE_CLAU = new Set(['/app/index.html', '/app/vota.html', '/app/vot
   '/api/aula/estat', '/api/aula/resposta',
   // UCT game: the players' screen and the shared map, without password
   '/app/uct-alumne.html', '/app/uct-alumne.mjs', '/app/mapa-chronos.mjs', '/app/vendor/leaflet/leaflet.js', '/app/vendor/leaflet/leaflet.css',
-  '/api/uct/estat', '/api/uct/entra', '/api/uct/resposta']);
+  '/api/uct/estat', '/api/uct/entra', '/api/uct/resposta',
+  // Simulated shift: candidates join their role with the shift code only (the code is their key to that shift)
+  '/app/entra.html', '/app/uct.html', '/app/uct.mjs', '/app/consultor.html', '/app/consultor.mjs', '/app/cap.html', '/app/cap.mjs',
+  '/app/territori.mjs', '/app/motor.mjs', '/app/vendor/qrcodejs/qrcode.min.js', '/data/unitats.json']);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const CADUCITAT_SALA_MS = 12 * 3600 * 1000;
@@ -65,7 +68,7 @@ function nouCodi(ocupats) {
 }
 
 function novaSala(config) {
-  const codi = nouCodi(sales);
+  const codi = nouCodi(codisOcupats);
   sales.set(codi, { joc: new Guardia(config, dades), pas: null, pasTancat: 0, vots: new Map(), noms: new Map(), punts: new Map(), clients: new Map(), activa: Date.now() });
   return codi;
 }
@@ -148,11 +151,12 @@ function teClau(req) {
   return valor.length === esperat.length && crypto.timingSafeEqual(valor, esperat);
 }
 
-function paginaClau(res, error) {
+function paginaClau(res, error, desti = '/') {
   res.writeHead(error ? 401 : 200, { 'Content-Type': TYPES['.html'] });
   res.end(`<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GamCECOS</title><link rel="stylesheet" href="/app/estil.css"></head><body>
-<form class="formulari panell" method="post" action="/entra"><h1>GamCECOS</h1>
+<form class="formulari panell" method="post" action="/entra"><h1>GamCECOS</h1><p class="suau">Zona del formador. Els candidats entren amb el codi a la <a href="/">pàgina d'inici</a>.</p>
+<input type="hidden" name="desti" value="${desti.replace(/[&<>"]/g, '')}">
 <label>Contrasenya <input type="password" name="clau" autofocus></label>
 ${error ? '<p style="color:var(--perillosa)">Contrasenya incorrecta</p>' : ''}<button class="boto">Entrar</button></form></body></html>`);
 }
@@ -221,7 +225,7 @@ async function api(req, res, ruta, params) {
 
   if (ruta === '/api/events') {
     const rol = ROLS.includes(params.get('rol')) ? params.get('rol') : 'public';
-    if (rol !== 'public' && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
+    if (rol === 'tutor' && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write(`:${' '.repeat(2048)}\n\n`);   // padding: some proxies hold the stream until they have a few KB
     sala.clients.set(res, rol);
@@ -236,7 +240,7 @@ async function api(req, res, ruta, params) {
   // Same data as the event stream, for screens whose stream is held back on the way (they ask every second)
   if (ruta === '/api/estat') {
     const rol = ROLS.includes(params.get('rol')) ? params.get('rol') : 'public';
-    if (rol !== 'public' && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
+    if (rol === 'tutor' && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
     return json(res, 200, { pas: sala.pas, vots: recompte(sala), classificacio: classificacio(sala), ...(rol !== 'public' ? { vista: sala.joc.vista(rol) } : {}) });
   }
   if (ruta === '/api/punts') {
@@ -254,10 +258,10 @@ async function api(req, res, ruta, params) {
     return json(res, 200, { ok: true });
   }
 
-  if (!autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
   if (ruta === '/api/config') return json(res, 200, { config: sala.joc.config });
   if (ruta === '/api/accio' && req.method === 'POST') {
     if (!['uct', 'consultor', 'cap', 'tutor'].includes(cos.rol)) return json(res, 400, { error: 'Rol desconegut' });
+    if (cos.rol === 'tutor' && !autoritzat) return json(res, 401, { error: 'Cal contrasenya' });
     const error = sala.joc.accio(cos.rol, cos.accio || {});
     actualitzaVot(sala);
     emetVistes(sala);
@@ -538,23 +542,28 @@ async function arrenca() {
     // Short link for computers: the address and the class code (e.g. /ABCD) open the student screen
     const codiCurt = /^\/([a-z]{4})\/?$/i.exec(ruta)?.[1].toUpperCase();
     if (codiCurt && aules.has(codiCurt)) { res.writeHead(302, { Location: `/app/aula.html?codi=${codiCurt}` }); return res.end(); }
+    if (codiCurt && sales.has(codiCurt)) { res.writeHead(302, { Location: `/app/entra.html?sala=${codiCurt}` }); return res.end(); }
     if (codiCurt && partidesUct.has(codiCurt)) { res.writeHead(302, { Location: `/app/uct-alumne.html?codi=${codiCurt}` }); return res.end(); }
     // The entry box of the home page: whichever game has the code
     if (ruta === '/codi') {
       const c = String(url.searchParams.get('codi') || '').trim().toUpperCase();
-      const desti = aules.has(c) ? `/app/aula.html?codi=${c}` : partidesUct.has(c) ? `/app/uct-alumne.html?codi=${c}` : `/app/index.html?error=1`;
+      const desti = aules.has(c) ? `/app/aula.html?codi=${c}` : partidesUct.has(c) ? `/app/uct-alumne.html?codi=${c}`
+        : sales.has(c) ? `/app/entra.html?sala=${c}` : `/app/index.html?error=1`;
       res.writeHead(302, { Location: desti });
       return res.end();
     }
     if (ruta === '/entra' && req.method === 'POST') {
-      const clau = new URLSearchParams(await llegeixCos(req, 1e4)).get('clau') || '';
-      if (clau !== CLAU) return paginaClau(res, true);
-      res.writeHead(302, { 'Set-Cookie': `gamcecos=${encodeURIComponent(clau)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`, Location: '/' });
+      const form = new URLSearchParams(await llegeixCos(req, 1e4));
+      const clau = form.get('clau') || '';
+      // Back to the page that asked for the password (only a path of this site)
+      const desti = /^\/(?!\/)[\w\-./?=&%]*$/.test(form.get('desti') || '') ? form.get('desti') : '/';
+      if (clau !== CLAU) return paginaClau(res, true, desti);
+      res.writeHead(302, { 'Set-Cookie': `gamcecos=${encodeURIComponent(clau)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200`, Location: desti });
       return res.end();
     }
     if (ruta.startsWith('/api/')) return api(req, res, ruta, url.searchParams).catch(e => json(res, 500, { error: e.message }));
     if (!OBERT_SENSE_CLAU.has(ruta) && !teClau(req)) {
-      return ruta.startsWith('/data/') ? json(res, 401, { error: 'Cal contrasenya' }) : paginaClau(res, false);
+      return ruta.startsWith('/data/') ? json(res, 401, { error: 'Cal contrasenya' }) : paginaClau(res, false, ruta + url.search);
     }
     estatic(res, ruta);
   }).listen(PORT, HOST, () => console.log(`GamCECOS a http://localhost:${PORT}${CLAU ? ' (amb contrasenya)' : ''}`));

@@ -3,7 +3,9 @@ export const $ = id => document.getElementById(id);
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let audio = null;
-export const desbloquejaAudio = () => { audio ??= new AudioContext(); };
+export const desbloquejaAudio = () => { audio ??= new AudioContext(); if (audio.state === 'suspended') audio.resume(); };
+// Entering straight from the code, sounds start with the first click or key on the page
+if (typeof window !== 'undefined') for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, desbloquejaAudio, { once: true });
 
 // Short synthetic sounds: phone ring, radio blip and alert
 export function so(tipus) {
@@ -89,15 +91,17 @@ export function entrada(formulari, onEntra) {
   const parametre = new URLSearchParams(location.search).get('sala');
   if (parametre) formulari.sala.value = parametre.toUpperCase();
   formulari.onsubmit = async e => {
-    e.preventDefault();
+    e?.preventDefault();
     desbloquejaAudio();
     const codi = formulari.sala.value.trim().toUpperCase();
     const r = await fetch(`/api/config?sala=${codi}`);
-    if (!r.ok) { formulari.querySelector('.error').textContent = r.status === 404 ? 'No existeix cap guàrdia amb aquest codi.' : 'Cal entrar amb la contrasenya.'; return; }
+    if (!r.ok) { formulari.querySelector('.error').textContent = r.status === 404 ? 'No existeix cap guàrdia amb aquest codi.' : 'No s\'ha pogut entrar.'; return; }
     history.replaceState(null, '', `?sala=${codi}`);
     formulari.hidden = true;
     onEntra(codi, (await r.json()).config);
   };
+  // Coming with the code (from the entry page): straight in
+  if (parametre) formulari.onsubmit();
 }
 
 export const ETIQUETA = { optima: 'Òptima', acceptable: 'Acceptable', suboptima: 'Subòptima', perillosa: 'Perillosa' };

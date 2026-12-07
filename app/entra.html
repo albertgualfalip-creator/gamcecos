@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GamCECOS · Guàrdia simulada</title>
+<link rel="stylesheet" href="estil.css">
+</head>
+<body>
+<main class="portada">
+  <h1>Guàrdia simulada · <span id="codi"></span></h1>
+  <p class="suau">Tria el rol que t'ha dit el formador.</p>
+  <div class="tria-rol">
+    <a class="rol-targeta destacada" data-rol="consultor"><b>📞 Consultor</b><span>Trucades, valoració, nivell i trasllat.</span></a>
+    <a class="rol-targeta destacada" data-rol="uct"><b>🚑 UCT</b><span>Incidents, mapa i activació de recursos.</span></a>
+    <a class="rol-targeta" data-rol="cap"><b>Cap de torn</b><span>Cobertura del territori i moviments.</span></a>
+    <a class="rol-targeta" data-rol="vota"><b>Públic</b><span>Votar les decisions des del mòbil.</span></a>
+  </div>
+  <p><a href="/">← Tornar a l'inici</a></p>
+</main>
+<script>
+const sala = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
+if (!sala) location.href = '/';
+document.getElementById('codi').textContent = sala;
+document.querySelectorAll('[data-rol]').forEach(a => { a.href = `/${a.dataset.rol}?sala=${sala}`; });
+</script>
+</body>
+</html>
