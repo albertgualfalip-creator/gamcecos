@@ -923,3 +923,6 @@ body.ju-ample .ju-contingut { max-width: none; }
 .ju-peticions .ju-hems { padding: .5rem .4rem; font-size: .9rem; }
 .ju-peticions .ju-hems:disabled { opacity: .4; cursor: not-allowed; border-style: dotted; }
 .peticio-editor { grid-template-columns: 5rem 1fr 5rem 12rem auto; }
+.chr-incident.mobil { cursor: grab; }
+.chr-incident.mobil:active { cursor: grabbing; }
+.ju-nota-mapa { margin: .2rem 0 .4rem; }

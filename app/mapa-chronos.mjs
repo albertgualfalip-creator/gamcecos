@@ -33,9 +33,15 @@ const RAFAGA = '<svg viewBox="0 0 40 40" width="30" height="30"><polygon fill="#
   + Array.from({ length: 24 }, (_, i) => { const r = i % 2 ? 11 : 19, a = (i * Math.PI) / 12; return `${(20 + r * Math.sin(a)).toFixed(1)},${(20 - r * Math.cos(a)).toFixed(1)}`; }).join(' ')
   + '"/></svg>';
 
-export function pintaIncident(mapa, lloc) {
-  return L.marker([lloc.lat, lloc.lon], { zIndexOffset: 1000, interactive: false,
-    icon: L.divIcon({ className: 'chr-incident', iconSize: [30, 30], iconAnchor: [15, 15], html: RAFAGA }) }).addTo(mapa);
+// With "arrossega" (incident editor) the tutor can drag it to the exact place; it is called with the new point
+export function pintaIncident(mapa, lloc, { arrossega } = {}) {
+  const marca = L.marker([lloc.lat, lloc.lon], { zIndexOffset: 1000, interactive: !!arrossega, draggable: !!arrossega,
+    icon: L.divIcon({ className: `chr-incident${arrossega ? ' mobil' : ''}`, iconSize: [30, 30], iconAnchor: [15, 15], html: RAFAGA }) }).addTo(mapa);
+  if (arrossega) {
+    marca.bindTooltip('Arrossegueu-me fins al lloc exacte de l\'incident', { direction: 'top', offset: [0, -14] });
+    marca.on('dragend', () => { const p = marca.getLatLng(); arrossega({ lat: Number(p.lat.toFixed(6)), lon: Number(p.lng.toFixed(6)) }); });
+  }
+  return marca;
 }
 
 export function pintaHospitals(mapa, hospitals = []) {

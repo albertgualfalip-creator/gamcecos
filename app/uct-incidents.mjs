@@ -125,6 +125,11 @@ function obre(i) {
   $('estat-desat').textContent = i.id ? '' : 'Sense desar';
   $('error').textContent = '';
   llista();
+  // A saved point away from the municipality's centre: the tutor had dragged the star there
+  const centre = lloc(i.lloc?.municipi);
+  punt = i.lloc && centre && (Math.abs(centre.lat - i.lloc.lat) > 1e-5 || Math.abs(centre.lon - i.lloc.lon) > 1e-5) ? { lat: i.lloc.lat, lon: i.lloc.lon } : null;
+  $('centra-incident').hidden = !punt;
+  reenquadra = true;
   carregaUnitats();
 }
 
@@ -137,7 +142,7 @@ function pintaRespostes() {
     ${Object.entries(GRUPS).map(([g, d]) => `<label title="${esc(d.nom)}">${esc(g)} <input type="number" min="0" max="${d.max}" value="${r[g] || 0}" data-g="${g}" class="petit"></label>`).join('')}
     ${respostes.length > 1 ? '<button type="button" class="boto-petit perill" data-treu-r title="Treure aquesta alternativa">✕</button>' : ''}</div>`).join('');
   $('respostes').querySelectorAll('[data-treu-r]').forEach(b => b.onclick = () => {
-    respostes.splice(Number(b.closest('[data-r]').dataset.r), 1); modificat(); pintaRespostes(); pintaMapa(lloc(f.municipi.value));
+    respostes.splice(Number(b.closest('[data-r]').dataset.r), 1); modificat(); pintaRespostes(); pintaMapa(llocActual());
   });
   $('afegeix-resposta').hidden = respostes.length >= MAX_ALTERNATIVES;
 }
@@ -145,9 +150,9 @@ $('respostes').addEventListener('input', e => {
   const g = e.target.dataset.g;
   if (!g) return;
   respostes[Number(e.target.closest('[data-r]').dataset.r)][g] = Number(e.target.value) || 0;
-  pintaMapa(lloc(f.municipi.value));
+  pintaMapa(llocActual());
 });
-$('afegeix-resposta').onclick = () => { respostes.push({ SVB: 1 }); modificat(); pintaRespostes(); pintaMapa(lloc(f.municipi.value)); };
+$('afegeix-resposta').onclick = () => { respostes.push({ SVB: 1 }); modificat(); pintaRespostes(); pintaMapa(llocActual()); };
 // Preview: the right units of each alternative, with the units the tutor set busy
 const calculaSolucions = () => {
   const lliures = candidates.map(u => ({ ...u, ocupada: estatsAuto.get(u.indicatiu) === 'ocupada' }));
@@ -155,9 +160,22 @@ const calculaSolucions = () => {
 };
 const alternativesDe = id => solucions.map((s, i) => (s.correctes.includes(id) ? i + 1 : 0)).filter(Boolean);
 
+// Place of the incident: the municipality, at the point where the tutor dragged the star (if they did)
+let punt = null, vista = null, reenquadra = true;
+function llocActual() {
+  const l = lloc(f.municipi.value);
+  return l && punt ? { ...l, ...punt } : l;
+}
+function mouIncident(p) {
+  punt = p;
+  modificat();
+  $('centra-incident').hidden = false;
+  carregaUnitats();
+}
+
 // Nearby units of the municipality, then the map and the list
 async function carregaUnitats() {
-  const l = lloc(f.municipi.value);
+  const l = llocActual();
   if (!l) { candidates = []; pintaMapa(null); return; }
   const r = await fetch('/api/uct/unitats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lloc: l, hora: f.hora.value }) });
   candidates = (await r.json()).unitats;
@@ -176,18 +194,19 @@ const AUTO = { '': 'Atzar', lliure: 'Sempre lliure', ocupada: 'Ocupada' };
 function canviaAuto(id, e) {
   if (e) estatsAuto.set(id, e); else estatsAuto.delete(id);
   modificat();
-  pintaMapa(lloc(f.municipi.value));
+  pintaMapa(llocActual());
 }
 
 function pintaMapa(l) {
   document.querySelectorAll('.nomes-auto').forEach(el => { el.hidden = mode() !== 'auto'; });
   document.querySelectorAll('.nomes-manual').forEach(el => { el.hidden = mode() !== 'manual'; });
   calculaSolucions();
-  if (mapa) { mapa.remove(); mapa = null; }
+  // Redrawing the same incident keeps the view (zoom and position) the tutor had
+  if (mapa) { vista = { centre: mapa.getCenter(), zoom: mapa.getZoom() }; mapa.remove(); mapa = null; }
   if (!l) { $('mapa').innerHTML = '<p class="suau">Trieu el municipi per veure les unitats.</p>'; $('taula').innerHTML = ''; return; }
   $('mapa').innerHTML = '';
   mapa = nouMapa('mapa');
-  pintaIncident(mapa, l);
+  pintaIncident(mapa, l, { arrossega: mouIncident });
   const manual = mode() === 'manual';
   const marques = pintaUnitats(mapa, candidates.map(u => ({ ...u, ocupada: estatDe(u) === 'ocupada' })), { onClick: manual ? id => {
     const ara = estat.get(id) || 'fora';
@@ -197,7 +216,8 @@ function pintaMapa(l) {
     const e = estatDe(u);
     marques.get(u.indicatiu).posa(e === 'fora' ? 'fora' : e === 'lliure' || e === 'ocupada' ? '' : e, ['correcta', 'acceptable'].includes(e));
   }
-  enquadra(mapa, l, candidates, 8);
+  if (reenquadra || !vista) enquadra(mapa, l, candidates, 8); else mapa.setView(vista.centre, vista.zoom, { animate: false });
+  reenquadra = false;
   $('taula').innerHTML = `<table class="mini"><tr><th>Unitat</th><th>Tipus</th><th>Base</th><th>ETA</th><th>Estat</th></tr>
     ${candidates.map(u => { const e = estatDe(u); return `<tr class="ju-fila-${e}"><td><span class="chr-unitat petita">${LLETRA[u.tipus] || '?'}</span> <b>${esc(u.indicatiu)}</b></td><td>${esc(u.tipus)}</td><td>${esc(u.base)}</td><td>${u.eta}'</td>
       <td>${manual ? `<select data-u="${esc(u.indicatiu)}">${CICLE.map(x => `<option value="${x}" ${x === e ? 'selected' : ''}>${NOM_ESTAT[x]}</option>`).join('')}</select>`
@@ -209,14 +229,14 @@ function pintaMapa(l) {
 function canvia(id, e) {
   if (e === 'fora') estat.delete(id); else estat.set(id, e);
   modificat();
-  pintaMapa(lloc(f.municipi.value));
+  pintaMapa(llocActual());
 }
 
 function modificat() { canvis = true; $('estat-desat').textContent = 'Canvis sense desar'; }
 
 function incident() {
   return {
-    id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), peticions: valorsPeticions(),
+    id: actual.id, titol: f.titol.value, lloc: llocActual(), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), peticions: valorsPeticions(),
     mode: mode(), respostes: respostes.map(r => ({ ...r })),
     unitats: mode() === 'manual' ? [...estat].map(([indicatiu, e]) => ({ indicatiu, estat: e })) : [],
     estats: mode() === 'auto' ? Object.fromEntries(estatsAuto) : {}, atzar: f.atzar.checked,
@@ -226,12 +246,13 @@ function incident() {
 
 f.addEventListener('input', () => modificat());
 f.addEventListener('change', e => {
+  if (e.target.name === 'municipi') { punt = null; reenquadra = true; $('centra-incident').hidden = true; }
   if (['municipi', 'hora'].includes(e.target.name)) carregaUnitats();
-  if (e.target.name === 'atzar') pintaMapa(lloc(f.municipi.value));
+  if (e.target.name === 'atzar') pintaMapa(llocActual());
   if (e.target.name === 'mode') {
     // Going to manual starts from the automatic answer, so there is little to mark
     if (mode() === 'manual' && !estat.size) for (const u of candidates.slice(0, 12)) estat.set(u.indicatiu, solucions[0]?.correctes.includes(u.indicatiu) ? 'correcta' : 'lliure');
-    pintaMapa(lloc(f.municipi.value));
+    pintaMapa(llocActual());
   }
 });
 
@@ -247,6 +268,7 @@ f.onsubmit = async e => {
   obre(incidents.find(i => i.id === d.incident.id));
   $('estat-desat').textContent = 'Desat ✓';
 };
+$('centra-incident').onclick = () => { punt = null; modificat(); $('centra-incident').hidden = true; carregaUnitats(); };
 $('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, mode: 'auto', respostes: [{ SVA: 1, SVB: 1 }] }); };
 $('duplica').onclick = () => { obre({ ...incident(), id: null, titol: `${f.titol.value} (còpia)` }); modificat(); };
 $('esborra').onclick = async () => {
