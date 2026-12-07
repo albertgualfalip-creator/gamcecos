@@ -63,11 +63,13 @@ export function llistaPanells(v, mostra) {
       correcte: mostra && (v.config.nivells?.length ? v.config.nivells.includes(n) : v.config.nivell === n), classe: `n${n}` })))),
     mostra && v.config.explicacio && panell('💬 Per què', `<p>${esc(v.config.explicacio)}</p>`),
     opcions && (f.recursos || f.activacio) && panell('🚑 Decisió de recursos', Object.keys(d.opcions || {}).length ? barresOpcions() : ''),
-    !opcions && f.recursos && v.config.tipus === 'carta' && panell('Hi envien recurs?', barres([{ text: 'Sí', n: d.envien.si, correcte: mostra && calRecurs }, { text: 'No', n: d.envien.no, correcte: mostra && !calRecurs }])),
+    v.config.tipus === 'uct' && panell('🚁 Petició de HEMS', barres([{ text: 'Sol·licitat', n: d.hems?.si || 0, correcte: mostra && (v.correcte.hems?.[1] || 0) > 0 },
+      { text: 'No sol·licitat', n: d.hems?.no || 0, correcte: mostra && !(v.correcte.hems?.[0] > 0) }])),
+    !opcions && f.recursos && ['carta', 'uct'].includes(v.config.tipus) && panell('Hi envien recurs?', barres([{ text: 'Sí', n: d.envien.si, correcte: mostra && calRecurs }, { text: 'No', n: d.envien.no, correcte: mostra && !calRecurs }])),
     !opcions && f.recursos && panell('🚑 Quants de cada tipus', Object.keys(d.composicio).length ? composicio + proposta : ''),
     !opcions && f.recursos && panell('Unitats més triades', Object.keys(d.unitats).length ? unitats : ''),
     f.activacio && panell('🚑 Quan han activat el recurs', tempsActivacio(d)),
-    !f.activacio && panell('⏱ Temps per respondre', d.temps.length ? trams(d.temps.map(x => x.t)) : ''),
+    !f.activacio && panell(v.config.tipus === 'uct' ? `⏱ Temps per decidir (objectiu ${v.config.objectiu} s)` : '⏱ Temps per respondre', d.temps.length ? trams(d.temps.map(x => x.t)) : ''),
   ].filter(Boolean);
 }
 
@@ -121,6 +123,7 @@ function resum(v) {
   const opcions = c.assignacio === 'opcions';
   if (opcions && (f.recursos || f.activacio)) encerts.push(['Decisió de recursos òptima', c.opcionsRecurs.filter(o => o.valoracio === 'optima').reduce((n, o) => n + (d.opcions?.[o.id] || 0), 0)]);
   else if (f.recursos) encerts.push(['Recursos adequats', Object.entries(d.composicio).reduce((n, [text, k]) => n + (d.composicioDins?.[text] ? k : 0), 0)]);
+  if (c.tipus === 'uct') encerts.push([`Han decidit en ${c.objectiu} s o menys`, d.temps.filter(x => x.t <= c.objectiu).length]);
   if (f.activacio) encerts.push(['Han activat abans d\'acabar', d.activacio.filter(a => a.abansValoracio).length]);
   const mitjana = v.classificacio.length ? Math.round((100 * v.classificacio.reduce((n, x) => n + x.punts / Math.max(1, x.maxim), 0)) / v.classificacio.length) : null;
   const maniobres = c.xabcde.flatMap(l => l.items.filter(it => it.seccio === 'maniobres' && (it.correcte || it.valor)).map(it => ({ ...it, lletra: l.lletra })));

@@ -6,8 +6,8 @@ import { obreInterrogatori, desaInterrogatori, restauraInterrogatori } from './a
 import { OPCIONS_RECURS } from './motor.mjs';
 
 const FASES = ['escolta', 'preguntes', 'instruccio', 'nivell', 'recursos', 'activacio'];
-const PER_DEFECTE = { veu: FASES, carta: ['recursos'], escenari: [] };
-const TIPUS = { veu: '🔊 Gravació', carta: '📄 Carta del 112', escenari: '👥 Escenari en equip' };
+const PER_DEFECTE = { veu: FASES, carta: ['recursos'], escenari: [], uct: ['recursos'] };
+const TIPUS = { veu: '🔊 Gravació', carta: '📄 Carta del 112', escenari: '👥 Escenari en equip', uct: '🚑 Activació UCT' };
 const NOM_CAT = { SVA: 'SVA', SVB: 'SVB', HEMS: 'Helicòpter' };
 // The XABCDE sections each screen uses
 const SECCIONS_FASE = { escolta: ['signes', 'noavaluable'], preguntes: ['anamnesi'], instruccio: ['maniobres'] };
@@ -131,6 +131,7 @@ function obre(c) {
   perfilsCas = new Set(c.perfils || (!c.id && filtre ? [filtre] : []));
   pintaPerfils();
   f.temps.value = c.temps || '';
+  f.objectiu.value = c.objectiu || 30;
   f.preguntes.value = c.preguntes || 3;
   f.equips.value = c.equips || 4;
   f.audio.value = '';
@@ -138,7 +139,7 @@ function obre(c) {
   fases = { ...(c.fases || Object.fromEntries(FASES.map(x => [x, PER_DEFECTE[tipus()].includes(x)]))) };
   // Resources as a range per kind; an old exact number is a range of one value
   const rec = c.recursos || {};
-  f['mode-recursos'].value = ['interval', 'nombre'].includes(rec.mode) || (!rec.mode && tipus() === 'carta') ? 'interval' : 'auto';
+  f['mode-recursos'].value = ['interval', 'nombre'].includes(rec.mode) || (!rec.mode && ['carta', 'uct'].includes(tipus())) ? 'interval' : 'auto';
   for (const k of ['SVA', 'SVB', 'HEMS']) {
     const [min, max] = rec.mode === 'interval' ? rec[k] || [0, 0] : [Number(rec[k]) || 0, Number(rec[k]) || 0];
     f[`${k}-min`].value = min;
@@ -161,10 +162,15 @@ function obre(c) {
 
 // Shows only what applies to the kind of case and the screens chosen
 function mostraCamps() {
-  const t = tipus(), escenari = t === 'escenari';
+  const t = tipus(), escenari = t === 'escenari', uct = t === 'uct';
+  // UCT activation: only the card and the units, no screens to choose nor written options
+  $('etiqueta-hems').textContent = uct ? 'Petició HEMS (0 = no, 1 = sí)' : 'Helicòpter';
+  if (uct) f.assignacio.value = 'unitat';
   f.querySelectorAll('.nomes-veu').forEach(el => { el.hidden = t !== 'veu'; });
   f.querySelectorAll('.nomes-sol').forEach(el => { el.hidden = escenari; });
   f.querySelectorAll('.nomes-escenari').forEach(el => { el.hidden = !escenari; });
+  f.querySelectorAll('.no-uct').forEach(el => { el.hidden = uct; });
+  f.querySelectorAll('.nomes-uct').forEach(el => { el.hidden = !uct; });
   $('titol-pas1').textContent = escenari ? 'L\'escenari' : 'Què passa';
   $('etiqueta-municipi').textContent = escenari ? 'Zona de les unitats (municipi)' : 'Municipi de l\'incident';
   f.querySelectorAll('[data-fase]').forEach(b => b.classList.toggle('actiu', !!fases[b.dataset.fase]));
@@ -172,9 +178,9 @@ function mostraCamps() {
   $('explica-fases').textContent = triades.length ? `Els alumnes ${triades.map(x => EXPLICA[x]).join(', ')}.` : 'Trieu almenys una pantalla.';
   $('camp-preguntes').hidden = !fases.preguntes;
   const ambXabcde = Object.keys(SECCIONS_FASE).filter(x => fases[x]);
-  $('pas-xabcde').hidden = escenari || !ambXabcde.length;
+  $('pas-xabcde').hidden = escenari || uct || !ambXabcde.length;
   seccionsVisibles(ambXabcde.flatMap(x => SECCIONS_FASE[x]));
-  $('num-unitats').textContent = escenari ? '2' : ambXabcde.length ? '4' : '3';
+  $('num-unitats').textContent = escenari || uct ? '2' : ambXabcde.length ? '4' : '3';
   const tria = escenari || f.querySelector('[name=mode-unitats]:checked').value === 'tria';
   // With written options the units are not chosen by the class, so their right answer is not needed
   const ambOpcions = !escenari && f.assignacio.value === 'opcions';
@@ -464,7 +470,7 @@ function cas() {
     id: actual.id, perfils: [...perfilsCas], assignacio: f.assignacio.value, opcionsRecurs: opcionsCas.filter(o => o.text.trim()), tipus: t, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: escenari ? '' : f.carta.value, notes: f.notes.value,
     nivell: !escenari && nivells.size ? Math.min(...nivells) : null, nivells: escenari ? [] : [...nivells].sort(), preguntes: Number(f.preguntes.value) || 3, ordre: actual.ordre,
     instruccions: Number(f.instruccions.value) || 1, explicacio: escenari ? '' : f.explicacio.value,
-    temps: Number(f.temps.value) || 0, fases: escenari ? {} : { ...fases }, equips: Number(f.equips.value) || 4, xabcde: escenari ? [] : llegeixXabcde(),
+    temps: Number(f.temps.value) || 0, objectiu: Number(f.objectiu.value) || 30, fases: escenari ? {} : { ...fases }, equips: Number(f.equips.value) || 4, xabcde: escenari ? [] : llegeixXabcde(),
     unitats: tria ? [...estatUnitat].map(([indicatiu, estat]) => ({ indicatiu, estat })) : [],
     correctes: tria && !escenari ? [...correctes].filter(id => estatUnitat.get(id) === 'lliure') : [],
     recursos: tria ? { mode: 'manual' } : mode === 'interval'
@@ -477,7 +483,7 @@ function cas() {
 function valida(c) {
   if (!c.titol.trim()) return 'Poseu un títol';
   if (!c.lloc) return 'Trieu un municipi de la llista';
-  if (c.tipus !== 'escenari' && !FASES.some(x => x !== 'activacio' && fases[x])) return 'Trieu almenys una pantalla per als alumnes (pas 2)';
+  if (!['escenari', 'uct'].includes(c.tipus) && !FASES.some(x => x !== 'activacio' && fases[x])) return 'Trieu almenys una pantalla per als alumnes (pas 2)';
   const ambOpcions = c.tipus !== 'escenari' && c.assignacio === 'opcions' && (fases.recursos || fases.activacio);
   if (ambOpcions && c.opcionsRecurs.length < 2) return 'Calen almenys 2 opcions de recursos';
   if (ambOpcions && !c.opcionsRecurs.some(o => o.valoracio === 'optima')) return 'Marqueu almenys una opció de recursos com a òptima';

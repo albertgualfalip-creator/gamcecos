@@ -22,7 +22,8 @@ const TIPUS_AUDIO = { 'audio/mpeg': '.mp3', 'audio/mp3': '.mp3', 'audio/wav': '.
   'audio/webm': '.webm', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/aac': '.aac', 'audio/flac': '.flac' };
 const PUBLIC_DIRS = ['app', 'data'];
 const OBERT_SENSE_CLAU = new Set(['/app/index.html', '/app/vota.html', '/app/vota.mjs', '/app/client.mjs', '/app/estil.css', '/api/events', '/api/estat', '/api/vot', '/api/punts',
-  '/app/aula.html', '/app/aula.mjs', '/app/aula-demo.mjs', '/api/aula/estat', '/api/aula/resposta']);
+  '/app/aula.html', '/app/aula.mjs', '/app/aula-demo.mjs', '/app/aula-uct.mjs', '/app/vendor/leaflet/leaflet.js', '/app/vendor/leaflet/leaflet.css',
+  '/api/aula/estat', '/api/aula/resposta']);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const CADUCITAT_SALA_MS = 12 * 3600 * 1000;
@@ -337,7 +338,7 @@ function casosAula(req, res, ruta, cos) {
     // Profiles (e.g. Consultoria, UCT): groups of cases the tutor can play on their own
     const perfils = Array.isArray(c.perfils) ? [...new Set(c.perfils.map(p => String(p || '').trim().slice(0, 30)).filter(Boolean))].slice(0, 8) : [];
     const ambOpcions = ['opcions', 'tipus'].includes(c.assignacio);
-    const cas = { id, perfils, assignacio: ambOpcions ? 'opcions' : 'unitat', opcionsRecurs: ambOpcions ? opcionsRecurs(c.opcionsRecurs) : undefined, tipus: ['carta', 'escenari'].includes(c.tipus) ? c.tipus : 'veu', incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
+    const cas = { id, perfils, assignacio: ambOpcions ? 'opcions' : 'unitat', opcionsRecurs: ambOpcions ? opcionsRecurs(c.opcionsRecurs) : undefined, tipus: ['carta', 'escenari', 'uct'].includes(c.tipus) ? c.tipus : 'veu', objectiu: Math.max(5, Math.min(600, Number(c.objectiu) || 30)), incidents, equips: Number(c.equips) || 4, titol: String(c.titol).trim().slice(0, 80), carta: String(c.carta || '').trim().slice(0, 1000),
       nivell: c.nivell ?? null, nivells, instruccions: Math.max(1, Math.min(3, Number(c.instruccions) || 1)), explicacio: String(c.explicacio || '').slice(0, 1000),
       preguntes: Number(c.preguntes) || 3, temps: Math.max(0, Math.min(1800, Number(c.temps) || 0)), recursos, fases, unitats, correctes, lloc: c.lloc || null, xabcde: c.xabcde || [],
       notes: String(c.notes || '').slice(0, 2000), ordre: Number.isFinite(c.ordre) ? c.ordre : anterior?.ordre ?? 999, audio: anterior?.audio || null };

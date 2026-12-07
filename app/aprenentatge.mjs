@@ -11,7 +11,7 @@ const delPerfil = () => casos.filter(c => !perfil || (c.perfils || []).includes(
 let codi = null, clauControl = '', casos = [], actual = null, vista = null, clauUnitats = '', fets = new Set();
 const PANTALLES = [['escolta', '👂 Escolta', 'marquen què senten a cada lletra'], ['preguntes', '❓ Preguntes', 'trien les preguntes clau'],
   ['instruccio', '🖐 Instrucció', 'trien la primera instrucció'], ['nivell', 'Nivell', 'posen el nivell'], ['recursos', '🚑 Recursos', 'trien les unitats']];
-const TIPUS = { veu: '🔊 Gravació', carta: '📄 Carta del 112', escenari: '👥 Escenari en equip' };
+const TIPUS = { veu: '🔊 Gravació', carta: '📄 Carta del 112', uct: '🚑 Activació UCT', escenari: '👥 Escenari en equip' };
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 async function carrega() {
@@ -108,8 +108,8 @@ function obre() {
 async function posa(cas) {
   if (!cas) return;
   if (vista?.estat === 'oberta' && !confirm('Les respostes del cas actual encara són obertes. Passar al següent igualment?')) return;
-  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs } = cas;
-  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs };
+  const { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs, objectiu } = cas;
+  const config = { tipus, titol, carta, nivell, nivells, preguntes, instruccions, explicacio, recursos, fases, unitats, correctes, lloc, xabcde, incidents, equips, temps, assignacio, opcionsRecurs, objectiu };
   try {
     if (!codi) {
       ({ codi } = await post('/api/aula/nova', { config }));

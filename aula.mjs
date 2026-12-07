@@ -20,6 +20,8 @@ const FASES_XABCDE = ['escolta', 'preguntes', 'instruccio'];
 const PER_DEFECTE = {
   veu: { escolta: true, preguntes: true, instruccio: true, nivell: true, recursos: true, activacio: true },
   carta: { escolta: false, preguntes: false, instruccio: false, nivell: false, recursos: true, activacio: false },
+  // UCT activation: only the units (and the HEMS request), from the 112 card, as fast as possible; no consultoria
+  uct: { escolta: false, preguntes: false, instruccio: false, nivell: false, recursos: true, activacio: false },
 };
 const OCUPACIO = 0.2;
 const MAX_UNITATS = 12;
@@ -102,8 +104,8 @@ export class Aula {
       return;
     }
     this.esc = null;
-    const tipus = c.tipus === 'carta' ? 'carta' : 'veu';
-    const fases = Object.fromEntries(FASES.map(f => [f, typeof c.fases?.[f] === 'boolean' ? c.fases[f] : PER_DEFECTE[tipus][f]]));
+    const tipus = ['carta', 'uct'].includes(c.tipus) ? c.tipus : 'veu';
+    const fases = Object.fromEntries(FASES.map(f => [f, tipus !== 'uct' && typeof c.fases?.[f] === 'boolean' ? c.fases[f] : PER_DEFECTE[tipus][f]]));
     if (!FASES.some(f => fases[f] && f !== 'activacio')) fases.recursos = true;   // at least one screen
     const ambXabcde = FASES_XABCDE.some(f => fases[f]);
     // Each letter: items in the sections (what to ask, what is heard, what to instruct, not assessable); the tutor
@@ -133,7 +135,11 @@ export class Aula {
       // How the students decide the resources: concrete units, or one of the written options, as the consultor does
       assignacio: ['opcions', 'tipus'].includes(c.assignacio) ? 'opcions' : 'unitat',
       opcionsRecurs: opcionsRecurs(c.opcionsRecurs),
+      // UCT activation: seconds to decide that still get the speed points
+      objectiu: Math.max(5, Math.min(600, Math.round(Number(c.objectiu) || 30))),
     };
+    // The UCT does not activate a helicopter: it asks for the HEMS (a separate request)
+    if (tipus === 'uct') this.config.assignacio = 'unitat';
     // Units: the ones the tutor chose (free or busy), or the nearest with some busy at random
     const triades = Array.isArray(c.unitats) ? c.unitats.filter(u => ['lliure', 'ocupada'].includes(u?.estat)) : [];
     const mode = c.recursos?.mode;
@@ -145,11 +151,13 @@ export class Aula {
     const nombre = Object.fromEntries(CATS.map(k => [k, interval[k][1]]));
     if (triades.length) {
       const estat = new Map(triades.map(u => [u.indicatiu, u.estat]));
-      this.unitats = unitatsProperes(this.dades, this.config.lloc, { SVB: 99, SVA: 99, HEMS: 99 })
+      this.unitats = unitatsProperes(this.dades, this.config.lloc, { SVB: 99, SVA: 99, HEMS: tipus === 'uct' ? 0 : 99 })
         .filter(u => estat.has(u.indicatiu)).map(u => ({ ...u, ocupada: estat.get(u.indicatiu) === 'ocupada' }));
     } else {
       const rnd = aleatori(llavor);
-      const quantes = { SVB: Math.max(6, nombre.SVB + 3), SVA: Math.max(4, nombre.SVA + 2), HEMS: Math.max(1, nombre.HEMS + 1) };
+      // The UCT sees the map of the area: more units around, and no helicopters (the HEMS is requested)
+      const quantes = tipus === 'uct' ? { SVB: Math.max(12, nombre.SVB + 6), SVA: Math.max(6, nombre.SVA + 3), HEMS: 0 }
+        : { SVB: Math.max(6, nombre.SVB + 3), SVA: Math.max(4, nombre.SVA + 2), HEMS: Math.max(1, nombre.HEMS + 1) };
       this.unitats = unitatsProperes(this.dades, this.config.lloc, quantes).map((u, i) => ({ ...u, ocupada: i > 0 && rnd() < OCUPACIO }));
     }
     const lliure = id => this.unitats.some(u => u.indicatiu === id && !u.ocupada);
@@ -203,7 +211,7 @@ export class Aula {
 
   // A student's answer arrives in steps: the assessment screens (all as "xabcde" item ids), the level and the units,
   // each one only if the case has it
-  respon(client, { nom, xabcde, nivell, recursos, activa, equip, accio, pas }) {
+  respon(client, { nom, xabcde, nivell, recursos, activa, equip, accio, pas, hems }) {
     if (!client) return 'Falta el client';
     if (nom) this.noms.set(client, String(nom).slice(0, 24));
     if (this.esc) return this.responEscenari(client, { equip, accio });
@@ -255,6 +263,7 @@ export class Aula {
       if (ambOpcions && !opcio(recursos)) return 'Tria una de les opcions';
       if (ambOpcions) r.opcio = opcio(recursos);
       r.recursos = ambOpcions ? [] : this.lliures(Array.isArray(recursos) ? recursos : []);
+      if (this.config.tipus === 'uct') r.hems = hems === true;
       r.fet = true;
     }
     if (r.fet) r.temps = this.segons();
@@ -288,11 +297,24 @@ export class Aula {
   }
 
   // Units within the range of each kind: none short (infradotat) or over (sobredotat), and whether they are the nearest
-  valoraUnitats(unitats) {
-    const meva = this.composicio(unitats), avisos = [];
+  // Kinds of a student's answer; in the UCT activation the HEMS is the request, not a unit
+  composicioDe(unitats, hems) {
+    const n = this.composicio(unitats);
+    if (this.config.tipus === 'uct') n.HEMS = hems ? 1 : 0;
+    return n;
+  }
+
+  valoraUnitats(unitats, hems) {
+    const meva = this.composicioDe(unitats, hems), avisos = [];
+    const uct = this.config.tipus === 'uct';
     let curt = 0, sobra = 0;
     for (const k of CATS) {
       const [min, max] = this.interval[k];
+      if (uct && k === 'HEMS') {
+        if (meva.HEMS < min) { curt++; avisos.push('Calia sol·licitar el HEMS'); }
+        if (meva.HEMS > max) { sobra++; avisos.push('Petició de HEMS no indicada en aquest cas'); }
+        continue;
+      }
       if (meva[k] < min) { curt++; avisos.push(`Infradotat: ${meva[k]} ${NOM_CAT[k]} (calien ${min === max ? min : `${min}–${max}`})`); }
       if (meva[k] > max) { sobra++; avisos.push(`Sobredotat: ${meva[k]} ${NOM_CAT[k]} (n'hi havia prou amb ${max === min ? max : `${min}–${max}`})`); }
     }
@@ -313,7 +335,7 @@ export class Aula {
   // finishing the assessment
   puntua(r) {
     const { xabcde, nivells, fases, preguntes, instruccions } = this.config;
-    const detall = { escolta: 0, preguntes: 0, instruccio: 0, nivell: 0, recursos: 0, deteccio: 0 };
+    const detall = { escolta: 0, preguntes: 0, instruccio: 0, nivell: 0, recursos: 0, deteccio: 0, rapidesa: 0 };
     const avisos = [];
     const items = xabcde.flatMap(l => l.items);
     const marcats = new Set(r.xabcde || []);
@@ -359,7 +381,7 @@ export class Aula {
       maxim += 3;
     } else if (fases.recursos || fases.activacio) {
       if (unitats) {
-        const v = this.valoraUnitats(unitats);
+        const v = this.valoraUnitats(unitats, r.hems);
         detall.recursos = v.punts;
         avisos.push(...v.avisos);
       }
@@ -368,6 +390,15 @@ export class Aula {
     if (fases.activacio && calRecurs) {
       if (r.activacio?.abansValoracio) detall.deteccio = 1;
       maxim += 1;
+    }
+    // UCT activation: deciding within the target time (2), or within twice of it (1)
+    if (this.config.tipus === 'uct') {
+      const { objectiu } = this.config;
+      if (r.fet && r.temps != null) {
+        detall.rapidesa = r.temps <= objectiu ? 2 : r.temps <= 2 * objectiu ? 1 : 0;
+        if (!detall.rapidesa) avisos.push(`Decisió lenta: ${r.temps} s (objectiu ${objectiu} s)`);
+      }
+      maxim += 2;
     }
     return { ...detall, punts: Object.values(detall).reduce((a, b) => a + b, 0), maxim, avisos, ...(recurs ? { recurs } : {}) };
   }
@@ -378,6 +409,7 @@ export class Aula {
     const optimes = opcions?.filter(o => o.valoracio === 'optima').map(o => o.text) || [];
     return { nivell: this.config.nivell, nivells: this.config.nivells, recursos: this.correctes, composicio: n, interval: this.interval,
       text: opcions ? optimes.join(' · o bé · ') || 'Cap opció marcada com a òptima' : textInterval(this.interval), explicacio: this.config.explicacio,
+      hems: this.interval.HEMS,
       ...(opcions ? { opcions } : {}) };
   }
 
@@ -395,14 +427,17 @@ export class Aula {
     const resultats = this.estat === 'resultats';
     const { tipus, fases, titol, carta, preguntes, instruccions, assignacio } = this.config;
     return {
-      estat: this.estat, ronda: this.ronda, tipus, fases, titol, carta, preguntes, instruccions, assignacio, ...this.rellotge(),
+      // UCT activation: the card arrives when the decision opens, so that the time is the same for everyone
+      estat: this.estat, ronda: this.ronda, tipus, fases, titol, carta: tipus === 'uct' && this.estat === 'preparada' ? '' : carta, preguntes, instruccions, assignacio, objectiu: this.config.objectiu, ...this.rellotge(),
+      // UCT activation: the place of the incident, for the map
+      ...(tipus === 'uct' ? { lloc: { lat: this.config.lloc.lat, lon: this.config.lloc.lon, municipi: this.config.lloc.municipi, zona: this.config.lloc.zona } } : {}),
       // Written options without their grades until the results
       opcionsRecurs: assignacio === 'opcions' ? this.config.opcionsRecurs.map(({ id, text, valoracio, feedback }) => ({ id, text, ...(resultats ? { valoracio, feedback } : {}) })) : [],
       xabcde: this.config.xabcde.map(l => ({ lletra: l.lletra, nom: l.nom,
         items: l.items.map(({ id, seccio, text, correcte, valor }) => ({ id, seccio, text, ...(resultats ? { correcte, valor } : {}) })) })),
-      unitats: this.unitats.map(({ indicatiu, tipus: t, cat, base, km, eta, ocupada }) => ({ indicatiu, tipus: t, cat, base, km, eta, ocupada })),
+      unitats: this.unitats.map(({ indicatiu, tipus: t, cat, base, km, eta, ocupada, lat, lon }) => ({ indicatiu, tipus: t, cat, base, km, eta, ocupada, ...(tipus === 'uct' ? { lat, lon } : {}) })),
       municipi: this.config.lloc.municipi,
-      resposta: r ? { xabcde: r.xabcde, nivell: r.nivell, recursos: r.recursos, opcio: r.opcio || null, activacio: r.activacio || null, fet: !!r.fet } : null,
+      resposta: r ? { xabcde: r.xabcde, nivell: r.nivell, recursos: r.recursos, hems: !!r.hems, temps: r.temps ?? null, opcio: r.opcio || null, activacio: r.activacio || null, fet: !!r.fet } : null,
       ...(resultats ? { correcte: this.correcte(), puntuacio: r ? this.puntua(r) : null } : {}),
     };
   }
@@ -433,9 +468,10 @@ export class Aula {
         xabcde: compta(rs.flatMap(r => r.xabcde || []), id => id),
         nivell: compta(rs, r => r.nivell),
         unitats: compta(fets.flatMap(r => (r.recursos.length ? r.recursos : ['cap'])), x => x),
-        composicio: compta(fets, r => textComposicio(this.composicio(r.recursos))),
+        composicio: compta(fets, r => textComposicio(this.composicioDe(r.recursos, r.hems))),
         // Which of the answered compositions are within the right range, for the results
-        composicioDins: Object.fromEntries(fets.map(r => [textComposicio(this.composicio(r.recursos)), this.valoraUnitats(r.recursos).dins])),
+        composicioDins: Object.fromEntries(fets.map(r => [textComposicio(this.composicioDe(r.recursos, r.hems)), this.valoraUnitats(r.recursos, r.hems).dins])),
+        hems: { si: fets.filter(r => r.hems).length, no: fets.filter(r => !r.hems).length },
         // Written options: how many chose each one (the units screen, or the activation without it)
         opcions: compta(rs, r => (this.config.fases.recursos ? r.opcio : r.activacio?.opcio) || null),
         envien: { si: fets.filter(r => r.recursos.length).length, no: fets.filter(r => !r.recursos.length).length },

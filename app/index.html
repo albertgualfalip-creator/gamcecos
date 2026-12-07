@@ -9,7 +9,7 @@
 <body>
 <main class="portada">
   <h1>GamCECOS</h1>
-  <p class="suau">Formació per a la sala de coordinació: classes amb casos i guàrdies simulades.</p>
+  <p class="suau">Formació per a la sala de coordinació.</p>
 
   <form class="entra-alumne" action="/app/aula.html" method="get">
     <label for="codi-alumne"><b>Sóc alumne</b> <span class="suau">· escriu el codi que surt al projector</span></label>
@@ -17,24 +17,31 @@
     <button class="boto gran-boto">Entrar ▶</button></div>
   </form>
 
-  <h2>Classe</h2>
-  <p class="suau">Una pantalla per al tutor, una per al projector i els alumnes amb el mòbil o l'ordinador.</p>
-  <div class="rols">
-    <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Aneu posant els casos preparats; els alumnes entren amb el QR del projector.</span></a>
-    <a class="rol-targeta" href="/aula-admin"><b>Preparar casos</b><span>Gravacions, cartes del 112 i escenaris en equip, amb les respostes correctes.</span></a>
-    <a class="rol-targeta" href="/presentacio"><b>🎓 Explicar el joc</b><span>Presentació pas a pas per al projector, amb el mòbil de l'alumne d'exemple.</span></a>
-    <a class="rol-targeta" href="/aula"><b>📱 Alumnes</b><span>Amb el QR des del mòbil, o amb el codi des de l'ordinador.</span></a>
-  </div>
-
-  <h2>Guàrdia simulada</h2>
-  <p class="suau">Una guàrdia en temps real: el consultor i la UCT fan equip i el tutor la dirigeix.</p>
-  <div class="rols">
-    <a class="rol-targeta" href="/tutor"><b>Tutor</b><span>Prepara i dirigeix la guàrdia.</span></a>
-    <a class="rol-targeta" href="/uct"><b>UCT</b><span>Incidents, mapa, activació de recursos i ràdio.</span></a>
-    <a class="rol-targeta" href="/consultor"><b>Consultor</b><span>Trucades, valoració, nivell i trasllat.</span></a>
-    <a class="rol-targeta" href="/cap"><b>Cap de torn</b><span>Cobertura del territori i moviments.</span></a>
-    <a class="rol-targeta" href="/editor"><b>Casos de la guàrdia</b><span>Editar els casos de la guàrdia simulada.</span></a>
-    <a class="rol-targeta" href="/vota"><b>Públic</b><span>Votar des del mòbil durant la guàrdia.</span></a>
+  <div class="blocs-inici">
+    <section class="bloc-inici">
+      <h2>🎓 Classe amb casos</h2>
+      <p class="suau">El tutor posa els casos i els alumnes responen amb el mòbil o l'ordinador. Tipus de cas: gravació, carta del 112, escenari en equip i <b>🚑 activació UCT</b>.</p>
+      <div class="rols">
+        <a class="rol-targeta destacada" href="/aprenentatge"><b>▶ Fer la classe</b><span>Tria el perfil i posa els casos; el projector mostra el QR i els resultats.</span></a>
+        <a class="rol-targeta" href="/aula-admin"><b>✎ Preparar casos</b><span>Crear i editar casos, perfils i respostes correctes.</span></a>
+        <a class="rol-targeta" href="/presentacio"><b>Explicar el joc</b><span>Presentació pas a pas per començar la sessió.</span></a>
+      </div>
+    </section>
+    <section class="bloc-inici">
+      <h2>🏥 Guàrdia simulada</h2>
+      <p class="suau">Una guàrdia en temps real: el tutor la dirigeix i cada alumne fa un rol.</p>
+      <div class="rols">
+        <a class="rol-targeta destacada" href="/tutor"><b>▶ Dirigir la guàrdia</b><span>Preparar-la, posar incidents i seguir-la.</span></a>
+        <a class="rol-targeta" href="/editor"><b>✎ Casos de la guàrdia</b><span>Editar els incidents de la guàrdia.</span></a>
+      </div>
+      <p class="suau rols-titol">Rols durant la guàrdia</p>
+      <div class="rols rols-petits">
+        <a class="rol-targeta" href="/uct"><b>UCT</b></a>
+        <a class="rol-targeta" href="/consultor"><b>Consultor</b></a>
+        <a class="rol-targeta" href="/cap"><b>Cap de torn</b></a>
+        <a class="rol-targeta" href="/vota"><b>Públic</b></a>
+      </div>
+    </section>
   </div>
 </main>
 <script>document.querySelector('.entra-alumne').onsubmit = e => { const i = e.target.codi; i.value = i.value.trim().toUpperCase(); };</script>

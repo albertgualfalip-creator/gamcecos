@@ -729,3 +729,65 @@ button.perfil-xip.triat { background: var(--accent, #2f55c9); border-color: var(
 #llista-opcions-base { display: grid; gap: .45rem; margin: .6rem 0; }
 .opcio-base { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: center; }
 .opcio-base input { font: inherit; padding: .5rem .6rem; border-radius: 6px; border: 1px solid var(--vora); background: var(--camp); color: var(--text); }
+
+/* ── UCT activation console: card, map and units by arrival time ── */
+body.mode-uct .aula-mobil { max-width: none; padding: .6rem 1rem; }
+.uct { display: grid; grid-template-columns: minmax(260px, 330px) minmax(0, 1fr) minmax(240px, 300px); gap: .8rem; height: calc(100vh - 5.5rem); min-height: 480px; }
+.uct > section { background: var(--panell); border-radius: 10px; padding: .8rem; overflow: auto; display: flex; flex-direction: column; gap: .6rem; }
+.uct label { display: block; font-size: .78rem; color: var(--suau); text-transform: uppercase; letter-spacing: .03em; margin-bottom: .2rem; }
+.uct-alerta { display: flex; justify-content: space-between; align-items: center; background: var(--incident); color: #fff; border-radius: 8px; padding: .5rem .7rem; font-weight: 700; }
+.uct-temps { font: 700 1.5rem ui-monospace, monospace; }
+.uct-temps.tard { animation: uct-parpelleja 1s steps(2) infinite; }
+@keyframes uct-parpelleja { 50% { opacity: .35; } }
+.uct-camps { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .8rem; }
+.uct-camps > div:last-child { grid-column: 1 / -1; }
+.uct-carta { background: var(--camp); border-left: 4px solid var(--incident); border-radius: 6px; padding: .6rem .7rem; font-size: 1.05rem; line-height: 1.45; }
+#uct-triades { display: flex; flex-wrap: wrap; gap: .3rem; min-height: 1.8rem; }
+.uct-xip { display: inline-flex; align-items: center; gap: .3rem; background: var(--tria); border-radius: 999px; padding: .15rem .55rem .15rem .2rem; font-weight: 600; font-size: .9rem; }
+.uct-xip.hems { padding-left: .55rem; background: #ffe2b8; color: #5a3500; }
+.uct-hems { border: 2px dashed #e08a00; background: transparent; color: var(--text); border-radius: 8px; padding: .6rem; font: inherit; font-weight: 700; cursor: pointer; }
+.uct-hems.actiu { border-style: solid; background: #e08a00; color: #fff; }
+.uct-accions { display: grid; gap: .4rem; }
+.uct-activa { font-size: 1.05rem; padding: .8rem; }
+.uct-activa:disabled { opacity: .55; cursor: default; }
+.uct-tecles { font-size: .8rem; margin: 0; }
+.uct-mapa { padding: 0 !important; position: relative; overflow: hidden !important; }
+#uct-mapa { flex: 1; min-height: 320px; border-radius: 10px; }
+.uct-llegenda { position: absolute; left: .5rem; bottom: .5rem; z-index: 500; background: rgba(255, 255, 255, .92); color: #1f2633; border-radius: 6px; padding: .3rem .5rem; display: flex; flex-wrap: wrap; gap: .5rem; font-size: .75rem; }
+.uct-llegenda > span { display: inline-flex; align-items: center; gap: .2rem; }
+#uct-unitats { display: grid; gap: .25rem; }
+.uct-unitat { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: "m i t e" "m b b e"; align-items: center; column-gap: .4rem; text-align: left; background: var(--camp); color: var(--text); border: 2px solid transparent; border-radius: 6px; padding: .3rem .45rem; font: inherit; font-size: .88rem; cursor: pointer; }
+.uct-unitat > .marca-u { grid-area: m; } .uct-unitat > b { grid-area: i; }
+.uct-unitat .uct-tipus { grid-area: t; color: var(--suau); font-size: .78rem; }
+.uct-unitat .uct-base { grid-area: b; color: var(--suau); font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uct-unitat .uct-eta { grid-area: e; font-weight: 700; }
+.uct-unitat.triada { border-color: var(--accent); background: var(--tria); }
+.uct-unitat.ocupada { opacity: .5; cursor: not-allowed; }
+/* Unit marks on the map: green circle with the type letter, as on the room's map */
+.marca-u { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1f8a4c; color: #fff; font: 800 13px/1 system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); cursor: pointer; }
+.marca-u.petita { width: 18px; height: 18px; font-size: 10px; border-width: 1px; box-shadow: none; }
+.marca-u.ocupada { background: #8a8f99; }
+.marca-u.triada { background: #2f55c9; outline: 3px solid #ffd23f; }
+.marca-incident { display: block; width: 34px; height: 34px; background: #d93636; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); animation: uct-batec 1.2s ease-in-out infinite; }
+@keyframes uct-batec { 50% { transform: scale(1.18); } }
+.leaflet-tooltip.etiqueta-unitat { background: #2f55c9; color: #fff; border: 0; font-weight: 800; padding: 1px 6px; }
+.leaflet-tooltip.etiqueta-unitat::before { border-top-color: #2f55c9; }
+.leaflet-tooltip.etiqueta-incident { background: #d93636; color: #fff; border: 0; font-weight: 800; }
+.leaflet-tooltip.etiqueta-incident::before { border-top-color: #d93636; }
+@media (max-width: 900px) {
+  .uct { grid-template-columns: 1fr; height: auto; }
+  #uct-mapa { height: 55vh; }
+  .uct-llista { max-height: 40vh; }
+}
+
+/* Home: students' entry, then the two ways of training side by side */
+.portada { max-width: 1100px; margin-top: 6vh; }
+.blocs-inici { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; text-align: left; }
+.bloc-inici { background: var(--panell); border-radius: 12px; padding: 1rem 1.2rem 1.2rem; }
+.bloc-inici h2 { margin: 0 0 .2rem; }
+.bloc-inici .rols { margin-top: .8rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; }
+.bloc-inici .rol-targeta { background: var(--camp); padding: .9rem; }
+.rols-titol { margin: 1rem 0 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.bloc-inici .rols-petits { margin-top: .4rem; grid-template-columns: repeat(4, 1fr); }
+.rols-petits .rol-targeta { padding: .5rem; text-align: center; }
+.bloc-inici .rol-targeta b { font-size: 1.05rem; } .bloc-inici .rol-targeta span { font-size: .85rem; }
