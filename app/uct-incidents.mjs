@@ -8,7 +8,51 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const f = $('form');
 const CICLE = ['fora', 'lliure', 'correcta', 'acceptable', 'ocupada'];
 const NOM_ESTAT = { fora: 'No surt', lliure: 'Lliure', correcta: '✓ Correcta', acceptable: '≈ Acceptable', ocupada: 'Ocupada' };
-let incidents = [], actual = null, candidates = [], estat = new Map(), mapa = null, canvis = false;
+let camps = [], incidents = [], actual = null, candidates = [], estat = new Map(), estatsAuto = new Map(), mapa = null, canvis = false;
+
+// ---------- dropdown fields of the card ----------
+
+async function carregaCamps() {
+  camps = (await fetch('/api/uct/camps', { cache: 'no-store' }).then(r => r.json())).camps;
+}
+
+// One select per field in the incident form; a value no longer in the list is kept as an extra option
+function pintaCampsIncident(valors = {}) {
+  $('camps-incident').innerHTML = camps.map(c => {
+    const opcions = valors[c.id] && !c.opcions.includes(valors[c.id]) ? [...c.opcions, valors[c.id]] : c.opcions;
+    return `<label>${esc(c.nom)} <select data-camp="${esc(c.id)}"><option value="">—</option>${opcions.map(o => `<option ${o === valors[c.id] ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  }).join('');
+}
+const valorsCamps = () => Object.fromEntries([...document.querySelectorAll('#camps-incident [data-camp]')].filter(s => s.value).map(s => [s.dataset.camp, s.value]));
+
+const editor = $('editor-camps');
+function pintaEditorCamps() {
+  $('llista-camps').innerHTML = camps.map((c, i) => `<div class="camp-editor" data-i="${i}">
+    <label>Nom del camp <input data-nom value="${esc(c.nom)}" maxlength="40"></label>
+    <label>Opcions <span class="suau">(una per línia)</span><textarea data-opcions rows="${Math.min(10, Math.max(3, c.opcions.length + 1))}">${esc(c.opcions.join('\n'))}</textarea></label>
+    <div class="camp-editor-accions"><button type="button" class="boto-petit" data-mou="-1" ${i ? '' : 'disabled'}>↑</button><button type="button" class="boto-petit" data-mou="1" ${i < camps.length - 1 ? '' : 'disabled'}>↓</button>
+      <button type="button" class="boto-petit perill" data-treu>✕ Treure</button></div></div>`).join('') || '<p class="suau">Cap camp.</p>';
+  $('llista-camps').querySelectorAll('.camp-editor').forEach(div => {
+    const i = Number(div.dataset.i);
+    div.querySelector('[data-treu]').onclick = () => { llegeixEditor(); camps.splice(i, 1); pintaEditorCamps(); };
+    div.querySelectorAll('[data-mou]').forEach(b => b.onclick = () => { llegeixEditor(); const j = i + Number(b.dataset.mou); [camps[i], camps[j]] = [camps[j], camps[i]]; pintaEditorCamps(); });
+  });
+}
+function llegeixEditor() {
+  camps = [...$('llista-camps').querySelectorAll('.camp-editor')].map((div, i) => ({ id: camps[i].id, nom: div.querySelector('[data-nom]').value,
+    opcions: div.querySelector('[data-opcions]').value.split('\n').map(x => x.trim()).filter(Boolean) }));
+}
+$('obre-camps').onclick = () => { editor.hidden = false; f.hidden = true; $('buit').hidden = true; $('estat-camps').textContent = ''; pintaEditorCamps(); };
+$('afegeix-camp').onclick = () => { llegeixEditor(); camps.push({ id: '', nom: 'Camp nou', opcions: [] }); pintaEditorCamps(); };
+$('tanca-camps').onclick = async () => { await carregaCamps(); editor.hidden = true; if (actual) obre(actual); else $('buit').hidden = false; };
+editor.onsubmit = async e => {
+  e.preventDefault();
+  llegeixEditor();
+  const r = await fetch('/api/uct/camps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ camps }) });
+  camps = (await r.json()).camps;
+  pintaEditorCamps();
+  $('estat-camps').textContent = 'Desat ✓ (ja surten a tots els incidents)';
+};
 
 async function carrega() {
   const r = await fetch('/api/uct/incidents', { cache: 'no-store' });
@@ -19,7 +63,7 @@ async function carrega() {
 
 function llista() {
   $('llista').innerHTML = incidents.map(i => `<li class="${i.id === actual?.id ? 'actiu' : ''}" data-id="${esc(i.id)}"><b>${esc(i.titol)}</b>
-    <span class="suau">${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB`}${i.hems === 'si' ? ' + HEMS' : ''}</span></li>`).join('')
+    <span class="suau">${i.hora ? `${esc(i.hora)} · ` : ''}${esc(i.lloc?.municipi || '')} · ${i.mode === 'manual' ? 'unitats triades' : `${i.nombre.SVA} SVA + ${i.nombre.SVB} SVB${i.nombre.SL ? ` + ${i.nombre.SL} SL` : ''}`}${i.hems === 'si' ? ' + HEMS' : ''}</span></li>`).join('')
     || '<li class="suau">Encara no n\'hi ha cap.</li>';
   $('llista').querySelectorAll('[data-id]').forEach(li => li.onclick = () => {
     if (canvis && !confirm('Hi ha canvis sense desar. Voleu sortir igualment?')) return;
@@ -30,6 +74,7 @@ function llista() {
 function obre(i) {
   actual = i;
   $('buit').hidden = true;
+  editor.hidden = true;
   f.hidden = false;
   $('titol-form').textContent = i.id ? i.titol : 'Incident nou';
   $('esborra').hidden = $('duplica').hidden = !i.id;
@@ -39,12 +84,18 @@ function obre(i) {
   if (!f.objectiu.value) f.objectiu.value = '20';
   f.hems.value = i.hems || 'no';
   f.carta.value = i.carta || '';
+  f.hora.value = i.hora || '';
+  f.adreca.value = i.adreca || '';
+  pintaCampsIncident(i.camps || {});
+  f.SL.value = i.nombre?.SL ?? 0;
   f.querySelector(`[name=mode][value=${i.mode === 'manual' ? 'manual' : 'auto'}]`).checked = true;
   f.SVA.value = i.nombre?.SVA ?? 1;
   f.SVB.value = i.nombre?.SVB ?? 1;
   f.explicacio.value = i.explicacio || '';
   f.perfils.value = (i.perfils || []).join(', ');
   estat = new Map((i.unitats || []).map(u => [u.indicatiu, u.estat]));
+  estatsAuto = new Map(Object.entries(i.estats || {}));
+  f.atzar.checked = i.atzar !== false;
   canvis = false;
   $('estat-desat').textContent = i.id ? '' : 'Sense desar';
   $('error').textContent = '';
@@ -58,7 +109,7 @@ const mode = () => f.querySelector('[name=mode]:checked').value;
 async function carregaUnitats() {
   const l = lloc(f.municipi.value);
   if (!l) { candidates = []; pintaMapa(null); return; }
-  const r = await fetch('/api/uct/unitats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lloc: l }) });
+  const r = await fetch('/api/uct/unitats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lloc: l, hora: f.hora.value }) });
   candidates = (await r.json()).unitats;
   pintaMapa(l);
 }
@@ -66,8 +117,17 @@ async function carregaUnitats() {
 // State of each unit: chosen by the tutor (manual), or the nearest ones (automatic preview, without busy ones)
 function estatDe(u) {
   if (mode() === 'manual') return estat.get(u.indicatiu) || 'fora';
+  // Automatic: those the tutor set busy, then the nearest free ones of each kind are right
+  if (estatsAuto.get(u.indicatiu) === 'ocupada') return 'ocupada';
   const n = Number(f[u.cat]?.value) || 0;
-  return candidates.filter(x => x.cat === u.cat).indexOf(u) < n ? 'correcta' : 'lliure';
+  return candidates.filter(x => x.cat === u.cat && estatsAuto.get(x.indicatiu) !== 'ocupada').indexOf(u) < n ? 'correcta' : 'lliure';
+}
+// In automatic mode: random (not set), free or busy; a tap on the map switches busy / not set
+const AUTO = { '': 'Atzar', lliure: 'Sempre lliure', ocupada: 'Ocupada' };
+function canviaAuto(id, e) {
+  if (e) estatsAuto.set(id, e); else estatsAuto.delete(id);
+  modificat();
+  pintaMapa(lloc(f.municipi.value));
 }
 
 function pintaMapa(l) {
@@ -82,16 +142,18 @@ function pintaMapa(l) {
   const marques = pintaUnitats(mapa, candidates.map(u => ({ ...u, ocupada: estatDe(u) === 'ocupada' })), { onClick: manual ? id => {
     const ara = estat.get(id) || 'fora';
     canvia(id, CICLE[(CICLE.indexOf(ara) + 1) % CICLE.length]);
-  } : null, totes: true });
+  } : id => canviaAuto(id, estatsAuto.get(id) === 'ocupada' ? '' : 'ocupada'), totes: true });
   for (const u of candidates) {
     const e = estatDe(u);
     marques.get(u.indicatiu).posa(e === 'fora' ? 'fora' : e === 'lliure' || e === 'ocupada' ? '' : e, ['correcta', 'acceptable'].includes(e));
   }
   enquadra(mapa, l, candidates, 8);
-  $('taula').innerHTML = `<table class="mini"><tr><th>Unitat</th><th>Tipus</th><th>Base</th><th>ETA</th><th>${manual ? 'Estat' : ''}</th></tr>
+  $('taula').innerHTML = `<table class="mini"><tr><th>Unitat</th><th>Tipus</th><th>Base</th><th>ETA</th><th>Estat</th></tr>
     ${candidates.map(u => { const e = estatDe(u); return `<tr class="ju-fila-${e}"><td><span class="chr-unitat petita">${LLETRA[u.tipus] || '?'}</span> <b>${esc(u.indicatiu)}</b></td><td>${esc(u.tipus)}</td><td>${esc(u.base)}</td><td>${u.eta}'</td>
-      <td>${manual ? `<select data-u="${esc(u.indicatiu)}">${CICLE.map(x => `<option value="${x}" ${x === e ? 'selected' : ''}>${NOM_ESTAT[x]}</option>`).join('')}</select>` : e === 'correcta' ? '✓ correcta' : ''}</td></tr>`; }).join('')}</table>`;
+      <td>${manual ? `<select data-u="${esc(u.indicatiu)}">${CICLE.map(x => `<option value="${x}" ${x === e ? 'selected' : ''}>${NOM_ESTAT[x]}</option>`).join('')}</select>`
+        : `<select data-auto="${esc(u.indicatiu)}">${Object.entries(AUTO).filter(([k]) => k || f.atzar.checked).map(([k, t]) => `<option value="${k}" ${k === (estatsAuto.get(u.indicatiu) || '') ? 'selected' : ''}>${t}</option>`).join('')}</select>${e === 'correcta' ? ' ✓' : ''}`}</td></tr>`; }).join('')}</table>`;
   $('taula').querySelectorAll('select[data-u]').forEach(s => s.onchange = () => canvia(s.dataset.u, s.value));
+  $('taula').querySelectorAll('select[data-auto]').forEach(s => s.onchange = () => canviaAuto(s.dataset.auto, s.value));
 }
 
 function canvia(id, e) {
@@ -104,16 +166,18 @@ function modificat() { canvis = true; $('estat-desat').textContent = 'Canvis sen
 
 function incident() {
   return {
-    id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, objectiu: Number(f.objectiu.value), hems: f.hems.value,
-    mode: mode(), nombre: { SVA: Number(f.SVA.value) || 0, SVB: Number(f.SVB.value) || 0 },
+    id: actual.id, titol: f.titol.value, lloc: lloc(f.municipi.value), carta: f.carta.value, hora: f.hora.value, adreca: f.adreca.value, camps: valorsCamps(), objectiu: Number(f.objectiu.value), hems: f.hems.value,
+    mode: mode(), nombre: { SVA: Number(f.SVA.value) || 0, SVB: Number(f.SVB.value) || 0, SL: Number(f.SL.value) || 0 },
     unitats: mode() === 'manual' ? [...estat].map(([indicatiu, e]) => ({ indicatiu, estat: e })) : [],
+    estats: mode() === 'auto' ? Object.fromEntries(estatsAuto) : {}, atzar: f.atzar.checked,
     explicacio: f.explicacio.value, perfils: f.perfils.value.split(',').map(x => x.trim()).filter(Boolean),
   };
 }
 
-f.addEventListener('input', e => { modificat(); if (['SVA', 'SVB'].includes(e.target.name)) pintaMapa(lloc(f.municipi.value)); });
+f.addEventListener('input', e => { modificat(); if (['SVA', 'SVB', 'SL'].includes(e.target.name)) pintaMapa(lloc(f.municipi.value)); });
 f.addEventListener('change', e => {
-  if (e.target.name === 'municipi') carregaUnitats();
+  if (['municipi', 'hora'].includes(e.target.name)) carregaUnitats();
+  if (e.target.name === 'atzar') pintaMapa(lloc(f.municipi.value));
   if (e.target.name === 'mode') {
     // Going to manual starts from the automatic answer, so there is little to mark
     if (mode() === 'manual' && !estat.size) for (const u of candidates.slice(0, 12)) estat.set(u.indicatiu, candidates.filter(x => x.cat === u.cat).indexOf(u) < (Number(f[u.cat]?.value) || 0) ? 'correcta' : 'lliure');
@@ -133,7 +197,7 @@ f.onsubmit = async e => {
   obre(incidents.find(i => i.id === d.incident.id));
   $('estat-desat').textContent = 'Desat ✓';
 };
-$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, hems: 'no', mode: 'auto', nombre: { SVA: 1, SVB: 1 } }); };
+$('nou').onclick = () => { if (!canvis || confirm('Hi ha canvis sense desar. Continuar?')) obre({ objectiu: 20, hems: 'no', mode: 'auto', nombre: { SVA: 1, SVB: 1, SL: 0 } }); };
 $('duplica').onclick = () => { obre({ ...incident(), id: null, titol: `${f.titol.value} (còpia)` }); modificat(); };
 $('esborra').onclick = async () => {
   if (!confirm(`Esborrar «${actual.titol}»?`)) return;
@@ -143,4 +207,4 @@ $('esborra').onclick = async () => {
 };
 window.addEventListener('beforeunload', e => { if (canvis) e.preventDefault(); });
 
-Promise.all([carregaMunicipis('municipis'), carrega()]);
+Promise.all([carregaMunicipis('municipis'), carregaCamps().then(carrega)]);

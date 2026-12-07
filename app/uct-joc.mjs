@@ -1,7 +1,7 @@
 // UCT game, tutor's screen (made to be projected): choose the incidents, then launch them one by one, close each to
 // show the right answer on the map and the class decisions, and finish with the ranking.
 // Keyboard: space or → does the next step.
-import { nouMapa, pintaIncident, pintaHospitals, pintaUnitats, enquadra } from './mapa-chronos.mjs';
+import { nouMapa, pintaIncident, pintaHospitals, pintaUnitats, enquadra, fitxaIncident, alarma } from './mapa-chronos.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -89,11 +89,12 @@ function oberta(v) {
     $('ju-contingut').innerHTML = `<div class="ju-sala-incident">
       <section class="ju-fitxa">
         <div class="ju-alerta"><span>INCIDENT ${inc.numero}/${inc.total}</span><span class="ju-temps" id="ju-temps">00:00</span></div>
-        <div class="ju-camps"><div><label>Municipi</label><b>${esc(inc.lloc.municipi)}</b></div><div><label>Zona</label>${esc(inc.lloc.zona || '')}</div></div>
+        ${fitxaIncident(inc)}
         <div class="ju-carta gran"><label>Informació 112</label>${esc(inc.carta)}</div>
         <p class="ju-progres" id="ju-progres"></p><div id="ju-jugadors" class="ju-jugadors"></div>
       </section>
       <section class="ju-mapa"><div id="ju-mapa"></div></section></div>`;
+    if ((v.segons || 0) < 10) alarma();
     const mapa = nouMapa('ju-mapa');
     pintaHospitals(mapa, inc.hospitals);
     pintaIncident(mapa, inc.lloc);
@@ -135,7 +136,7 @@ function resultats(v) {
   const dins = d.temps.filter(t => t <= inc.objectiu).length;
   $('ju-contingut').innerHTML = `<div class="ju-sala-incident">
     <section class="ju-fitxa">
-      <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · ${esc(inc.lloc.municipi.toUpperCase())}</span></div>
+      <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · ${esc(inc.lloc.municipi.toUpperCase())}${inc.hora ? ` · ${esc(inc.hora)}` : ''}</span></div>
       <div class="ju-solucio"><label>Correcte</label><b>${esc(s.text)}</b>${s.correctes.length ? `<span>${esc(s.correctes.join(' · '))}</span>` : ''}
         <span>🚁 HEMS: ${HEMS_TEXT[s.hems]}</span></div>
       ${s.explicacio ? `<p class="ju-explicacio">${esc(s.explicacio)}</p>` : ''}

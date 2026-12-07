@@ -17,6 +17,7 @@
 <main class="ju-admin-cos">
   <aside class="panell">
     <button class="boto gran-boto" id="nou">+ Incident nou</button>
+    <button type="button" class="boto secundari ju-boto-camps" id="obre-camps">⚙ Desplegables de la fitxa</button>
     <ol id="llista" class="ju-admin-llista"></ol>
   </aside>
   <form id="form" class="panell ju-admin-form" hidden autocomplete="off">
@@ -25,15 +26,23 @@
     <div class="fila">
       <label>Títol <span class="suau">(el veu el tutor; els jugadors només la carta)</span><input name="titol" maxlength="80" required placeholder="Ex.: Home inconscient al carrer"></label>
       <label>Municipi <input name="municipi" list="municipis" required placeholder="Escriviu i trieu de la llista"></label>
+      <label>Hora de l'incident <input name="hora" type="time"></label>
       <label>Objectiu per decidir <select name="objectiu"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></label>
       <label>Petició de HEMS <select name="hems"><option value="no">No cal</option><option value="si">Cal demanar-lo</option><option value="opcional">Opcional (no puntua)</option></select></label>
     </div>
     <datalist id="municipis"></datalist>
+    <div class="fila fila-camps">
+      <label>Adreça / lloc <span class="suau">(per identificar on és dins el municipi)</span><input name="adreca" maxlength="120" placeholder="Ex.: C/ Major 12 · C-13 km 82 · Polígon Industrial"></label>
+      <span id="camps-incident" class="camps-incident"></span>
+    </div>
+    <p class="suau ju-nota-camps">Els desplegables (tipus de demanda, classificació...) es canvien a «⚙ Desplegables», a l'esquerra. Amb l'hora, les unitats que no estan de servei no surten al mapa.</p>
     <label>Carta del 112 <textarea name="carta" rows="3" required placeholder="Ex.: HOME D'UNS 60 ANYS CAIGUT A TERRA. NO RESPON I NO RESPIRA."></textarea></label>
     <fieldset class="ju-resposta"><legend>Unitats correctes</legend>
       <label class="casella"><input type="radio" name="mode" value="auto" checked> Automàtiques: les més properes de cada tipus
-        <span class="ju-nombre">SVA <input name="SVA" type="number" min="0" max="6" value="1" class="petit"> SVB <input name="SVB" type="number" min="0" max="6" value="1" class="petit"></span></label>
-      <p class="suau nomes-auto">A cada partida algunes unitats surten ocupades a l'atzar; les lliures més properes són les correctes i les d'uns minuts més lluny, acceptables. 0 i 0 = no cal cap unitat.</p>
+        <span class="ju-nombre">SVA <input name="SVA" type="number" min="0" max="6" value="1" class="petit"> SVB <input name="SVB" type="number" min="0" max="6" value="1" class="petit"> SL <input name="SL" type="number" min="0" max="3" value="0" class="petit"></span></label>
+      <p class="suau nomes-auto">Les lliures més properes són les correctes i les d'uns minuts més lluny, acceptables (tot a 0 = no cal cap unitat).
+        <b>Per fer-los pensar</b>, poseu ocupades algunes unitats de la zona (toqueu-les al mapa o a la llista): la resposta passa a ser la següent lliure.</p>
+      <label class="casella nomes-auto ju-atzar"><input type="checkbox" name="atzar" checked> A més, algunes ocupades a l'atzar a cada partida (les que no heu marcat)</label>
       <label class="casella"><input type="radio" name="mode" value="manual"> Les trio jo al mapa: quines surten, lliures, ocupades, correctes o acceptables</label>
       <p class="suau nomes-manual">Toqueu una unitat al mapa per canviar-la: <span class="ju-llegenda-estat">no surt → lliure → ✓ correcta → ≈ acceptable → ocupada</span>. O feu-ho a la llista.</p>
     </fieldset>
@@ -41,6 +50,12 @@
     <label>Per què <span class="suau">(els jugadors ho veuen als resultats)</span><textarea name="explicacio" rows="2"></textarea></label>
     <label>Perfils <span class="suau">(separats per comes, per fer partides només amb uns incidents)</span><input name="perfils" maxlength="200"></label>
     <p class="error" id="error"></p>
+  </form>
+  <form id="editor-camps" class="panell ju-admin-form" hidden>
+    <div class="ju-admin-capca"><h2>⚙ Desplegables de l'incident</h2><span class="accions"><button class="boto">Desar</button><button type="button" class="boto secundari" id="tanca-camps">Tancar</button></span></div>
+    <p class="suau">Cada camp és un desplegable de la fitxa de l'incident (el veuen els jugadors). Escriviu-ne el nom i les opcions, una per línia. L'ordre és el de la fitxa.</p>
+    <div id="llista-camps" class="llista-camps"></div>
+    <p><button type="button" class="boto secundari" id="afegeix-camp">+ Afegir un camp</button> <span class="suau" id="estat-camps"></span></p>
   </form>
   <div class="panell ju-admin-buit" id="buit"><h2>Incidents del joc UCT</h2><p>Cada incident és una carta del 112 en un municipi. Els jugadors veuen les unitats reals al voltant i decideixen quines activen i si demanen el HEMS.</p><p>Trieu-ne un de la llista o creeu-ne un de nou.</p></div>
 </main>

@@ -79,3 +79,50 @@ test('joc UCT: el tutor pot triar les unitats, les ocupades, les correctes i les
   assert.equal(p.puntuacions.get('a').unitats, 6, 'una acceptable val com la correcta');
   assert.equal(p.puntuacions.get('b').hems, 0);
 });
+
+test('joc UCT: hora de l\'incident i camps desplegables configurables', async () => {
+  const { foraDeServei, netejaCamps } = await import('../uct-joc.mjs');
+  const camps = netejaCamps([{ id: 'tipus', nom: 'Tipus de demanda', opcions: ['Urgència', 'Urgència', ' ', 'Emergència'] }, { nom: 'Prioritat', opcions: ['P1', 'P2'] }, { nom: '' }]);
+  assert.deepEqual(camps, [{ id: 'tipus', nom: 'Tipus de demanda', opcions: ['Urgència', 'Emergència'] }, { id: 'camp2', nom: 'Prioritat', opcions: ['P1', 'P2'] }]);
+  const nit = { ...aturada, hora: '03:15', camps: { tipus: 'Emergència', camp2: 'P1', rar: 3 } };
+  assert.equal(netejaIncident({ ...nit, hora: '25:00' }).hora, '');
+  // Units working only by day are off duty at night and do not appear
+  const fora = foraDeServei(dades, '03:15');
+  assert.ok(fora.size > 0 && foraDeServei(dades, '').size === 0);
+  let t = 0;
+  const p = new PartidaUct([nit], dades, { llavor: 1, ara: () => t, camps });
+  p.entra('a', 'Anna');
+  p.ordre({ tipus: 'seguent' });
+  assert.ok(p.actual.unitats.every(u => !fora.has(u.indicatiu)));
+  const inc = p.vistaAlumne('a').incident;
+  assert.equal(inc.hora, '03:15');
+  assert.deepEqual(inc.camps, [{ nom: 'Tipus de demanda', valor: 'Emergència' }, { nom: 'Prioritat', valor: 'P1' }]);
+});
+
+test('joc UCT: les unitats de suport logístic (SL) surten al mapa i es poden demanar', async () => {
+  const { unitatsUct } = await import('../uct-joc.mjs');
+  const lleida = { municipi: 'Lleida', zona: 'Lleida', lat: 41.6176, lon: 0.62 };
+  const sl = unitatsUct(dades, lleida, { SVA: 2, SVB: 2, SL: 3 }).filter(u => u.cat === 'SL');
+  assert.ok(sl.some(u => u.indicatiu === 'SL20'));
+  let t = 0;
+  const p = new PartidaUct([{ titol: 'Múltiples víctimes', lloc: lleida, carta: 'AUTOCAR BOLCAT', nombre: { SVA: 1, SVB: 1, SL: 1 } }], dades, { llavor: 2, ara: () => t });
+  p.entra('a', 'Anna');
+  p.ordre({ tipus: 'seguent' });
+  assert.equal(p.vistaAlumne('a').incident.unitats.filter(u => u.cat === 'SL' && !u.ocupada).length >= 1, true);
+  p.respon('a', { recursos: p.actual.correctes });
+  assert.equal(p.puntuacions.get('a').unitats, 6);
+  assert.equal(p.vistaAlumne('a').incident.solucio.text, '1 SVA + 1 SVB + 1 SL');
+});
+
+test('joc UCT: el tutor posa ocupades o lliures unitats de la zona i la resposta són les lliures més properes', () => {
+  const lliures = new PartidaUct([], dades).prepara(netejaIncident({ ...aturada, atzar: false }));
+  const [sva1, sva2] = lliures.unitats.filter(u => u.cat === 'SVA');
+  assert.ok(lliures.unitats.every(u => !u.ocupada), 'sense atzar ni marques, totes lliures');
+  assert.ok(lliures.correctes.includes(sva1.indicatiu));
+  // The nearest SVA busy: the right one is the next
+  const cas = netejaIncident({ ...aturada, atzar: false, estats: { [sva1.indicatiu]: 'ocupada', [sva2.indicatiu]: 'lliure', X: 'rar' } });
+  assert.deepEqual(cas.estats, { [sva1.indicatiu]: 'ocupada', [sva2.indicatiu]: 'lliure' });
+  const inc = new PartidaUct([], dades, { llavor: 9 }).prepara(cas);
+  assert.equal(inc.unitats.find(u => u.indicatiu === sva1.indicatiu).ocupada, true);
+  assert.ok(inc.correctes.includes(sva2.indicatiu) && !inc.correctes.includes(sva1.indicatiu));
+});

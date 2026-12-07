@@ -7,13 +7,48 @@
 //  - auto: how many SVA and SVB; the nearest free ones are right, and other free ones of the same kind a few
 //    minutes further are acceptable. Some units are busy at random, so each game is a bit different.
 //  - manual: the tutor chooses which units appear and marks each one free, busy, right or acceptable.
-import { unitatsProperes } from './aula.mjs';
-import { aleatori, distanciaKm } from './app/motor.mjs';
+import { aleatori, distanciaKm, enServei, tempsArribada, entornDe } from './app/motor.mjs';
+
+// Kinds of unit in the UCT game: as in the rest of the game, plus the logistic support units (SL)
+export const CATEGORIA_UCT = { SVAm: 'SVA', SVAi: 'SVA', VIR: 'SVA', SVB: 'SVB', 'SVB-P': 'SVB', SLS: 'SL' };
+
+// Real units around a place, nearest first, a few of each kind; without those off duty at the incident's hour
+export function unitatsUct(dades, lloc, quantes, hora = '') {
+  const entorn = lloc.entorn || entornDe(lloc.zona, lloc.municipi, dades.aure.entorn_per_zona).entorn;
+  const fora = foraDeServei(dades, hora);
+  const totes = dades.unitats.filter(u => CATEGORIA_UCT[u.tipus] && !fora.has(u.indicatiu))
+    .map(u => ({ indicatiu: u.indicatiu, tipus: u.tipus, cat: CATEGORIA_UCT[u.tipus], base: u.base.nom, lat: u.base.lat, lon: u.base.lon,
+      km: Math.round(distanciaKm(u.base, lloc)), eta: tempsArribada(u.tipus, u.base, lloc, entorn) }))
+    .filter(u => u.km <= 60)
+    .sort((a, b) => a.eta - b.eta);
+  return KINDS.flatMap(k => totes.filter(u => u.cat === k).slice(0, quantes[k] || 0)).sort((a, b) => a.eta - b.eta);
+}
+
+// Fields of the incident card with a dropdown each (e.g. type of demand, incident classification): the tutor
+// edits their names and options; each incident keeps the option chosen
+export const CAMPS_PER_DEFECTE = [
+  { id: 'tipus', nom: 'Tipus de demanda', opcions: ['Urgència', 'Emergència', 'Consulta sanitària', 'Transport sanitari', 'Interhospitalari'] },
+  { id: 'classificacio', nom: 'Classificació de l\'incident', opcions: ['Inconscient / no respira', 'Dolor toràcic', 'Dificultat respiratòria', 'Trànsit', 'Caiguda / traumatisme', 'Ictus', 'Malaltia', 'Psiquiatria', 'Intoxicació'] },
+];
+
+export function netejaCamps(llista) {
+  const vistos = new Set();
+  return (Array.isArray(llista) ? llista : []).filter(c => String(c?.nom || '').trim()).slice(0, 8).map((c, i) => {
+    let id = /^[a-z0-9_]{1,20}$/.test(c.id || '') && !vistos.has(c.id) ? c.id : `camp${i + 1}`;
+    while (vistos.has(id)) id += '_';
+    vistos.add(id);
+    const opcions = [...new Set((Array.isArray(c.opcions) ? c.opcions : []).map(o => String(o ?? '').trim().slice(0, 80)).filter(Boolean))].slice(0, 60);
+    return { id, nom: String(c.nom).trim().slice(0, 40), opcions };
+  });
+}
+
+// Decimal hour of "HH:MM"
+const horaDecimal = h => { const [a, b] = h.split(':').map(Number); return a + b / 60; };
 
 export const HEMS = { no: 'No cal', si: 'Cal demanar-lo', opcional: 'Opcional' };
 export const ESTATS = ['lliure', 'ocupada', 'correcta', 'acceptable'];
 export const PUNTS = { unitats: 6, hems: 2, rapidesa: 2 };
-const KINDS = ['SVA', 'SVB'];
+const KINDS = ['SVA', 'SVB', 'SL'];
 const OCUPACIO = 0.2;
 const MARGE_ACCEPTABLE = 3;   // minutes: a free unit of the same kind this close to a right one is acceptable (auto)
 const MAX_JUGADORS = 200;
@@ -30,12 +65,19 @@ export function netejaIncident(c = {}) {
   return {
     id: /^[a-z0-9-]{3,60}$/.test(c.id || '') ? c.id : null,
     titol: text(c.titol, 80), lloc, carta: text(c.carta, 1000),
+    adreca: text(c.adreca, 120),
+    hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(c.hora || '') ? c.hora : '',
+    camps: c.camps && typeof c.camps === 'object' ? Object.fromEntries(Object.entries(c.camps).filter(([k, v]) => /^[a-z0-9_]{1,20}$/.test(k) && typeof v === 'string' && v.trim()).slice(0, 8).map(([k, v]) => [k, v.trim().slice(0, 80)])) : {},
     objectiu: limita(c.objectiu, 5, 300, 20),
     hems: Object.hasOwn(HEMS, c.hems) ? c.hems : 'no',
     mode: manual ? 'manual' : 'auto',
-    nombre: { SVA: limita(c.nombre?.SVA, 0, 6, 0), SVB: limita(c.nombre?.SVB, 0, 6, 0) },
+    nombre: { SVA: limita(c.nombre?.SVA, 0, 6, 0), SVB: limita(c.nombre?.SVB, 0, 6, 0), SL: limita(c.nombre?.SL, 0, 3, 0) },
     unitats: manual && Array.isArray(c.unitats)
       ? c.unitats.filter(u => u && /^[\w-]{1,30}$/.test(u.indicatiu) && ESTATS.includes(u.estat)).slice(0, 40).map(u => ({ indicatiu: u.indicatiu, estat: u.estat })) : [],
+    // Automatic answer: units the tutor sets busy or free (the rest busy at random, unless "atzar" is off)
+    estats: !manual && c.estats && typeof c.estats === 'object'
+      ? Object.fromEntries(Object.entries(c.estats).filter(([k, v]) => /^[\w-]{1,30}$/.test(k) && ['lliure', 'ocupada'].includes(v)).slice(0, 60)) : {},
+    atzar: manual ? false : c.atzar !== false,
     explicacio: text(c.explicacio, 800),
     perfils: Array.isArray(c.perfils) ? [...new Set(c.perfils.map(p => text(p, 30)).filter(Boolean))].slice(0, 8) : [],
   };
@@ -48,8 +90,16 @@ export function textUnitats(unitats, ids) {
   return parts.length ? parts.join(' + ') : 'Cap unitat';
 }
 
+// Units off duty at a given hour ("HH:MM"; none if no hour)
+export function foraDeServei(dades, hora) {
+  if (!hora) return new Set();
+  const h = horaDecimal(hora);
+  return new Set(dades.unitats.filter(u => !enServei(u.horari, h)).map(u => u.indicatiu));
+}
+
 export class PartidaUct {
-  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now() } = {}) {
+  constructor(incidents, dades, { llavor = Date.now(), ara = () => Date.now(), camps = CAMPS_PER_DEFECTE } = {}) {
+    this.camps = netejaCamps(camps);
     this.incidents = (incidents || []).map(netejaIncident).filter(c => c.lloc && c.carta).slice(0, 40);
     this.dades = dades;
     this.rnd = aleatori(llavor);
@@ -76,19 +126,24 @@ export class PartidaUct {
     let unitats, correctes, acceptables;
     if (cas.mode === 'manual') {
       const estat = new Map(cas.unitats.map(u => [u.indicatiu, u.estat]));
-      unitats = unitatsProperes(this.dades, cas.lloc, { SVB: 99, SVA: 99, HEMS: 0 }).filter(u => estat.has(u.indicatiu))
+      unitats = unitatsUct(this.dades, cas.lloc, { SVB: 99, SVA: 99, SL: 99 }).filter(u => estat.has(u.indicatiu))
         .map(u => ({ ...u, ocupada: estat.get(u.indicatiu) === 'ocupada' }));
       correctes = unitats.filter(u => estat.get(u.indicatiu) === 'correcta').map(u => u.indicatiu);
       acceptables = unitats.filter(u => estat.get(u.indicatiu) === 'acceptable').map(u => u.indicatiu);
     } else {
       const n = cas.nombre;
-      unitats = unitatsProperes(this.dades, cas.lloc, { SVB: Math.max(8, n.SVB + 5), SVA: Math.max(5, n.SVA + 3), HEMS: 0 })
-        .map(u => ({ ...u, ocupada: this.rnd() < OCUPACIO }));
+      // At the incident's hour, units off duty are not on the map
+      unitats = unitatsUct(this.dades, cas.lloc, { SVB: Math.max(8, n.SVB + 5), SVA: Math.max(5, n.SVA + 3), SL: Math.max(2, n.SL + 1) }, cas.hora)
+        .map(u => {
+          const fixat = cas.estats[u.indicatiu], atzar = this.rnd() < OCUPACIO;
+          return { ...u, ocupada: fixat ? fixat === 'ocupada' : cas.atzar && atzar, fixada: !!fixat };
+        });
       correctes = []; acceptables = [];
       for (const k of KINDS) {
         const del = unitats.filter(u => u.cat === k);
         // Never so many busy that the right answer is impossible
-        for (const u of del) if (del.filter(x => !x.ocupada).length < n[k]) u.ocupada = false;
+        // (only those busy at random: what the tutor set stays)
+        for (const u of del) if (!u.fixada && del.filter(x => !x.ocupada).length < n[k]) u.ocupada = false;
         const lliures = del.filter(u => !u.ocupada);
         const bones = lliures.slice(0, n[k]);
         correctes.push(...bones.map(u => u.indicatiu));
@@ -208,7 +263,9 @@ export class PartidaUct {
     const c = this.actual;
     if (!c) return null;
     return {
-      numero: this.index + 1, total: this.incidents.length, titol: c.titol, lloc: c.lloc, carta: c.carta, objectiu: c.objectiu, hospitals: c.hospitals,
+      numero: this.index + 1, total: this.incidents.length, titol: c.titol, lloc: c.lloc, carta: c.carta, objectiu: c.objectiu, hospitals: c.hospitals, hora: c.hora, adreca: c.adreca,
+      // Card fields in the order the tutor set them, only those with a value
+      camps: this.camps.filter(k => c.camps[k.id]).map(k => ({ nom: k.nom, valor: c.camps[k.id] })),
       unitats: c.unitats.map(({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada }) => ({ indicatiu, tipus, cat, base, lat, lon, km, eta, ocupada })),
       ...(ambSolucio ? { solucio: { correctes: c.correctes, acceptables: c.acceptables, text: textUnitats(c.unitats, c.correctes), hems: c.hems, explicacio: c.explicacio } } : {}),
     };

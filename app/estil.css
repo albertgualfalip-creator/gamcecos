@@ -898,3 +898,14 @@ body.ju-ample .ju-contingut { max-width: none; }
 .bloc-inici .mes { margin: .6rem 0 0; font-size: .9rem; }
 .tria-rol { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; text-align: left; }
 .tria-rol .rol-targeta { cursor: pointer; }
+.ju-camps > .ample { grid-column: 1 / -1; }
+.chr-unitat.dues { font-size: 10px; letter-spacing: -.04em; }
+.chr-unitat.petita.dues { font-size: 7px; }
+
+.ju-admin-form .fila-camps { grid-template-columns: 2fr 3fr; }
+.camps-incident { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; }
+.ju-nota-camps { margin: -.4rem 0 0; font-size: .9rem; }
+.llista-camps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
+.camp-editor { background: var(--camp); border-radius: 8px; padding: .7rem; display: grid; gap: .5rem; }
+.camp-editor-accions { display: flex; gap: .4rem; }
+.ju-boto-camps { width: 100%; margin: .5rem 0 0; }

@@ -1,6 +1,6 @@
 // UCT game, player's screen: the incident card and the map with the units; choose which units to activate (or
 // none) and whether to request the HEMS, as fast as possible. Then the right answer and the points.
-import { LLETRA, NOM_TIPUS, nouMapa, pintaIncident, pintaHospitals, pintaUnitats, enquadra } from './mapa-chronos.mjs';
+import { LLETRA, NOM_TIPUS, nouMapa, pintaIncident, pintaHospitals, pintaUnitats, enquadra, fitxaIncident, alarma } from './mapa-chronos.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -48,7 +48,7 @@ function construeixConsola(inc, segons) {
   $('ju-contingut').innerHTML = `<div class="ju-consola">
     <section class="ju-fitxa">
       <div class="ju-alerta"><span>INCIDENT ${inc.numero}/${inc.total}</span><span class="ju-temps" id="ju-temps">00:00</span></div>
-      <div class="ju-camps"><div><label>Municipi</label><b>${esc(inc.lloc.municipi)}</b></div><div><label>Zona</label>${esc(inc.lloc.zona || '')}</div></div>
+      ${fitxaIncident(inc)}
       <div class="ju-carta"><label>Informació 112</label>${esc(inc.carta)}</div>
       <div><label>Unitats a activar</label><div id="ju-triades" class="ju-triades"></div></div>
       <button type="button" class="ju-hems" id="ju-hems">🚁 Sol·licitar HEMS</button>
@@ -63,6 +63,7 @@ function construeixConsola(inc, segons) {
         <span class="ju-tipus" title="${esc(NOM_TIPUS[u.tipus] || u.tipus)}">${esc(u.tipus)}</span><span class="ju-eta">${u.ocupada ? 'OCUPADA' : `${u.eta}'`}</span>
         <span class="ju-base">${esc(u.base)}</span></button>`).join('')}</div></section>
   </div>`;
+  if ((segons || 0) < 10) alarma();
   const mapa = nouMapa('ju-mapa');
   pintaHospitals(mapa, inc.hospitals);
   pintaIncident(mapa, inc.lloc);
@@ -137,7 +138,8 @@ function resultats(v) {
       <div class="ju-alerta fosca"><span>INCIDENT ${inc.numero}/${inc.total} · RESULTAT</span></div>
       <p class="ju-punts">${p ? `${p.punts}<small> / ${p.maxim}</small>` : '—'}</p>
       ${p ? `<div class="ju-desglos"><span>🚑 Unitats <b>${p.unitats}</b>/6</span><span>🚁 HEMS <b>${p.hems}</b>/2</span><span>⏱ Rapidesa <b>${p.rapidesa}</b>/2</span></div>` : ''}
-      <div class="ju-carta"><label>${esc(inc.lloc.municipi)}</label>${esc(inc.carta)}</div>
+      ${fitxaIncident(inc)}
+      <div class="ju-carta"><label>Informació 112</label>${esc(inc.carta)}</div>
       <p><span class="suau">Correcte:</span> <b>${esc(s.text)}</b>${s.correctes.length ? ` <span class="suau">(${esc(s.correctes.join(', '))})</span>` : ''}<br>
         <span class="suau">HEMS:</span> <b>${HEMS_TEXT[s.hems]}</b></p>
       <p><span class="suau">La teva decisió:</span> <b>${r ? `${esc(meves.join(', ') || 'cap unitat')}${r.hems ? ' + HEMS' : ''}` : 'no has decidit'}</b>${r ? ` <span class="suau">en ${r.temps} s</span>` : ''}</p>

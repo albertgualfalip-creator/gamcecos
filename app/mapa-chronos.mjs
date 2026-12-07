@@ -5,8 +5,8 @@ const L = window.L;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // Letter on each unit (change it here to match the room's map)
-export const LLETRA = { SVAm: 'M', SVAi: 'I', VIR: 'V', SVB: 'B', 'SVB-P': 'P' };
-export const NOM_TIPUS = { SVAm: 'SVA medicalitzada', SVAi: 'SVA infermeria', VIR: 'Vehicle d\'intervenció ràpida', SVB: 'Suport vital bàsic', 'SVB-P': 'SVB programada' };
+export const LLETRA = { SVAm: 'M', SVAi: 'I', VIR: 'V', SVB: 'B', 'SVB-P': 'P', SLS: 'SL' };
+export const NOM_TIPUS = { SVAm: 'SVA medicalitzada', SVAi: 'SVA infermeria', VIR: 'Vehicle d\'intervenció ràpida', SVB: 'Suport vital bàsic', 'SVB-P': 'SVB programada', SLS: 'Suport logístic' };
 
 // Topographic base of the ICGC, as in the room; OpenStreetMap if it cannot be reached
 function capaBase(mapa) {
@@ -47,7 +47,7 @@ export function pintaHospitals(mapa, hospitals = []) {
 
 // Mark of a unit; "estat" adds a class: triada (chosen), correcta, acceptable, error
 const icona = (u, estat = '') => L.divIcon({ className: '', iconSize: [24, 24], iconAnchor: [12, 12],
-  html: `<span class="chr-unitat ${u.ocupada ? 'ocupada' : ''} ${estat}">${LLETRA[u.tipus] || '?'}</span>` });
+  html: `<span class="chr-unitat ${u.ocupada ? 'ocupada' : ''} ${(LLETRA[u.tipus] || '').length > 1 ? 'dues' : ''} ${estat}">${LLETRA[u.tipus] || '?'}</span>` });
 const resum = u => `<b>${esc(u.indicatiu)}</b> ${esc(u.tipus)} · ${u.ocupada ? 'ocupada' : `${u.eta} min`}<br>${esc(u.base)}`;
 
 // All the units at their bases (units sharing a base side by side); returns id -> { marca, u, posa(estat, etiqueta) }
@@ -90,4 +90,38 @@ export function pintaUnitats(mapa, unitats, { onClick, totes = false } = {}) {
 export function enquadra(mapa, lloc, unitats, quantes = 6) {
   const punts = [[lloc.lat, lloc.lon], ...unitats.filter(u => !u.ocupada).slice(0, quantes).map(u => [u.lat, u.lon])];
   mapa.fitBounds(punts, { padding: [50, 50], maxZoom: 13 });
+}
+
+// Alarm when an incident comes in (like the room's console). Browsers only allow sound after a click or a key on
+// the page, so the sound is unlocked with the first one (entering the name, a button...)
+let audio = null;
+const desbloqueja = () => { try { audio ??= new AudioContext(); if (audio.state === 'suspended') audio.resume(); } catch { /* without sound */ } };
+for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, desbloqueja);
+export function alarma() {
+  if (!audio) return;
+  const t = audio.currentTime;
+  // Three two-tone beeps
+  for (let i = 0; i < 3; i++) for (const [f, d] of [[988, 0], [740, 0.16]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square';
+    o.frequency.value = f;
+    const ini = t + i * 0.5 + d;
+    g.gain.setValueAtTime(0.0001, ini);
+    g.gain.exponentialRampToValueAtTime(0.18, ini + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ini + 0.15);
+    o.connect(g).connect(audio.destination);
+    o.start(ini);
+    o.stop(ini + 0.16);
+  }
+}
+
+// Card of the incident: hour, municipality and place, and the dropdown fields the tutor set (type of demand...)
+export function fitxaIncident(inc) {
+  const camp = (etiqueta, valor, classe = '') => (valor ? `<div class="${classe}"><label>${esc(etiqueta)}</label>${valor}</div>` : '');
+  return `<div class="ju-camps">
+    ${camp('Hora', inc.hora ? `<b>${esc(inc.hora)}</b>` : '')}
+    ${camp('Municipi', `<b>${esc(inc.lloc.municipi)}</b>`)}
+    ${camp('Zona', esc(inc.lloc.zona || ''))}
+    ${camp('Adreça / lloc', inc.adreca ? `<b>${esc(inc.adreca)}</b>` : '', 'ample')}
+    ${(inc.camps || []).map(c => camp(c.nom, `<b>${esc(c.valor)}</b>`)).join('')}</div>`;
 }
